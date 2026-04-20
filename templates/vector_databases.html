@@ -1,0 +1,502 @@
+{% extends "base.html" %}
+{% block title %}Vector Databases — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg,#fff5f5 0%,#ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Vector Databases</span>
+      </div>
+      <div class="chip mb-4" style="background:rgba(229,62,62,0.1); color:#C53030;">Module 5 · Infrastructure</div>
+      <h1 class="hero-headline mb-5">Where vectors <span style="color:#E53E3E;">live</span> — and how to choose the right <span class="accent">database.</span></h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">After embedding your chunks, you need somewhere to store and search millions of vectors at lightning speed. Vector databases are purpose-built for exactly this — and your choice matters more than you think.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~9 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          Interactive comparison + decision tool
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: Why not a regular DB? -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Problem</div>
+        <h2 class="section-title mb-5">Why can't we use a <span class="gradient-text">regular database?</span></h2>
+        <p class="section-desc mb-6">Traditional databases like PostgreSQL or MongoDB are great at finding exact matches — rows where <code style="background:#f0f4ff;padding:2px 8px;border-radius:4px;color:#635BFF;font-size:0.85em;">name = 'John'</code>. But they can't efficiently answer: <em>"find me the 5 most semantically similar vectors to this query vector among 10 million stored vectors."</em></p>
+
+        <!-- Side by side comparison -->
+        <div class="grid md:grid-cols-2 gap-5 mb-8">
+          <div style="background:#FFF5F5; border-radius:16px; padding:24px; border:1px solid rgba(229,62,62,0.15);">
+            <div class="font-sora font-bold text-gray-900 mb-3">🐢 Regular DB (SQL/NoSQL)</div>
+            <ul class="space-y-2 text-sm" style="color:#742A2A;">
+              <li class="flex items-start gap-2"><span style="color:#E53E3E;flex-shrink:0;font-weight:bold;">✗</span> Brute-force vector comparison — O(n) per query</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E;flex-shrink:0;font-weight:bold;">✗</span> No vector indexing (HNSW, IVF) built-in</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E;flex-shrink:0;font-weight:bold;">✗</span> Can't scale to millions of vectors</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E;flex-shrink:0;font-weight:bold;">✗</span> No metadata filtering alongside vector search</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169;flex-shrink:0;font-weight:bold;">✓</span> Great for structured data alongside vectors</li>
+            </ul>
+          </div>
+          <div style="background:#F0FFF4; border-radius:16px; padding:24px; border:1px solid rgba(56,161,105,0.15);">
+            <div class="font-sora font-bold text-gray-900 mb-3">⚡ Vector Database</div>
+            <ul class="space-y-2 text-sm" style="color:#22543D;">
+              <li class="flex items-start gap-2"><span style="color:#38A169;flex-shrink:0;font-weight:bold;">✓</span> ANN search — near-instant even at millions of vectors</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169;flex-shrink:0;font-weight:bold;">✓</span> Built-in HNSW, IVF, PQ indexes</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169;flex-shrink:0;font-weight:bold;">✓</span> Scales horizontally to billions of vectors</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169;flex-shrink:0;font-weight:bold;">✓</span> Hybrid: vector + metadata filters in one query</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169;flex-shrink:0;font-weight:bold;">✓</span> Designed for RAG, recommendations, semantic search</li>
+            </ul>
+          </div>
+        </div>
+
+        <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #635BFF;">
+          <p class="text-sm leading-relaxed" style="color:#425466;"><strong style="color:#0A2540;">Exception:</strong> <code style="color:#635BFF;">pgvector</code> is a PostgreSQL extension that adds vector search to your existing Postgres DB. It's a great option if you already use Postgres and don't want another service to manage — but it's slower than dedicated vector DBs at very large scale.</p>
+        </div>
+      </div>
+
+      <!-- Section 2: How a vector DB works -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Under the Hood</div>
+        <h2 class="section-title mb-5">What actually happens <span class="gradient-text">inside?</span></h2>
+
+        <!-- Animated storage visual -->
+        <div style="background:#0A2540; border-radius:20px; padding:28px; margin-bottom:24px; overflow:hidden; position:relative;">
+          <div style="position:absolute;top:-30px;right:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(99,91,255,0.2) 0%,transparent 70%);"></div>
+          <div class="text-xs font-semibold uppercase tracking-widest mb-5" style="color:#635BFF;">Vector Storage Visualization</div>
+          <div style="display:grid; grid-template-columns: repeat(8,1fr); gap:4px; margin-bottom:16px;" id="vector-grid">
+          </div>
+          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
+            <div class="flex items-center gap-2"><div style="width:12px;height:12px;border-radius:3px;background:#635BFF;"></div><span class="text-xs" style="color:#8898aa;">Stored vector</span></div>
+            <div class="flex items-center gap-2"><div style="width:12px;height:12px;border-radius:3px;background:#00D4FF;"></div><span class="text-xs" style="color:#8898aa;">Query vector</span></div>
+            <div class="flex items-center gap-2"><div style="width:12px;height:12px;border-radius:3px;background:#FF6B9D;"></div><span class="text-xs" style="color:#8898aa;">Top-k results</span></div>
+            <button onclick="animateSearch()" class="ml-auto btn-primary" style="padding:7px 16px; font-size:0.8rem;">Run Search ▶</button>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          {% for step in [
+            ('Index at Write Time','When you insert a vector, the DB builds/updates an index (HNSW graph or IVF cluster). This is what makes future searches fast.'),
+            ('Query at Read Time','Your query text is embedded into a vector, then the index is traversed (not brute-forced) to find approximate nearest neighbours.'),
+            ('Metadata Filtering','Many vector DBs support hybrid queries: find the top-10 vectors similar to my query WHERE source=\'legal_docs\' AND date > \'2024-01-01\'.')
+          ] %}
+          <div class="reveal-card">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-3">
+                <div style="width:8px;height:8px;border-radius:50%;background:#635BFF;flex-shrink:0;"></div>
+                <span class="font-semibold text-sm text-gray-900">{{ step[0] }}</span>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-5 pt-4 text-sm leading-relaxed" style="color:#425466; border-top:1px solid rgba(0,0,0,0.05);">{{ step[1] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 3: DB Comparison -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Comparison</div>
+        <h2 class="section-title mb-3">Every major vector DB, <span class="gradient-text">side by side</span></h2>
+        <p class="section-desc mb-8">Click any database card to dive deep. Use the filters to narrow by your requirements.</p>
+
+        <!-- Filter bar -->
+        <div style="background:#f8f9ff; border-radius:14px; padding:16px 20px; border:1px solid rgba(0,0,0,0.06); margin-bottom:20px; display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+          <span class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">Filter:</span>
+          {% for f in [('All','all'),('Free','free'),('Local','local'),('Managed','managed'),('Open Source','oss')] %}
+          <button onclick="filterDBs('{{ f[1] }}')" id="filter-{{ f[1] }}" class="text-xs px-3 py-1.5 rounded-full border font-semibold transition-all {{ 'active-filter' if f[1]=='all' else '' }}" style="{{ 'background:#635BFF; color:white; border-color:#635BFF;' if f[1]=='all' else 'color:#635BFF; border-color:rgba(99,91,255,0.3); background:white;' }}">{{ f[0] }}</button>
+          {% endfor %}
+        </div>
+
+        <!-- DB Cards grid -->
+        <div class="grid md:grid-cols-2 gap-4 mb-6" id="db-grid">
+          {% set dbs = [
+            ('FAISS','⚡','#635BFF','Meta AI','free local oss','Library (not a DB)','3B+','CPU/GPU','✅','❌','❌',
+             'Facebook AI Similarity Search. The gold standard for local/research use. Extremely fast. But it\'s a library, not a server — no persistence, no HTTP API, no metadata storage. You manage everything in code.',
+             'pip install faiss-cpu','from langchain.vectorstores import FAISS\nvs = FAISS.from_documents(chunks, embeddings)\nvs.save_local("index")'),
+            ('ChromaDB','🟣','#805AD5','Chroma','free local oss managed','Full vector DB','Millions','CPU','✅','✅','✅',
+             'The easiest vector DB to get started with. Python-native API, runs in-memory or on disk, no server needed for dev. Has a managed cloud option for production. Perfect for RAG prototyping.',
+             'pip install chromadb','import chromadb\nclient = chromadb.PersistentClient(path="./db")\ncol = client.get_or_create_collection("rag")'),
+            ('Pinecone','🌲','#38A169','Pinecone Inc','managed','Fully managed cloud','Billions','Cloud','⚠️','✅','✅',
+             'The most popular managed vector DB. Serverless pricing — you only pay for what you use. Excellent performance and uptime. Free tier available (1 index, limited vectors). No local option.',
+             'pip install pinecone-client','import pinecone\npc = pinecone.Pinecone(api_key="...")\nindex = pc.Index("rag-index")'),
+            ('Qdrant','🟠','#DD6B20','Qdrant','free local oss managed','Full vector DB','Billions','CPU/GPU','✅','✅','✅',
+             'Best of both worlds — excellent open source, Docker-based local deployment AND a managed cloud. Rich filtering API, payload support, sparse+dense hybrid search. Rust-based, very fast.',
+             'pip install qdrant-client','from qdrant_client import QdrantClient\nclient = QdrantClient(":memory:")  # or url=...'),
+            ('Weaviate','🔵','#2B6CB0','Weaviate','free local oss managed','Full vector DB','Billions','CPU/GPU','✅','✅','✅',
+             'Feature-rich: GraphQL API, multi-tenancy, hybrid BM25+vector search built in. Docker-based local or managed cloud. Good for enterprise setups. Slightly more complex to set up than Chroma.',
+             'pip install weaviate-client','import weaviate\nclient = weaviate.connect_to_local()'),
+            ('pgvector','🐘','#1A365D','PostgreSQL','free local oss','Postgres extension','Millions','CPU','✅','✅','❌',
+             'Add vector search to your existing PostgreSQL database. Perfect if you already use Postgres and don\'t want another service. Slower than dedicated vector DBs at scale (>1M vectors), but great for smaller datasets with rich relational data needs.',
+             'pip install pgvector','from langchain.vectorstores import PGVector\nvs = PGVector(connection_string=..., embedding_function=emb)'),
+            ('Milvus','🟡','#744210','Zilliz','free local oss managed','Full vector DB','Trillions','CPU/GPU','✅','✅','✅',
+             'Enterprise-grade, horizontally scalable vector DB. Handles trillion-scale vectors. Multiple index types (HNSW, IVF_FLAT, IVF_SQ8). Zilliz Cloud is the managed version. Complex setup but unmatched scale.',
+             'pip install pymilvus','from pymilvus import connections\nconnections.connect(host="localhost", port=19530)'),
+            ('LanceDB','🏹','#276749','LanceDB','free local oss managed','Embedded vector DB','Billions','CPU','✅','✅','❌',
+             'Serverless, embedded vector DB built on Apache Lance columnar format. Runs in-process like FAISS but with persistence, metadata, and a full query API. Great for serverless and edge deployments.',
+             'pip install lancedb','import lancedb\ndb = lancedb.connect("./lancedb")\ntable = db.create_table("rag", data=...)')
+          ] %}
+          {% for db in dbs %}
+          <div class="db-card feature-card" id="db-{{ db[0]|lower|replace(' ','') }}" data-tags="{{ db[4] }}" style="cursor:pointer; padding:22px;" onclick="showDBDetail('{{ db[0] }}')">
+            <div class="card-expand-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            </div>
+            <div class="flex items-start gap-4 mb-4">
+              <div style="width:44px;height:44px;border-radius:12px;background:{{ db[2] }}15;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">{{ db[1] }}</div>
+              <div>
+                <div class="font-sora font-bold text-gray-900" style="font-size:1rem;">{{ db[0] }}</div>
+                <div class="text-xs" style="color:#8898aa;">by {{ db[3] }}</div>
+              </div>
+            </div>
+            <div class="grid grid-cols-3 gap-2 mb-3">
+              <div style="text-align:center; background:#f8f9ff; border-radius:8px; padding:8px 4px;">
+                <div style="font-size:1rem;">{{ db[10] }}</div>
+                <div class="text-xs" style="color:#8898aa; margin-top:2px;">Free tier</div>
+              </div>
+              <div style="text-align:center; background:#f8f9ff; border-radius:8px; padding:8px 4px;">
+                <div style="font-size:1rem;">{{ db[8] }}</div>
+                <div class="text-xs" style="color:#8898aa; margin-top:2px;">Local</div>
+              </div>
+              <div style="text-align:center; background:#f8f9ff; border-radius:8px; padding:8px 4px;">
+                <div style="font-size:1rem;">{{ db[9] }}</div>
+                <div class="text-xs" style="color:#8898aa; margin-top:2px;">Managed</div>
+              </div>
+            </div>
+            <div class="flex items-center justify-between">
+              <span class="chip chip-purple" style="font-size:0.65rem;">{{ db[5] }}</span>
+              <span class="text-xs font-mono" style="color:#8898aa;">{{ db[6] }} vectors</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- DB Detail Panel -->
+        <div id="db-detail-panel" style="display:none; background:white; border:1px solid rgba(99,91,255,0.15); border-radius:20px; padding:32px; box-shadow:0 8px 40px rgba(99,91,255,0.08);">
+          <div id="db-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Section 4: Decision Wizard -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🧭 Decision Wizard</div>
+        <h2 class="section-title mb-5">Which DB should <span class="gradient-text">you pick?</span></h2>
+        <p class="section-desc mb-8">Answer 3 quick questions and get a recommendation.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; box-shadow:0 4px 24px rgba(0,0,0,0.06);">
+          <div style="background:linear-gradient(135deg,#635BFF,#7A73FF); padding:20px 28px;">
+            <div class="font-sora font-bold text-white text-lg">Vector DB Recommender</div>
+            <div class="text-sm" style="color:rgba(255,255,255,0.75);">3 questions → instant recommendation</div>
+          </div>
+          <div style="padding:28px;" id="wizard-body">
+            <!-- Q1 -->
+            <div id="wq1">
+              <div class="font-sora font-bold text-gray-900 mb-5" style="font-size:1rem;">1. What's your deployment preference?</div>
+              <div class="space-y-3">
+                {% for opt in [('local','🖥️','Run everything locally','No cloud costs, full privacy, works offline'),('managed','☁️','Use a managed cloud service','Fully handled infra, scales automatically'),('either','🔄','Either works for me','Show me the best overall option')] %}
+                <div class="wizard-opt quiz-option" onclick="wizardPick('deploy','{{ opt[0] }}')" id="wdeploy-{{ opt[0] }}">
+                  <span style="font-size:1.3rem;">{{ opt[1] }}</span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#0A2540;">{{ opt[2] }}</div>
+                    <div class="text-xs" style="color:#8898aa;">{{ opt[3] }}</div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <!-- Q2 -->
+            <div id="wq2" style="display:none;">
+              <div class="font-sora font-bold text-gray-900 mb-5" style="font-size:1rem;">2. How much data will you store?</div>
+              <div class="space-y-3">
+                {% for opt in [('small','📦','< 100K vectors','Prototypes, small docs, learning RAG'),('medium','📚','100K – 10M vectors','Production apps, company knowledge bases'),('large','🏭','10M+ vectors','Enterprise, large-scale search, data platforms')] %}
+                <div class="wizard-opt quiz-option" onclick="wizardPick('scale','{{ opt[0] }}')" id="wscale-{{ opt[0] }}">
+                  <span style="font-size:1.3rem;">{{ opt[1] }}</span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#0A2540;">{{ opt[2] }}</div>
+                    <div class="text-xs" style="color:#8898aa;">{{ opt[3] }}</div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <!-- Q3 -->
+            <div id="wq3" style="display:none;">
+              <div class="font-sora font-bold text-gray-900 mb-5" style="font-size:1rem;">3. What's your priority?</div>
+              <div class="space-y-3">
+                {% for opt in [('simplicity','🚀','Easiest to get started','Minimal setup, just works out of the box'),('performance','⚡','Best performance','Fastest queries, best accuracy'),('cost','💰','Minimize cost','Free or cheapest possible option')] %}
+                <div class="wizard-opt quiz-option" onclick="wizardPick('priority','{{ opt[0] }}')" id="wpriority-{{ opt[0] }}">
+                  <span style="font-size:1.3rem;">{{ opt[1] }}</span>
+                  <div>
+                    <div class="font-semibold text-sm" style="color:#0A2540;">{{ opt[2] }}</div>
+                    <div class="text-xs" style="color:#8898aa;">{{ opt[3] }}</div>
+                  </div>
+                </div>
+                {% endfor %}
+              </div>
+            </div>
+            <!-- Result -->
+            <div id="wizard-result" style="display:none;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Code -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Code</div>
+        <h2 class="section-title mb-5">Full RAG store with <span class="gradient-text">ChromaDB</span></h2>
+        <div class="code-block">
+<span class="keyword">from</span> langchain_community.vectorstores <span class="keyword">import</span> Chroma
+<span class="keyword">from</span> langchain_community.embeddings <span class="keyword">import</span> HuggingFaceEmbeddings
+<span class="keyword">from</span> langchain.document_loaders <span class="keyword">import</span> PyPDFLoader
+<span class="keyword">from</span> langchain.text_splitter <span class="keyword">import</span> RecursiveCharacterTextSplitter
+
+<span class="comment"># 1. Load</span>
+loader = PyPDFLoader(<span class="string">"company_docs.pdf"</span>)
+docs = loader.<span class="func">load</span>()
+
+<span class="comment"># 2. Chunk</span>
+splitter = RecursiveCharacterTextSplitter(chunk_size=<span class="string">500</span>, chunk_overlap=<span class="string">50</span>)
+chunks = splitter.<span class="func">split_documents</span>(docs)
+
+<span class="comment"># 3. Embed + Store in ChromaDB (free, local)</span>
+embeddings = HuggingFaceEmbeddings(model_name=<span class="string">"all-MiniLM-L6-v2"</span>)
+vectorstore = Chroma.<span class="func">from_documents</span>(
+    chunks,
+    embeddings,
+    persist_directory=<span class="string">"./chroma_db"</span>
+)
+
+<span class="comment"># 4. Query</span>
+results = vectorstore.<span class="func">similarity_search</span>(<span class="string">"What is our refund policy?"</span>, k=<span class="string">3</span>)
+<span class="keyword">for</span> doc <span class="keyword">in</span> results:
+    <span class="func">print</span>(doc.page_content)
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?',True),('Data Ingestion',True),('Chunking',True),('Embeddings',True),('Vector DBs',True),('Similarity',False),('Pipeline',False),('Prompting',False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">5 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:62.5%;"></div></div>
+          </div>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Quick Facts</div>
+          <div class="space-y-2">
+            {% for t in [('HNSW','Hierarchical Navigable Small World — the most popular ANN index'),('ANN','Approximate Nearest Neighbour — trades tiny accuracy for huge speed'),('IVF','Inverted File Index — clusters vectors for faster search'),('Persist','Saving your vector index to disk for reuse'),('Hybrid Search','Combining vector similarity with keyword (BM25) search')] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff;">
+              <div class="text-xs font-semibold text-gray-900">{{ t[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ t[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <a href="/embeddings" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/similarity-search" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Next →</a>
+        </div>
+        <a href="/quiz?topic=vector-databases" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">AI questions on vector DBs</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/embeddings" class="btn-outline">← Embeddings</a>
+    <a href="/similarity-search" class="btn-primary">Next: Similarity Search →</a>
+  </div>
+</div>
+
+<script>
+function toggleReveal(h){const b=h.nextElementSibling,o=b.classList.contains('open');document.querySelectorAll('.reveal-card-body').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.reveal-card-header').forEach(x=>x.classList.remove('active'));if(!o){b.classList.add('open');h.classList.add('active');}}
+
+/* Vector Grid Animation */
+const grid = document.getElementById('vector-grid');
+const COLS = 8, ROWS = 6;
+let cells = [], queryIdx = -1, resultIdxs = [];
+
+function buildGrid(){
+  grid.innerHTML='';
+  cells=[];
+  for(let i=0;i<COLS*ROWS;i++){
+    const d=document.createElement('div');
+    d.style.cssText='height:28px;border-radius:5px;background:rgba(99,91,255,0.25);transition:all 0.35s;cursor:default;';
+    d.title='Vector '+i;
+    grid.appendChild(d);
+    cells.push(d);
+  }
+}
+
+function animateSearch(){
+  buildGrid();
+  queryIdx=Math.floor(Math.random()*cells.length);
+  cells[queryIdx].style.background='#00D4FF';
+  cells[queryIdx].style.boxShadow='0 0 12px #00D4FF';
+  setTimeout(()=>{
+    resultIdxs=[];
+    const nearby=[queryIdx-1,queryIdx+1,queryIdx-COLS,queryIdx+COLS,queryIdx-2].filter(i=>i>=0&&i<cells.length&&i!==queryIdx);
+    nearby.slice(0,3).forEach((i,j)=>{
+      setTimeout(()=>{
+        cells[i].style.background='#FF6B9D';
+        cells[i].style.boxShadow='0 0 10px #FF6B9D';
+        cells[i].style.transform='scale(1.1)';
+      },j*180);
+    });
+  },600);
+}
+
+buildGrid();
+
+/* DB Detail */
+const dbDetails={
+  'FAISS':{emoji:'⚡',color:'#635BFF',install:'pip install faiss-cpu',code:'from langchain.vectorstores import FAISS\nvs = FAISS.from_documents(chunks, embeddings)\nvs.save_local("faiss_index")\n\n# Load back\nvs = FAISS.load_local("faiss_index", embeddings)',pros:['Fastest raw search speed','Battle-tested by Meta at scale','Great for in-memory or single-machine use'],cons:['No built-in persistence server','No metadata filtering','No HTTP API — library only'],verdict:'Best for: local prototyping, research, when you just need fast vector math without infra overhead.'},
+  'ChromaDB':{emoji:'🟣',color:'#805AD5',install:'pip install chromadb',code:'import chromadb\nclient = chromadb.PersistentClient(path="./chroma_db")\ncol = client.get_or_create_collection("my_collection")\ncol.add(documents=texts, embeddings=vecs, ids=ids)\nresults = col.query(query_embeddings=[q_vec], n_results=5)',pros:['Easiest setup — works in 2 lines of Python','Persistent storage built-in','Metadata filtering support'],cons:['Slower than FAISS at very large scale','Managed cloud still maturing'],verdict:'Best for: RAG prototyping, hackathons, small-to-medium production apps. The best starting point.'},
+  'Pinecone':{emoji:'🌲',color:'#38A169',install:'pip install pinecone-client',code:'from pinecone import Pinecone\npc = Pinecone(api_key="your-key")\nindex = pc.Index("rag-index")\nindex.upsert(vectors=[{"id":"1","values":[...],"metadata":{"source":"doc.pdf"}}])\nresult = index.query(vector=[...], top_k=5, include_metadata=True)',pros:['Fully managed — zero infra work','Excellent performance and uptime SLA','Serverless pricing model'],cons:['Cloud-only, no local dev option','Free tier limited to 1 index','Vendor lock-in risk'],verdict:'Best for: production apps where you want zero infra headaches and can accept cloud dependency.'},
+  'Qdrant':{emoji:'🟠',color:'#DD6B20',install:'pip install qdrant-client',code:'from qdrant_client import QdrantClient\nfrom qdrant_client.models import Distance, VectorParams\nclient = QdrantClient(":memory:")  # or url="http://localhost:6333"\nclient.create_collection("rag", vectors_config=VectorParams(size=384, distance=Distance.COSINE))',pros:['Best open-source feature set','Sparse+dense hybrid search built in','Rust-based — very fast'],cons:['Slightly more complex API than Chroma','Requires Docker for persistent local use'],verdict:'Best for: production apps that need hybrid search, rich filtering, and open-source freedom.'},
+  'Weaviate':{emoji:'🔵',color:'#2B6CB0',install:'pip install weaviate-client',code:'import weaviate\nclient = weaviate.connect_to_local()\ncollection = client.collections.create("Document")\ncollection.data.insert({"text": "...", "source": "doc.pdf"})\nresult = collection.query.near_text(query="refund policy", limit=5)',pros:['Built-in BM25 + vector hybrid search','GraphQL API for complex queries','Multi-tenancy support'],cons:['Most complex setup of all options','Heavier resource usage'],verdict:'Best for: enterprise deployments needing multi-tenancy, complex filtering, and hybrid search.'},
+  'pgvector':{emoji:'🐘',color:'#1A365D',install:'pip install pgvector psycopg2-binary',code:'-- SQL setup\nCREATE EXTENSION vector;\nCREATE TABLE chunks (id serial, content text, embedding vector(384));\nINSERT INTO chunks VALUES (1, "...", "[0.1, 0.2, ...]"::vector);\nSELECT * FROM chunks ORDER BY embedding <=> query_vec LIMIT 5;',pros:['Use your existing Postgres — no new service','ACID transactions across vector + relational data','Great for smaller datasets with rich SQL needs'],cons:['Slower than dedicated DBs at >1M vectors','Requires Postgres knowledge to tune'],verdict:'Best for: teams already on Postgres who need vector search for smaller-scale RAG without new infra.'},
+  'Milvus':{emoji:'🟡',color:'#744210',install:'pip install pymilvus',code:'from pymilvus import connections, Collection\nconnections.connect(host="localhost", port=19530)\n# Define schema, create collection\n# Supports multiple index types: HNSW, IVF_FLAT, IVF_SQ8\ncol = Collection("rag")\ncol.search(data=[query_vec], anns_field="embedding", limit=10)',pros:['Handles trillion-scale vectors','Multiple index types for different trade-offs','Horizontal scaling built-in'],cons:['Complex setup and operations','Overkill for most RAG projects'],verdict:'Best for: large enterprises handling billions of documents where other DBs hit their limits.'},
+  'LanceDB':{emoji:'🏹',color:'#276749',install:'pip install lancedb',code:'import lancedb\ndb = lancedb.connect("./lancedb")\ntable = db.create_table("rag", data=[{"vector":[...],"text":"...","source":"doc.pdf"}])\nresult = table.search([query_vec]).limit(5).to_pandas()',pros:['Serverless, embedded — no server process','Built on Apache Lance columnar format','Great for serverless/Lambda deployments'],cons:['Less mature ecosystem than others','Managed cloud still newer'],verdict:'Best for: serverless deployments, edge computing, or anywhere you want FAISS convenience with persistence.'}
+};
+
+function showDBDetail(name){
+  const d=dbDetails[name];
+  if(!d)return;
+  document.getElementById('db-detail-content').innerHTML=`
+    <div class="flex items-center justify-between mb-5">
+      <div class="flex items-center gap-4">
+        <div style="font-size:2rem;">${d.emoji}</div>
+        <div><div class="font-sora font-bold text-2xl text-gray-900">${name}</div></div>
+      </div>
+      <button onclick="document.getElementById('db-detail-panel').style.display='none'" style="color:#8898aa; font-size:1.2rem; background:none; border:none; cursor:pointer;">✕</button>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4 mb-5">
+      <div style="background:#f0fff4; border-radius:12px; padding:16px; border:1px solid rgba(56,161,105,0.15);">
+        <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#276749;">Pros</div>
+        <ul class="space-y-1.5">${d.pros.map(p=>`<li class="flex items-start gap-2 text-sm" style="color:#22543D;"><span style="color:#38A169;flex-shrink:0;">✓</span>${p}</li>`).join('')}</ul>
+      </div>
+      <div style="background:#FFF5F5; border-radius:12px; padding:16px; border:1px solid rgba(229,62,62,0.12);">
+        <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#C53030;">Cons</div>
+        <ul class="space-y-1.5">${d.cons.map(c=>`<li class="flex items-start gap-2 text-sm" style="color:#742A2A;"><span style="color:#E53E3E;flex-shrink:0;">✗</span>${c}</li>`).join('')}</ul>
+      </div>
+    </div>
+    <div style="background:${d.color}0D; border-radius:12px; padding:14px 16px; border-left:3px solid ${d.color}; margin-bottom:16px;">
+      <span class="text-sm font-semibold" style="color:#0A2540;">Verdict: </span><span class="text-sm" style="color:#425466;">${d.verdict}</span>
+    </div>
+    <div style="background:#0A2540; border-radius:10px; padding:14px 18px; margin-bottom:12px; font-family:'DM Mono',monospace; font-size:0.78rem; color:#68D391;">$ ${d.install}</div>
+    <div class="code-block" style="font-size:0.78rem;">${d.code.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</div>
+  `;
+  document.getElementById('db-detail-panel').style.display='block';
+  document.getElementById('db-detail-panel').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+/* Filter */
+function filterDBs(tag){
+  document.querySelectorAll('[id^="filter-"]').forEach(b=>{b.style.background='white';b.style.color='#635BFF';b.style.borderColor='rgba(99,91,255,0.3)';});
+  const btn=document.getElementById('filter-'+tag);
+  btn.style.background='#635BFF';btn.style.color='white';btn.style.borderColor='#635BFF';
+  document.querySelectorAll('.db-card').forEach(card=>{
+    const tags=card.dataset.tags||'';
+    card.style.display=(tag==='all'||tags.includes(tag))?'block':'none';
+  });
+}
+
+/* Wizard */
+const wAnswers={};
+function wizardPick(q,val){
+  wAnswers[q]=val;
+  document.querySelectorAll(`[id^="w${q}-"]`).forEach(el=>el.classList.remove('selected'));
+  document.getElementById('w'+q+'-'+val).classList.add('selected');
+  if(q==='deploy'){setTimeout(()=>{document.getElementById('wq1').style.display='none';document.getElementById('wq2').style.display='block';},400);}
+  else if(q==='scale'){setTimeout(()=>{document.getElementById('wq2').style.display='none';document.getElementById('wq3').style.display='block';},400);}
+  else if(q==='priority'){setTimeout(()=>showWizardResult(),400);}
+}
+
+const recommendations={
+  'local-small-simplicity':{db:'ChromaDB',why:'Simplest local setup in Python. Persistent by default. Perfect for learning RAG.',color:'#805AD5'},
+  'local-small-performance':{db:'FAISS',why:'Fastest raw vector search locally. No overhead. Great for experiments and benchmarking.',color:'#635BFF'},
+  'local-small-cost':{db:'ChromaDB',why:'100% free, open source, runs on your machine. Zero cost, full control.',color:'#805AD5'},
+  'local-medium-simplicity':{db:'Qdrant (Docker)',why:'Rich API, persistent, open source. docker run qdrant/qdrant and you\'re running.',color:'#DD6B20'},
+  'local-medium-performance':{db:'Qdrant',why:'Rust-based engine with hybrid sparse+dense search. Best performance in the open-source tier.',color:'#DD6B20'},
+  'local-medium-cost':{db:'FAISS + SQLite',why:'Combine FAISS for vector search with SQLite for metadata. Entirely free, no services needed.',color:'#635BFF'},
+  'local-large-simplicity':{db:'Milvus (Lite)',why:'Milvus Lite runs embedded for large local datasets. Scales when you\'re ready.',color:'#744210'},
+  'local-large-performance':{db:'Milvus',why:'Purpose-built for billion-scale vectors with multiple index types. Nothing faster locally.',color:'#744210'},
+  'local-large-cost':{db:'Qdrant + LanceDB',why:'Both open source and free. Qdrant for active search, LanceDB for columnar storage at scale.',color:'#DD6B20'},
+  'managed-small-simplicity':{db:'Pinecone Serverless',why:'Sign up, create index, start upserting. No infra knowledge needed. Free starter tier.',color:'#38A169'},
+  'managed-small-performance':{db:'Pinecone',why:'Excellent latency SLAs. Battle-tested in production at thousands of companies.',color:'#38A169'},
+  'managed-small-cost':{db:'Qdrant Cloud',why:'Generous free tier. 1GB free cluster forever. Open-source backing means no vendor lock-in.',color:'#DD6B20'},
+  'managed-medium-simplicity':{db:'Pinecone',why:'Scales automatically. No tuning needed. Focus on your RAG logic, not the infra.',color:'#38A169'},
+  'managed-medium-performance':{db:'Weaviate Cloud',why:'Hybrid BM25+vector search, multi-tenancy, excellent performance at medium scale.',color:'#2B6CB0'},
+  'managed-medium-cost':{db:'Qdrant Cloud',why:'Open source, free tier, pay-as-you-grow. Best price-performance at medium scale.',color:'#DD6B20'},
+  'managed-large-simplicity':{db:'Pinecone',why:'Handles massive scale without any operational burden. Just use the API.',color:'#38A169'},
+  'managed-large-performance':{db:'Weaviate or Zilliz',why:'Enterprise-grade performance, horizontal scaling, hybrid search. Contact sales for pricing.',color:'#2B6CB0'},
+  'managed-large-cost':{db:'Self-hosted Qdrant/Milvus',why:'At this scale, self-hosting on your own cloud VMs is far cheaper than managed tiers.',color:'#DD6B20'},
+  'either-small-simplicity':{db:'ChromaDB',why:'The universal starting point. Works locally, has a cloud option, zero config.',color:'#805AD5'},
+  'either-small-performance':{db:'FAISS',why:'Fastest option for small-scale local search. Simple Python API.',color:'#635BFF'},
+  'either-small-cost':{db:'ChromaDB',why:'Free forever locally. Small cloud free tier available.',color:'#805AD5'},
+  'either-medium-simplicity':{db:'Qdrant',why:'Best all-rounder. Great local Docker setup AND cloud option. Excellent docs.',color:'#DD6B20'},
+  'either-medium-performance':{db:'Qdrant',why:'Rust-based, hybrid search, excellent benchmarks. The best open-source option.',color:'#DD6B20'},
+  'either-medium-cost':{db:'Qdrant',why:'Free to self-host, generous cloud free tier. Open source ensures no surprise pricing.',color:'#DD6B20'},
+  'either-large-simplicity':{db:'Pinecone',why:'At large scale, managed wins. Pinecone handles everything automatically.',color:'#38A169'},
+  'either-large-performance':{db:'Milvus',why:'Unmatched scale. Trillion-vector capable. Multiple index types for different use cases.',color:'#744210'},
+  'either-large-cost':{db:'Self-hosted Milvus',why:'Open source, deploy on your own cloud infra. Cheapest at massive scale.',color:'#744210'},
+};
+
+function showWizardResult(){
+  const key=`${wAnswers.deploy}-${wAnswers.scale}-${wAnswers.priority}`;
+  const rec=recommendations[key]||{db:'Qdrant',why:'Great all-purpose choice for most RAG use cases.',color:'#DD6B20'};
+  ['wq1','wq2','wq3'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  document.getElementById('wizard-result').style.display='block';
+  document.getElementById('wizard-result').innerHTML=`
+    <div style="text-align:center; padding:20px 0;">
+      <div style="font-size:3rem; margin-bottom:12px;">🎯</div>
+      <div class="font-sora font-bold text-2xl text-gray-900 mb-2">We recommend</div>
+      <div class="font-sora font-bold mb-3" style="font-size:2rem; color:${rec.color};">${rec.db}</div>
+      <p class="text-sm leading-relaxed mb-6" style="color:#425466; max-width:400px; margin:0 auto 24px;">${rec.why}</p>
+      <button onclick="resetWizard()" class="btn-outline" style="font-size:0.85rem; padding:10px 20px;">↺ Start over</button>
+    </div>
+  `;
+}
+
+function resetWizard(){
+  Object.keys(wAnswers).forEach(k=>delete wAnswers[k]);
+  ['wq2','wq3','wizard-result'].forEach(id=>{const el=document.getElementById(id);if(el)el.style.display='none';});
+  document.getElementById('wq1').style.display='block';
+  document.querySelectorAll('.wizard-opt').forEach(el=>{el.classList.remove('selected');});
+}
+</script>
+{% endblock %}

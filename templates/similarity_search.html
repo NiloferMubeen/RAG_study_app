@@ -1,0 +1,705 @@
+{% extends "base.html" %}
+{% block title %}Similarity Search — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg,#faf5ff 0%,#ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Similarity Search</span>
+      </div>
+      <div class="chip mb-4" style="background:rgba(128,90,213,0.1); color:#6B46C1;">Module 6 · Core Algorithm</div>
+      <h1 class="hero-headline mb-5">How RAG finds the <span style="color:#805AD5;">right chunks</span> — <span class="accent">mathematically.</span></h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">Similarity search is how your query vector finds its closest neighbours in a sea of millions of stored vectors. The math is elegant, the results are fast — and you can see it all happen live below.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~10 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          2 interactive demos
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: The 3 metrics -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Math</div>
+        <h2 class="section-title mb-5">3 ways to measure <span class="gradient-text">vector similarity</span></h2>
+        <p class="section-desc mb-8">Given two vectors, how "close" are they? There are three main metrics — each with different properties. Click each to see the formula and when to use it.</p>
+
+        <div class="grid md:grid-cols-3 gap-4 mb-8">
+          {% for metric in [
+            ('cosine','Cosine Similarity','📐','#635BFF','cos(θ) = (A·B)/(|A||B|)','Range: -1 to 1. Higher = more similar.','✅ Recommended for RAG'),
+            ('dot','Dot Product','⊙','#38A169','A·B = Σ(Aᵢ × Bᵢ)','Unbounded. Higher = more similar.','✅ Same as cosine if normalized'),
+            ('euclidean','Euclidean Distance','📏','#DD6B20','d = √Σ(Aᵢ - Bᵢ)²','Range: 0 to ∞. Lower = more similar.','⚠️ Less ideal for text RAG')
+          ] %}
+          <div class="metric-card feature-card" id="metric-{{ metric[0] }}" style="cursor:pointer;" onclick="selectMetric('{{ metric[0] }}')">
+            <div style="text-align:center; padding:8px 0 12px;">
+              <div style="font-size:2rem; margin-bottom:8px;">{{ metric[2] }}</div>
+              <div class="font-sora font-bold text-gray-900" style="font-size:0.9rem;">{{ metric[1] }}</div>
+              <div class="font-mono text-xs mt-2 p-2 rounded-lg" style="background:{{ metric[3] }}10; color:{{ metric[3] }};">{{ metric[4] }}</div>
+              <div class="text-xs mt-2" style="color:#8898aa;">{{ metric[5] }}</div>
+              <div class="text-xs mt-1 font-semibold" style="color:{{ metric[3] }};">{{ metric[6] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div id="metric-detail" style="background:white; border:1px solid rgba(99,91,255,0.15); border-radius:16px; padding:24px; display:none; box-shadow:0 8px 32px rgba(99,91,255,0.08);">
+          <div id="metric-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Section 2: Cosine Calculator -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Demo 1</div>
+        <h2 class="section-title mb-3">Calculate cosine similarity <span class="gradient-text">live</span></h2>
+        <p class="section-desc mb-6">Adjust the vector values and watch the angle and similarity score update instantly on the canvas.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.06);">
+
+          <!-- Inputs -->
+          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.06); padding:20px 24px;">
+            <div class="grid md:grid-cols-2 gap-6">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Vector A (Query)</div>
+                <div class="flex gap-3">
+                  <div class="flex-1">
+                    <label class="text-xs text-gray-500 mb-1 block">x</label>
+                    <input type="number" id="ax" value="3" min="-5" max="5" step="0.5"
+                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
+                      style="border-color:rgba(99,91,255,0.3); color:#635BFF;">
+                  </div>
+                  <div class="flex-1">
+                    <label class="text-xs text-gray-500 mb-1 block">y</label>
+                    <input type="number" id="ay" value="4" min="-5" max="5" step="0.5"
+                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
+                      style="border-color:rgba(99,91,255,0.3); color:#635BFF;">
+                  </div>
+                </div>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#38A169;">Vector B (Chunk)</div>
+                <div class="flex gap-3">
+                  <div class="flex-1">
+                    <label class="text-xs text-gray-500 mb-1 block">x</label>
+                    <input type="number" id="bx" value="4" min="-5" max="5" step="0.5"
+                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
+                      style="border-color:rgba(56,161,105,0.3); color:#38A169;">
+                  </div>
+                  <div class="flex-1">
+                    <label class="text-xs text-gray-500 mb-1 block">y</label>
+                    <input type="number" id="by" value="2" min="-5" max="5" step="0.5"
+                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
+                      style="border-color:rgba(56,161,105,0.3); color:#38A169;">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Canvas + Results side by side -->
+          <div class="grid md:grid-cols-2">
+            <div style="padding:20px; border-right:1px solid rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center; background:#fafbff;">
+              <canvas id="cosine-canvas" width="260" height="260"
+                style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); display:block; max-width:100%;">
+              </canvas>
+            </div>
+            <div style="padding:24px; display:flex; flex-direction:column; justify-content:center; gap:18px;">
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#635BFF;">Cosine Similarity</div>
+                <div id="cosine-score" class="font-sora font-bold" style="font-size:3rem; color:#635BFF; letter-spacing:-0.04em; transition:color 0.3s;">0.894</div>
+                <div id="cosine-label" class="text-sm mt-1" style="color:#8898aa;">Very similar</div>
+              </div>
+              <div style="background:#f8f9ff; border-radius:12px; padding:16px; font-family:'DM Mono',monospace; font-size:0.8rem; line-height:2; color:#425466;">
+                <div>A = [<span id="disp-ax" style="color:#635BFF;">3</span>, <span id="disp-ay" style="color:#635BFF;">4</span>]</div>
+                <div>B = [<span id="disp-bx" style="color:#38A169;">4</span>, <span id="disp-by" style="color:#38A169;">2</span>]</div>
+                <div>A · B = <span id="disp-dot" style="color:#DD6B20;">20</span></div>
+                <div>|A| = <span id="disp-ma" style="color:#635BFF;">5.00</span> &nbsp; |B| = <span id="disp-mb" style="color:#38A169;">4.47</span></div>
+                <div style="border-top:1px solid rgba(0,0,0,0.08); padding-top:8px; margin-top:4px;">
+                  cos(θ) = <span id="disp-cos" style="color:#805AD5; font-weight:700;">0.894</span>
+                </div>
+                <div>θ = <span id="disp-angle" style="color:#805AD5; font-weight:700;">26.6°</span></div>
+              </div>
+              <div>
+                <div class="text-xs text-gray-500 mb-2">Similarity meter</div>
+                <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
+                  <div id="sim-bar" style="height:100%; background:linear-gradient(90deg,#635BFF,#00D4FF); border-radius:4px; transition:width 0.35s ease; width:94%;"></div>
+                </div>
+                <div class="flex justify-between text-xs mt-1" style="color:#8898aa;">
+                  <span>-1</span><span>0</span><span>+1</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Presets -->
+          <div style="padding:14px 24px; border-top:1px solid rgba(0,0,0,0.06); background:#f8f9ff; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <span class="text-xs font-semibold" style="color:#8898aa;">Try:</span>
+            <button onclick="setVectors(3,4,3,4)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#38A169; border-color:rgba(56,161,105,0.4); background:rgba(56,161,105,0.06);">Identical (1.0)</button>
+            <button onclick="setVectors(1,0,0,1)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#635BFF; border-color:rgba(99,91,255,0.4); background:rgba(99,91,255,0.06);">Perpendicular (0.0)</button>
+            <button onclick="setVectors(1,0,-1,0)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#E53E3E; border-color:rgba(229,62,62,0.4); background:rgba(229,62,62,0.06);">Opposite (-1.0)</button>
+            <button onclick="setVectors(3,4,4,2)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#805AD5; border-color:rgba(128,90,213,0.4); background:rgba(128,90,213,0.06);">Similar (0.89)</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: k-NN Retrieval Demo -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Demo 2</div>
+        <h2 class="section-title mb-3">See k-NN retrieval <span class="gradient-text">in action</span></h2>
+        <p class="section-desc mb-6">Click anywhere on the canvas to drop a query vector. The system instantly finds the top-k nearest neighbours — exactly like RAG does at runtime.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.06);">
+          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.06); padding:16px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+            <div class="flex items-center gap-3">
+              <span class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">k =</span>
+              <input type="range" id="k-slider" min="1" max="8" value="3" style="width:120px; accent-color:#635BFF;">
+              <span id="k-val" class="font-mono font-bold" style="color:#635BFF; min-width:20px;">3</span>
+            </div>
+            <span class="text-xs" style="color:#8898aa;">top-k nearest chunks to retrieve</span>
+            <button onclick="initKNN()" class="ml-auto btn-outline" style="padding:6px 14px; font-size:0.8rem;">Randomize ↺</button>
+          </div>
+
+          <div style="padding:20px; background:#fafbff;">
+            <canvas id="knn-canvas" style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); width:100%; cursor:crosshair; display:block;"></canvas>
+            <p class="text-xs text-center mt-3" style="color:#8898aa;">Click to place your query → coloured rings show the top-k nearest chunks</p>
+          </div>
+
+          <div id="knn-results" style="padding:16px 24px; border-top:1px solid rgba(0,0,0,0.06); display:none;">
+            <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Retrieved chunks — sorted by similarity</div>
+            <div id="knn-list" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: HNSW -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Scaling Up</div>
+        <h2 class="section-title mb-5">Brute force doesn't scale — <span class="gradient-text">HNSW does.</span></h2>
+        <p class="section-desc mb-6">Comparing your query against every stored vector is O(n). With 10 million vectors that's too slow. Approximate Nearest Neighbour (ANN) indexes like HNSW solve this.</p>
+
+        <div style="background:#0A2540; border-radius:20px; padding:28px; margin-bottom:24px; overflow:hidden; position:relative;">
+          <div style="position:absolute; top:-40px; right:-40px; width:180px; height:180px; border-radius:50%; background:radial-gradient(circle,rgba(0,212,255,0.15) 0%,transparent 70%);"></div>
+          <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:#635BFF;">HNSW — Hierarchical Navigable Small World</div>
+          <div style="display:flex; flex-direction:column; gap:0;">
+            {% for layer in [
+              ('Layer 2 (top)','Coarse navigation','2-3 nodes','#00D4FF','Few long-range connections. Search starts here.'),
+              ('Layer 1 (mid)','Medium resolution','10-20 nodes','#7A73FF','More nodes. Narrows down the search region.'),
+              ('Layer 0 (base)','Full precision','All vectors','#635BFF','Every vector lives here. Final k-NN returned from this layer.')
+            ] %}
+            <div style="border:1px solid {{ loop.index == 1 and '#00D4FF40' or loop.index == 2 and '#7A73FF40' or '#635BFF40' }}; border-radius:{{ '12px 12px 0 0' if loop.first else ('0 0 12px 12px' if loop.last else '0') }}; padding:14px 20px; background:{{ loop.index == 1 and 'rgba(0,212,255,0.07)' or loop.index == 2 and 'rgba(122,115,255,0.07)' or 'rgba(99,91,255,0.07)' }}; display:flex; align-items:center; justify-content:space-between; gap:12px;">
+              <div>
+                <div class="font-sora font-bold text-white text-sm">{{ layer[0] }}</div>
+                <div class="text-xs mt-1" style="color:#8898aa;">{{ layer[4] }}</div>
+              </div>
+              <div style="text-align:right; flex-shrink:0;">
+                <div style="color:{{ layer[3] }}; font-size:0.7rem; font-weight:700; font-family:'Sora',sans-serif; text-transform:uppercase; letter-spacing:0.08em;">{{ layer[1] }}</div>
+                <div style="color:#8898aa; font-size:0.7rem; font-family:'DM Mono',monospace; margin-top:2px;">{{ layer[2] }}</div>
+              </div>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4 text-xs" style="color:#8898aa; line-height:1.6;">
+            <strong style="color:white;">Search path:</strong> Enter at top layer → greedily move to nearest node → drop down → repeat → final k-NN from layer 0. Searches O(log n) nodes instead of O(n). Typical speedup: <span style="color:#00D4FF;">100x–1000x</span> faster than brute force.
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          {% for item in [
+            ('IVF — Inverted File Index','Clusters all vectors into buckets. Query searches only the nearest few clusters. Faster build time than HNSW but slightly less accurate.'),
+            ('PQ — Product Quantization','Compresses high-dimensional vectors into compact codes. Huge memory savings — allows billions of vectors to fit in RAM. Often combined with IVF.'),
+            ('Exact vs Approximate','Exact search: guaranteed best neighbours, O(n). ANN: ~99%+ accuracy in practice, O(log n). For RAG, the accuracy loss is imperceptible.')
+          ] %}
+          <div class="reveal-card">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-3">
+                <div style="width:8px;height:8px;border-radius:50%;background:#805AD5;flex-shrink:0;"></div>
+                <span class="font-semibold text-sm text-gray-900">{{ item[0] }}</span>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-5 pt-4 text-sm leading-relaxed" style="color:#425466; border-top:1px solid rgba(0,0,0,0.05);">{{ item[1] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 5: Code — properly formatted -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Code</div>
+        <h2 class="section-title mb-5">Similarity search <span class="gradient-text">in practice</span></h2>
+        <div class="code-block"><span class="keyword">from</span> langchain_community.vectorstores <span class="keyword">import</span> Chroma
+<span class="keyword">from</span> langchain_community.embeddings <span class="keyword">import</span> HuggingFaceEmbeddings
+
+embeddings = HuggingFaceEmbeddings(model_name=<span class="string">"all-MiniLM-L6-v2"</span>)
+vectorstore = Chroma(
+    persist_directory=<span class="string">"./chroma_db"</span>,
+    embedding_function=embeddings
+)
+
+<span class="comment"># ── Basic search — returns top-k Document objects ────────────</span>
+query = <span class="string">"What is our employee leave policy?"</span>
+results = vectorstore.<span class="func">similarity_search</span>(query, k=<span class="string">3</span>)
+
+<span class="keyword">for</span> doc <span class="keyword">in</span> results:
+    <span class="func">print</span>(doc.page_content[:<span class="string">200</span>])
+    <span class="func">print</span>(doc.metadata[<span class="string">"source"</span>])
+
+<span class="comment"># ── With scores — returns (Document, float) tuples ──────────</span>
+results_with_scores = vectorstore.<span class="func">similarity_search_with_score</span>(
+    query,
+    k=<span class="string">3</span>
+)
+
+<span class="keyword">for</span> doc, score <span class="keyword">in</span> results_with_scores:
+    <span class="func">print</span>(<span class="string">f"Score: {score:.4f} | Source: {doc.metadata['source']}"</span>)
+    <span class="func">print</span>(doc.page_content[:<span class="string">200</span>])
+    <span class="func">print</span>()
+
+<span class="comment"># ── With metadata filter — search within a specific source ───</span>
+results_filtered = vectorstore.<span class="func">similarity_search</span>(
+    query,
+    k=<span class="string">3</span>,
+    filter={<span class="string">"source"</span>: <span class="string">"hr_handbook.pdf"</span>}
+)</div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?',True),('Data Ingestion',True),('Chunking',True),('Embeddings',True),('Vector DBs',True),('Similarity',True),('Pipeline',False),('Prompting',False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">6 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:75%;"></div></div>
+          </div>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Key Terms</div>
+          <div class="space-y-2">
+            {% for t in [
+              ('Cosine Similarity','Angle-based similarity. 1=identical, 0=unrelated, -1=opposite'),
+              ('k-NN','k Nearest Neighbours — retrieve the k most similar vectors'),
+              ('ANN','Approximate Nearest Neighbour — fast but slightly imprecise'),
+              ('HNSW','Graph-based ANN index. Most common in production vector DBs'),
+              ('IVF','Cluster-based ANN index. Faster to build, slightly less accurate'),
+              ('Dot Product','Sum of element-wise products. Same as cosine on normalized vectors')
+            ] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff;">
+              <div class="text-xs font-semibold text-gray-900">{{ t[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ t[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <a href="/vector-databases" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/pipeline" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Next →</a>
+        </div>
+        <a href="/quiz?topic=similarity-search" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">AI questions on similarity search</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/vector-databases" class="btn-outline">← Vector Databases</a>
+    <a href="/pipeline" class="btn-primary">Next: Full Pipeline →</a>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   All canvas code runs after DOM is fully ready
+═══════════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', function () {
+
+  /* ── Utility ── */
+  function toggleReveal(h) {
+    var b = h.nextElementSibling;
+    var open = b.classList.contains('open');
+    document.querySelectorAll('.reveal-card-body').forEach(function(x) { x.classList.remove('open'); });
+    document.querySelectorAll('.reveal-card-header').forEach(function(x) { x.classList.remove('active'); });
+    if (!open) { b.classList.add('open'); h.classList.add('active'); }
+  }
+  window.toggleReveal = toggleReveal;
+
+  /* ─────────────────────────────────────────────
+     METRIC CARDS
+  ───────────────────────────────────────────── */
+  var metricInfo = {
+    cosine: {
+      name: 'Cosine Similarity', color: '#635BFF',
+      formula: 'cos(θ) = (A · B) / (|A| × |B|)',
+      range: 'Range: −1 to 1. Scores closer to 1 = more similar.',
+      desc: 'Measures the angle between two vectors regardless of magnitude. A short tweet and a long article about the same topic have high cosine similarity even though their magnitudes differ. The most widely used metric in RAG.',
+      when: 'Use as your default for all text-based RAG systems.',
+      badge: '✅ Default for RAG'
+    },
+    dot: {
+      name: 'Dot Product', color: '#38A169',
+      formula: 'A · B = Σ (Aᵢ × Bᵢ)',
+      range: 'Unbounded. Higher = more similar.',
+      desc: 'The sum of element-wise products. When vectors are L2-normalized (unit length), dot product and cosine similarity are mathematically equivalent. Most embedding models normalize their outputs.',
+      when: 'Use when your embedding model outputs unit-length (normalized) vectors.',
+      badge: '✅ Same as cosine if normalized'
+    },
+    euclidean: {
+      name: 'Euclidean Distance', color: '#DD6B20',
+      formula: 'd(A,B) = √ Σ (Aᵢ − Bᵢ)²',
+      range: 'Range: 0 to ∞. Distance 0 = identical. Lower = more similar.',
+      desc: 'Straight-line distance between two points in vector space. Sensitive to vector magnitude — a long document and a short one about the same topic may appear "distant" despite similar meaning.',
+      when: 'Use for image embeddings or cases where vector magnitude is meaningful. Not ideal for text RAG.',
+      badge: '⚠️ Not ideal for text RAG'
+    }
+  };
+
+  window.selectMetric = function(m) {
+    document.querySelectorAll('.metric-card').forEach(function(c) {
+      c.style.borderColor = 'rgba(0,0,0,0.08)';
+      c.style.background  = 'white';
+    });
+    var info = metricInfo[m];
+    var card = document.getElementById('metric-' + m);
+    card.style.borderColor = info.color;
+    card.style.background  = info.color + '08';
+    document.getElementById('metric-detail-content').innerHTML =
+      '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px;">' +
+        '<div>' +
+          '<div class="font-sora font-bold text-xl text-gray-900 mb-1">' + info.name + '</div>' +
+          '<div class="chip" style="background:' + info.color + '12;color:' + info.color + ';font-size:0.7rem;">' + info.badge + '</div>' +
+        '</div>' +
+        '<div style="background:' + info.color + '10;border-radius:10px;padding:10px 14px;font-family:DM Mono,monospace;font-size:0.78rem;color:' + info.color + ';white-space:nowrap;flex-shrink:0;">' + info.formula + '</div>' +
+      '</div>' +
+      '<div style="background:#f8f9ff;border-radius:10px;padding:10px 14px;margin-bottom:12px;">' +
+        '<span style="font-size:0.75rem;font-weight:600;color:#425466;">Range: </span>' +
+        '<span style="font-size:0.75rem;font-family:DM Mono,monospace;color:' + info.color + ';">' + info.range + '</span>' +
+      '</div>' +
+      '<p style="font-size:0.88rem;line-height:1.7;color:#425466;margin-bottom:12px;">' + info.desc + '</p>' +
+      '<div style="background:' + info.color + '0D;border-left:3px solid ' + info.color + ';border-radius:0 8px 8px 0;padding:10px 14px;">' +
+        '<span style="font-size:0.88rem;font-weight:600;color:#0A2540;">When to use: </span>' +
+        '<span style="font-size:0.88rem;color:#425466;">' + info.when + '</span>' +
+      '</div>';
+    document.getElementById('metric-detail').style.display = 'block';
+  };
+
+  /* Select cosine by default */
+  selectMetric('cosine');
+
+  /* ─────────────────────────────────────────────
+     COSINE SIMILARITY CANVAS
+  ───────────────────────────────────────────── */
+  var cosCvs = document.getElementById('cosine-canvas');
+  var cosCtx = cosCvs.getContext('2d');
+
+  /* Internal drawing size — fixed, independent of CSS display size */
+  var CW = 260, CH = 260;
+  cosCvs.width  = CW;
+  cosCvs.height = CH;
+  var CX = CW / 2, CY = CH / 2, SCALE = 22;
+
+  function drawArrow(c, x1, y1, x2, y2, color, label) {
+    var dx = x2 - x1, dy = y2 - y1;
+    var len = Math.sqrt(dx * dx + dy * dy);
+    if (len < 2) return;
+    var angle = Math.atan2(dy, dx);
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
+    c.strokeStyle = color; c.lineWidth = 2.5; c.stroke();
+    /* arrowhead */
+    c.beginPath();
+    c.moveTo(x2, y2);
+    c.lineTo(x2 - 10 * Math.cos(angle - 0.4), y2 - 10 * Math.sin(angle - 0.4));
+    c.lineTo(x2 - 10 * Math.cos(angle + 0.4), y2 - 10 * Math.sin(angle + 0.4));
+    c.closePath(); c.fillStyle = color; c.fill();
+    c.font = 'bold 13px sans-serif';
+    c.fillStyle = color;
+    c.fillText(label, x2 + 8, y2 - 4);
+  }
+
+  function drawCosineCanvas() {
+    var ax = parseFloat(document.getElementById('ax').value) || 0;
+    var ay = parseFloat(document.getElementById('ay').value) || 0;
+    var bx = parseFloat(document.getElementById('bx').value) || 0;
+    var by = parseFloat(document.getElementById('by').value) || 0;
+
+    cosCtx.clearRect(0, 0, CW, CH);
+
+    /* grid */
+    cosCtx.strokeStyle = 'rgba(0,0,0,0.05)'; cosCtx.lineWidth = 1;
+    for (var i = -6; i <= 6; i++) {
+      cosCtx.beginPath(); cosCtx.moveTo(CX + i * SCALE, 0); cosCtx.lineTo(CX + i * SCALE, CH); cosCtx.stroke();
+      cosCtx.beginPath(); cosCtx.moveTo(0, CY + i * SCALE); cosCtx.lineTo(CW, CY + i * SCALE); cosCtx.stroke();
+    }
+    /* axes */
+    cosCtx.strokeStyle = 'rgba(0,0,0,0.18)'; cosCtx.lineWidth = 1.5;
+    cosCtx.beginPath(); cosCtx.moveTo(0, CY); cosCtx.lineTo(CW, CY); cosCtx.stroke();
+    cosCtx.beginPath(); cosCtx.moveTo(CX, 0); cosCtx.lineTo(CX, CH); cosCtx.stroke();
+
+    /* compute */
+    var dot = ax * bx + ay * by;
+    var ma  = Math.sqrt(ax * ax + ay * ay);
+    var mb  = Math.sqrt(bx * bx + by * by);
+    var cosine = (ma * mb === 0) ? 0 : dot / (ma * mb);
+    cosine = Math.max(-1, Math.min(1, cosine));
+    var angleDeg = Math.acos(cosine) * 180 / Math.PI;
+
+    /* angle arc */
+    if (ma > 0 && mb > 0) {
+      var angA = Math.atan2(-ay, ax);
+      var angB = Math.atan2(-by, bx);
+      cosCtx.beginPath();
+      cosCtx.arc(CX, CY, 30, Math.min(angA, angB), Math.max(angA, angB));
+      cosCtx.strokeStyle = 'rgba(128,90,213,0.5)'; cosCtx.lineWidth = 2; cosCtx.stroke();
+      /* angle label */
+      var midAng = (angA + angB) / 2;
+      cosCtx.font = '11px sans-serif'; cosCtx.fillStyle = '#805AD5';
+      cosCtx.fillText('θ', CX + 38 * Math.cos(midAng), CY + 38 * Math.sin(midAng));
+    }
+
+    /* vectors */
+    drawArrow(cosCtx, CX, CY, CX + ax * SCALE, CY - ay * SCALE, '#635BFF', 'A');
+    drawArrow(cosCtx, CX, CY, CX + bx * SCALE, CY - by * SCALE, '#38A169', 'B');
+
+    /* update labels */
+    document.getElementById('disp-ax').textContent    = ax;
+    document.getElementById('disp-ay').textContent    = ay;
+    document.getElementById('disp-bx').textContent    = bx;
+    document.getElementById('disp-by').textContent    = by;
+    document.getElementById('disp-dot').textContent   = dot.toFixed(2);
+    document.getElementById('disp-ma').textContent    = ma.toFixed(2);
+    document.getElementById('disp-mb').textContent    = mb.toFixed(2);
+    document.getElementById('disp-cos').textContent   = cosine.toFixed(4);
+    document.getElementById('disp-angle').textContent = angleDeg.toFixed(1) + '°';
+    document.getElementById('cosine-score').textContent = cosine.toFixed(3);
+
+    var pct = Math.round(((cosine + 1) / 2) * 100);
+    document.getElementById('sim-bar').style.width = pct + '%';
+
+    var color = cosine > 0.7 ? '#38A169' : cosine > 0.3 ? '#DD6B20' : '#E53E3E';
+    document.getElementById('cosine-score').style.color = color;
+
+    var labelMap = [
+      [1.0,  'Identical vectors'],
+      [0.9,  'Extremely similar'],
+      [0.7,  'Very similar'],
+      [0.5,  'Moderately similar'],
+      [0.3,  'Weakly similar'],
+      [0.0,  'Unrelated (perpendicular)'],
+      [-0.5, 'Somewhat opposite'],
+      [-1.0, 'Completely opposite']
+    ];
+    var lbl = 'Similar';
+    for (var li = 0; li < labelMap.length; li++) {
+      if (cosine >= labelMap[li][0]) { lbl = labelMap[li][1]; break; }
+    }
+    document.getElementById('cosine-label').textContent = lbl;
+  }
+
+  /* Attach input listeners */
+  ['ax','ay','bx','by'].forEach(function(id) {
+    document.getElementById(id).addEventListener('input', drawCosineCanvas);
+  });
+
+  /* Preset buttons */
+  window.setVectors = function(ax, ay, bx, by) {
+    document.getElementById('ax').value = ax;
+    document.getElementById('ay').value = ay;
+    document.getElementById('bx').value = bx;
+    document.getElementById('by').value = by;
+    drawCosineCanvas();
+  };
+
+  /* Initial draw */
+  drawCosineCanvas();
+
+  /* ─────────────────────────────────────────────
+     k-NN CANVAS
+  ───────────────────────────────────────────── */
+  var knnCvs = document.getElementById('knn-canvas');
+  var kCtx   = knnCvs.getContext('2d');
+
+  /* Size the canvas to its container */
+  var KW = knnCvs.parentElement.clientWidth - 40;
+  if (KW < 300) KW = 300;
+  var KH = Math.round(KW * 0.55);
+  knnCvs.width  = KW;
+  knnCvs.height = KH;
+
+  var storedPts  = [];
+  var queryPt    = null;
+  var CHUNK_LABELS = [
+    'Refund policy','Employee handbook','Leave policy','Customer FAQ',
+    'HR guidelines','Warranty terms','Escalation guide','Privacy policy',
+    'Onboarding checklist','Data retention','Benefits overview','Remote work policy'
+  ];
+  var RING_COLORS = ['#00D4FF','#7A73FF','#FF6B9D','#F6AD55','#68D391','#FC8181','#76E4F7','#B794F4'];
+
+  function dist2(a, b) {
+    var dx = a.x - b.x, dy = a.y - b.y;
+    return Math.sqrt(dx * dx + dy * dy);
+  }
+
+  window.initKNN = function() {
+    storedPts = CHUNK_LABELS.map(function(lbl) {
+      return {
+        x: 40 + Math.random() * (KW - 80),
+        y: 30 + Math.random() * (KH - 60),
+        label: lbl
+      };
+    });
+    queryPt = null;
+    document.getElementById('knn-results').style.display = 'none';
+    drawKNN();
+  };
+
+  function drawKNN() {
+    kCtx.clearRect(0, 0, KW, KH);
+
+    /* subtle grid */
+    kCtx.strokeStyle = 'rgba(0,0,0,0.03)'; kCtx.lineWidth = 1;
+    for (var x = 0; x < KW; x += 40) { kCtx.beginPath(); kCtx.moveTo(x,0); kCtx.lineTo(x,KH); kCtx.stroke(); }
+    for (var y = 0; y < KH; y += 40) { kCtx.beginPath(); kCtx.moveTo(0,y); kCtx.lineTo(KW,y); kCtx.stroke(); }
+
+    var k = parseInt(document.getElementById('k-slider').value);
+    var topK = [];
+
+    if (queryPt && storedPts.length) {
+      var sorted = storedPts.slice().sort(function(a, b) {
+        return dist2(a, queryPt) - dist2(b, queryPt);
+      });
+      topK = sorted.slice(0, k);
+
+      /* radius circle */
+      var maxD = dist2(topK[topK.length - 1], queryPt);
+      kCtx.beginPath();
+      kCtx.arc(queryPt.x, queryPt.y, maxD + 10, 0, Math.PI * 2);
+      kCtx.strokeStyle = 'rgba(99,91,255,0.15)'; kCtx.lineWidth = 1.5;
+      kCtx.setLineDash([5, 5]); kCtx.stroke(); kCtx.setLineDash([]);
+
+      /* lines to top-k */
+      topK.forEach(function(p, i) {
+        kCtx.beginPath();
+        kCtx.moveTo(queryPt.x, queryPt.y);
+        kCtx.lineTo(p.x, p.y);
+        kCtx.strokeStyle = RING_COLORS[i] + '70'; kCtx.lineWidth = 1.5; kCtx.stroke();
+      });
+    }
+
+    /* draw all stored points */
+    storedPts.forEach(function(p) {
+      var rank  = topK.indexOf(p);
+      var isTop = rank !== -1;
+      var col   = isTop ? RING_COLORS[rank] : '#635BFF';
+
+      /* outer ring for top-k */
+      if (isTop) {
+        kCtx.beginPath(); kCtx.arc(p.x, p.y, 14, 0, Math.PI * 2);
+        kCtx.strokeStyle = col; kCtx.lineWidth = 2.5; kCtx.stroke();
+      }
+
+      /* dot */
+      kCtx.beginPath(); kCtx.arc(p.x, p.y, 6, 0, Math.PI * 2);
+      kCtx.fillStyle = isTop ? col : 'rgba(99,91,255,0.3)'; kCtx.fill();
+
+      /* label */
+      kCtx.font = (isTop ? 'bold ' : '') + '10px sans-serif';
+      kCtx.fillStyle = isTop ? col : '#8898aa';
+      kCtx.fillText(p.label, p.x + 11, p.y + 4);
+
+      /* rank number */
+      if (isTop) {
+        kCtx.font = 'bold 10px sans-serif';
+        kCtx.fillStyle = col;
+        kCtx.fillText('#' + (rank + 1), p.x - 5, p.y + 4);
+      }
+    });
+
+    /* draw query point */
+    if (queryPt) {
+      kCtx.beginPath(); kCtx.arc(queryPt.x, queryPt.y, 8, 0, Math.PI * 2);
+      kCtx.fillStyle = '#0A2540'; kCtx.fill();
+      kCtx.beginPath(); kCtx.arc(queryPt.x, queryPt.y, 8, 0, Math.PI * 2);
+      kCtx.strokeStyle = '#00D4FF'; kCtx.lineWidth = 3; kCtx.stroke();
+      kCtx.font = 'bold 11px sans-serif'; kCtx.fillStyle = '#00D4FF';
+      kCtx.fillText('Query', queryPt.x + 13, queryPt.y + 4);
+
+      /* results list */
+      if (topK.length) {
+        var maxD2 = Math.sqrt(KW * KW + KH * KH);
+        var html = topK.map(function(p, i) {
+          var d   = dist2(p, queryPt);
+          var sim = Math.max(0, (1 - d / maxD2) * 1.35).toFixed(3);
+          return '<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;' +
+            'background:' + RING_COLORS[i] + '10;border-radius:10px;border:1px solid ' + RING_COLORS[i] + '30;">' +
+            '<div style="width:24px;height:24px;border-radius:50%;background:' + RING_COLORS[i] + ';' +
+              'display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:white;flex-shrink:0;">' + (i+1) + '</div>' +
+            '<div style="flex:1;">' +
+              '<div style="font-weight:600;font-size:0.9rem;color:#0A2540;">' + p.label + '</div>' +
+              '<div style="font-size:0.75rem;color:#8898aa;">Similarity: ' +
+                '<span style="color:' + RING_COLORS[i] + ';font-weight:700;font-family:DM Mono,monospace;">' + sim + '</span>' +
+              '</div>' +
+            '</div></div>';
+        }).join('');
+        document.getElementById('knn-list').innerHTML = html;
+        document.getElementById('knn-results').style.display = 'block';
+      }
+    }
+  }
+
+  /* k-slider */
+  document.getElementById('k-slider').addEventListener('input', function() {
+    document.getElementById('k-val').textContent = this.value;
+    drawKNN();
+  });
+
+  /* click to place query */
+  knnCvs.addEventListener('click', function(e) {
+    var rect   = knnCvs.getBoundingClientRect();
+    var scaleX = KW / rect.width;
+    var scaleY = KH / rect.height;
+    queryPt = {
+      x: (e.clientX - rect.left)  * scaleX,
+      y: (e.clientY - rect.top)   * scaleY
+    };
+    drawKNN();
+  });
+
+  /* initialise */
+  initKNN();
+
+}); /* end DOMContentLoaded */
+</script>
+
+{% endblock %}

@@ -1,0 +1,604 @@
+{% extends "base.html" %}
+{% block title %}Embeddings — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg, #fffaf0 0%, #ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm hover:text-stripe-purple transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Embeddings</span>
+      </div>
+      <div class="chip mb-4" style="background:rgba(221,107,32,0.1); color:#C05621;">Module 4 · Core Skill</div>
+      <h1 class="hero-headline mb-5">How text becomes <span style="color:#DD6B20;">numbers</span> — and why that's <span class="accent">everything.</span></h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">Embeddings are the engine of RAG. They convert language into vectors — lists of numbers that capture meaning — so computers can measure semantic similarity mathematically.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~10 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          3 interactive visualizations
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: What is an embedding -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Concept</div>
+        <h2 class="section-title mb-5">Words as <span class="gradient-text">points in space</span></h2>
+        <p class="section-desc mb-5">An embedding model takes a piece of text — a word, sentence, or paragraph — and converts it into a list of decimal numbers called a <strong style="color:#0A2540;">vector</strong>. Each number represents some learned dimension of meaning.</p>
+        <p style="color:#425466; line-height:1.7; margin-bottom:24px;">The magic is in what these numbers represent: <strong style="color:#0A2540;">semantically similar text produces numerically similar vectors</strong>. "King" and "Queen" end up close together. "Dog" and "puppy" cluster near each other. "Bank" (river) and "bank" (finance) land in different regions of the vector space.</p>
+
+        <!-- Animated vector display -->
+        <div style="background:#0A2540; border-radius:20px; padding:28px; margin-bottom:24px; position:relative; overflow:hidden;">
+          <div style="position:absolute; top:-40px; right:-40px; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle, rgba(99,91,255,0.2) 0%, transparent 70%);"></div>
+          <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:#635BFF;">Live Vector Preview</div>
+          <div class="flex items-center gap-4 mb-5">
+            <input id="embed-input" type="text" value="artificial intelligence" placeholder="Type any word or phrase…"
+              style="flex:1; background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12); border-radius:10px; padding:10px 16px; color:white; font-family:'DM Sans',sans-serif; font-size:0.9rem; outline:none;"
+              oninput="updateVectorPreview(this.value)" />
+            <button onclick="updateVectorPreview(document.getElementById('embed-input').value)" class="btn-primary" style="padding:10px 20px; white-space:nowrap;">Embed →</button>
+          </div>
+          <!-- Vector bars -->
+          <div class="text-xs mb-3" style="color:#8898aa; font-family:'DM Mono',monospace;">
+            <span style="color:#7A73FF;">text-embedding-ada-002</span> · 1536 dimensions (showing first 24)
+          </div>
+          <div id="vector-bars" style="display:grid; grid-template-columns: repeat(24, 1fr); gap:3px; height:60px; align-items:flex-end;">
+          </div>
+          <div id="vector-values" class="mt-3 font-mono text-xs" style="color:#68D391; word-break:break-all; line-height:1.8;">
+          </div>
+        </div>
+
+        <!-- Key insight box -->
+        <div style="background:linear-gradient(135deg,#f8f9ff,#f0f4ff); border-radius:16px; padding:24px; border:1px solid rgba(99,91,255,0.12);">
+          <div class="flex items-start gap-4">
+            <span style="font-size:1.8rem;">🎯</span>
+            <div>
+              <div class="font-sora font-bold text-gray-900 mb-2">The key insight</div>
+              <p class="text-sm leading-relaxed" style="color:#425466;">Embeddings don't capture exact keywords — they capture <strong style="color:#0A2540;">meaning</strong>. A search for <em>"heart attack"</em> will match a chunk about <em>"myocardial infarction"</em> even though the words are completely different. This is the superpower that makes RAG far better than keyword search.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: 2D Vector Space Visualizer -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Demo</div>
+        <h2 class="section-title mb-3">See semantic similarity <span class="gradient-text">in 2D space</span></h2>
+        <p class="section-desc mb-6">Real embeddings are 1536-dimensional — impossible to visualize directly. Below is a 2D projection showing how words cluster by meaning. Hover any dot to see the word. Click "Add word" to add your own.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.06);">
+          <!-- Controls -->
+          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.08); padding:16px 24px; display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+            <div class="flex gap-2 flex-wrap">
+              {% for cluster in [('Animals','#38A169'),('Tech','#635BFF'),('Emotions','#D53F8C'),('Food','#DD6B20'),('Places','#2B6CB0')] %}
+              <button onclick="toggleCluster('{{ cluster[0] }}')" id="cluster-{{ cluster[0] }}" class="text-xs px-3 py-1.5 rounded-full border font-semibold transition-all" style="color:{{ cluster[1] }}; border-color:{{ cluster[1] }}40; background:{{ cluster[1] }}10;">{{ cluster[0] }}</button>
+              {% endfor %}
+            </div>
+            <div class="flex items-center gap-2 ml-auto">
+              <input id="new-word-input" type="text" placeholder="Add a word…" style="padding:6px 12px; border:1px solid rgba(0,0,0,0.12); border-radius:8px; font-size:0.82rem; width:120px; outline:none; font-family:'DM Sans',sans-serif;" />
+              <button onclick="addCustomWord()" class="btn-primary" style="padding:6px 14px; font-size:0.8rem;">Add</button>
+            </div>
+          </div>
+
+          <!-- SVG Canvas -->
+          <div style="padding:24px; background:#fafbff;">
+            <svg id="vector-space" width="100%" viewBox="0 0 600 380" style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); cursor:crosshair;">
+              <!-- Grid lines -->
+              <defs>
+                <pattern id="grid" width="30" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M 30 0 L 0 0 0 30" fill="none" stroke="rgba(0,0,0,0.04)" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="600" height="380" fill="url(#grid)"/>
+              <!-- Axis labels -->
+              <text x="10" y="195" font-size="10" fill="#d1d5db" font-family="DM Mono">semantic axis 1 →</text>
+              <text x="300" y="375" font-size="10" fill="#d1d5db" font-family="DM Mono" text-anchor="middle">semantic axis 2 →</text>
+              <!-- Points rendered by JS -->
+              <g id="vector-points"></g>
+              <!-- Tooltip -->
+              <g id="tooltip" style="display:none;">
+                <rect id="tt-bg" rx="6" fill="#0A2540" opacity="0.92"/>
+                <text id="tt-text" fill="white" font-size="12" font-family="DM Sans" font-weight="600"/>
+                <text id="tt-sub" fill="#8898aa" font-size="10" font-family="DM Mono"/>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Legend -->
+          <div style="padding:12px 24px 16px; display:flex; gap:16px; flex-wrap:wrap; border-top:1px solid rgba(0,0,0,0.06);">
+            {% for cluster in [('Animals','#38A169'),('Tech','#635BFF'),('Emotions','#D53F8C'),('Food','#DD6B20'),('Places','#2B6CB0'),('Custom','#718096')] %}
+            <div class="flex items-center gap-1.5">
+              <div style="width:10px;height:10px;border-radius:50%;background:{{ cluster[1] }};"></div>
+              <span class="text-xs" style="color:#425466;">{{ cluster[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: How embeddings are created -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Under the Hood</div>
+        <h2 class="section-title mb-5">How embedding models <span class="gradient-text">actually work</span></h2>
+        <p class="section-desc mb-6">Embedding models are transformer neural networks trained to map text to vectors. They learn by reading billions of text pairs and adjusting so that related texts produce similar vectors.</p>
+
+        <!-- Step by step -->
+        <div class="space-y-4 mb-8">
+          {% for step in [
+            ('1','#635BFF','Tokenization','The input text is split into tokens — roughly word-pieces. "embeddings" might become ["em","bed","dings"]. Each token maps to a fixed integer ID.'),
+            ('2','#DD6B20','Token Embeddings','Each token ID is looked up in a learnable embedding table — a matrix of size (vocab_size × hidden_dim). This gives an initial vector per token.'),
+            ('3','#805AD5','Transformer Layers','Multiple self-attention layers let tokens exchange information. After N layers, each token\'s vector has been enriched by all surrounding tokens — context is baked in.'),
+            ('4','#276749','Pooling','The per-token vectors are collapsed into a single sentence vector, usually by averaging (mean pooling) or taking the [CLS] token\'s vector.'),
+            ('5','#2B6CB0','Normalization','The vector is L2-normalized to unit length, enabling cosine similarity to be computed with a simple dot product.')
+          ] %}
+          <div style="display:flex; gap:16px; align-items:flex-start;">
+            <div style="width:36px;height:36px;border-radius:50%;background:{{ step[2] }};display:flex;align-items:center;justify-content:center;font-size:0.8rem;font-weight:700;color:white;flex-shrink:0;font-family:'Sora',sans-serif;margin-top:2px;">{{ step[0] }}</div>
+            <div style="flex:1; border:1px solid rgba(0,0,0,0.07); border-radius:12px; padding:16px 20px; background:white;">
+              <div class="font-sora font-bold text-gray-900 mb-1" style="font-size:0.95rem;">{{ step[3] }}</div>
+              <p class="text-sm leading-relaxed" style="color:#425466;">{{ step[4] }}</p>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Architecture mini visual -->
+        <div style="background:#0A2540; border-radius:16px; padding:24px; overflow-x:auto;">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:#635BFF;">Embedding Model Architecture</div>
+          <div style="display:flex; align-items:center; gap:0; min-width:500px;">
+            {% for block in [
+              ('"RAG is powerful"','#425466','Input Text','white'),
+              ('["RAG","is","power","ful"]','#DD6B20','Tokenizer','white'),
+              ('[4521, 318, 1988, 913]','#805AD5','Token IDs','white'),
+              ('[[0.2,-0.8,...], ...]','#635BFF','Transformer','white'),
+              ('[0.23,-0.87,0.45,...]','#276749','Pooling →\nOutput','#68D391')
+            ] %}
+            <div style="flex:1; text-align:center; padding:10px 6px;">
+              <div style="background:{{ block[2] }}20; border:1px solid {{ block[2] }}40; border-radius:10px; padding:10px 8px; min-height:60px; display:flex; align-items:center; justify-content:center;">
+                <span style="font-family:'DM Mono',monospace; font-size:0.62rem; color:{{ block[3] }}; line-height:1.5; white-space:pre;">{{ block[0] }}</span>
+              </div>
+              <div class="text-center mt-2" style="font-size:0.65rem; color:#8898aa; font-weight:600;">{{ block[1] }}</div>
+            </div>
+            {% if not loop.last %}
+            <div style="color:#425466; font-size:1rem; flex-shrink:0;">→</div>
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Embedding Models Compared -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Choosing a Model</div>
+        <h2 class="section-title mb-5">Embedding models <span class="gradient-text">compared</span></h2>
+        <p class="section-desc mb-6">The embedding model you pick affects retrieval quality, cost, speed, and whether you can run locally. Click any row to learn more.</p>
+
+        <div style="border:1px solid rgba(0,0,0,0.08); border-radius:16px; overflow:hidden; margin-bottom:24px;">
+          <table style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+            <thead>
+              <tr style="background:#f8f9ff;">
+                <th style="padding:14px 18px; text-align:left; font-weight:700; color:#0A2540; font-family:'Sora',sans-serif;">Model</th>
+                <th style="padding:14px 12px; text-align:center; color:#425466; font-weight:600;">Dims</th>
+                <th style="padding:14px 12px; text-align:center; color:#425466; font-weight:600;">Free?</th>
+                <th style="padding:14px 12px; text-align:center; color:#425466; font-weight:600;">Local?</th>
+                <th style="padding:14px 12px; text-align:center; color:#425466; font-weight:600;">Quality</th>
+                <th style="padding:14px 18px; text-align:left; color:#425466; font-weight:600;">Best For</th>
+              </tr>
+            </thead>
+            <tbody id="model-table">
+              {% set models = [
+                ('🤗 all-MiniLM-L6-v2','384','✅','✅','⭐⭐⭐','Fast local dev, small footprint','#38A169',
+                 'Sentence-Transformers model. 384 dimensions. Runs on CPU with no GPU. Best free local option for getting started. Slightly lower quality than larger models but great for experimentation.'),
+                ('🤗 all-mpnet-base-v2','768','✅','✅','⭐⭐⭐⭐','Higher quality local embeddings','#276749',
+                 'Larger Sentence-Transformers model. Consistently outperforms MiniLM on retrieval benchmarks. Still free and local. Great balance of quality and speed for production local systems.'),
+                ('🟤 OpenAI ada-002','1536','💰','❌','⭐⭐⭐⭐','Production RAG, best ecosystem','#DD6B20',
+                 'The most popular embedding model for production RAG. Excellent quality across domains. $0.0001 per 1K tokens. Great LangChain/LlamaIndex integration. Cloud-only.'),
+                ('🟣 OpenAI text-3-small','1536','💰','❌','⭐⭐⭐⭐⭐','Best OpenAI option, newer','#C05621',
+                 'Newer, cheaper, and better than ada-002 on MTEB benchmarks. $0.00002 per 1K tokens — 5x cheaper than ada-002. Recommended for new OpenAI-based RAG projects.'),
+                ('🔵 Cohere embed-v3','1024','⚠️','❌','⭐⭐⭐⭐⭐','Multilingual, highest quality','#2B6CB0',
+                 'Best-in-class on MTEB leaderboard for English and multilingual tasks. Requires input_type parameter (search_document vs search_query) — this asymmetry improves quality significantly.'),
+                ('🟡 BGE-M3 (BAAI)','1024','✅','✅','⭐⭐⭐⭐⭐','Open source quality champion','#805AD5',
+                 'Best open-source embedding model as of 2024. Supports 100+ languages, multiple retrieval modes (dense, sparse, multi-vector). Run locally with sentence-transformers. Serious alternative to OpenAI.')
+              ] %}
+              {% for m in models %}
+              <tr class="model-row" style="border-top:1px solid rgba(0,0,0,0.05); cursor:pointer; transition:background 0.15s;" onclick="showModelDetail({{ loop.index0 }})" onmouseover="this.style.background='#f8f9ff'" onmouseout="this.style.background='white'">
+                <td style="padding:14px 18px; font-weight:600; color:#0A2540;">{{ m[0] }}</td>
+                <td style="padding:14px 12px; text-align:center; font-family:'DM Mono',monospace; color:#635BFF; font-size:0.8rem;">{{ m[1] }}</td>
+                <td style="padding:14px 12px; text-align:center;">{{ m[2] }}</td>
+                <td style="padding:14px 12px; text-align:center;">{{ m[3] }}</td>
+                <td style="padding:14px 12px; text-align:center; font-size:0.75rem;">{{ m[4] }}</td>
+                <td style="padding:14px 18px; color:#425466; font-size:0.82rem;">{{ m[5] }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Model detail panel -->
+        <div id="model-detail" style="display:none; background:white; border:1px solid rgba(99,91,255,0.15); border-radius:16px; padding:24px; box-shadow:0 8px 32px rgba(99,91,255,0.08);">
+          <div id="model-detail-content"></div>
+        </div>
+
+        <!-- Decision helper -->
+        <div style="background:linear-gradient(135deg,#f8f9ff,#f0f4ff); border-radius:16px; padding:24px; border:1px solid rgba(99,91,255,0.12); margin-top:20px;">
+          <div class="font-sora font-bold text-gray-900 mb-4">🗺️ Quick Decision Guide</div>
+          <div class="grid md:grid-cols-3 gap-4">
+            <div style="background:white; border-radius:12px; padding:16px; border:1px solid rgba(56,161,105,0.2);">
+              <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#276749;">Free & Local</div>
+              <div class="font-sora font-bold text-gray-900 mb-1" style="font-size:0.9rem;">BGE-M3 or all-mpnet</div>
+              <p class="text-xs" style="color:#425466;">Best for: learning, privacy-sensitive data, no API budget</p>
+            </div>
+            <div style="background:white; border-radius:12px; padding:16px; border:1px solid rgba(99,91,255,0.2);">
+              <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#635BFF;">Cloud (Paid)</div>
+              <div class="font-sora font-bold text-gray-900 mb-1" style="font-size:0.9rem;">OpenAI text-3-small</div>
+              <p class="text-xs" style="color:#425466;">Best for: production apps, great OpenAI ecosystem integration</p>
+            </div>
+            <div style="background:white; border-radius:12px; padding:16px; border:1px solid rgba(43,108,176,0.2);">
+              <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#2B6CB0;">Multilingual</div>
+              <div class="font-sora font-bold text-gray-900 mb-1" style="font-size:0.9rem;">Cohere embed-v3</div>
+              <p class="text-xs" style="color:#425466;">Best for: non-English content, global products, highest accuracy</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Code -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Code</div>
+        <h2 class="section-title mb-5">Generating embeddings <span class="gradient-text">in Python</span></h2>
+
+        <div style="border:1px solid rgba(0,0,0,0.08); border-radius:16px; overflow:hidden;">
+          <div class="flex border-b" style="background:#f8f9ff; border-color:rgba(0,0,0,0.08);">
+            {% for tab in [('Local (Free)', 'etab-local', True), ('OpenAI', 'etab-openai', False), ('In LangChain', 'etab-lc', False)] %}
+            <button onclick="switchEmbedTab('{{ tab[1] }}')" id="btn-{{ tab[1] }}" class="px-5 py-3 text-sm font-semibold transition-colors" style="{{ 'color:#635BFF; border-bottom:2px solid #635BFF;' if tab[2] else 'color:#8898aa;' }}">{{ tab[0] }}</button>
+            {% endfor %}
+          </div>
+          <div class="code-block" style="border-radius:0; border:none; margin:0;">
+            <div id="etab-local">
+<span class="comment"># Free, runs locally — pip install sentence-transformers</span>
+<span class="keyword">from</span> sentence_transformers <span class="keyword">import</span> SentenceTransformer
+
+model = SentenceTransformer(<span class="string">"all-MiniLM-L6-v2"</span>)   <span class="comment"># ~80MB download</span>
+
+texts = [
+    <span class="string">"RAG retrieves relevant documents"</span>,
+    <span class="string">"Retrieval augmented generation uses search"</span>,  <span class="comment"># similar</span>
+    <span class="string">"Python is a programming language"</span>              <span class="comment"># different</span>
+]
+
+embeddings = model.<span class="func">encode</span>(texts)  <span class="comment"># shape: (3, 384)</span>
+<span class="func">print</span>(embeddings[<span class="string">0</span>].shape)         <span class="comment"># (384,)</span>
+<span class="func">print</span>(embeddings[<span class="string">0</span>][:<span class="string">5</span>])           <span class="comment"># [ 0.052 -0.341  0.198 ...]</span>
+            </div>
+            <div id="etab-openai" style="display:none;">
+<span class="comment"># OpenAI — pip install openai</span>
+<span class="keyword">from</span> openai <span class="keyword">import</span> OpenAI
+
+client = OpenAI(api_key=<span class="string">"your-api-key"</span>)
+
+response = client.embeddings.<span class="func">create</span>(
+    model=<span class="string">"text-embedding-3-small"</span>,   <span class="comment"># recommended</span>
+    input=<span class="string">"RAG retrieves relevant documents"</span>
+)
+
+vector = response.data[<span class="string">0</span>].embedding  <span class="comment"># list of 1536 floats</span>
+<span class="func">print</span>(<span class="func">len</span>(vector))                    <span class="comment"># 1536</span>
+<span class="func">print</span>(vector[:<span class="string">5</span>])                     <span class="comment"># [0.023, -0.087, 0.341, ...]</span>
+            </div>
+            <div id="etab-lc" style="display:none;">
+<span class="comment"># Inside LangChain — embeddings plug into vector stores directly</span>
+<span class="keyword">from</span> langchain_community.embeddings <span class="keyword">import</span> HuggingFaceEmbeddings
+<span class="keyword">from</span> langchain_openai <span class="keyword">import</span> OpenAIEmbeddings
+
+<span class="comment"># Free local option</span>
+embeddings = HuggingFaceEmbeddings(model_name=<span class="string">"all-MiniLM-L6-v2"</span>)
+
+<span class="comment"># Or OpenAI</span>
+embeddings = OpenAIEmbeddings(model=<span class="string">"text-embedding-3-small"</span>)
+
+<span class="comment"># Embed a list of chunks (from your splitter)</span>
+vectors = embeddings.<span class="func">embed_documents</span>(
+    [chunk.page_content <span class="keyword">for</span> chunk <span class="keyword">in</span> chunks]
+)
+<span class="func">print</span>(<span class="func">len</span>(vectors), <span class="func">len</span>(vectors[<span class="string">0</span>]))   <span class="comment"># e.g. 47 384</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 6: Similarity Teaser -->
+      <div data-aos="fade-up">
+        <div style="background:linear-gradient(135deg,#0A2540,#1a3a5c); border-radius:20px; padding:32px;">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#7A73FF;">🔍 Up next</div>
+          <h3 class="font-sora font-bold text-white text-2xl mb-3">Once we have vectors — how do we find the <span style="color:#00D4FF;">most similar ones?</span></h3>
+          <p class="mb-6" style="color:#8898aa; line-height:1.6;">That's similarity search — cosine similarity, dot products, HNSW indexes. The next module covers it all visually.</p>
+          <a href="/similarity-search" class="btn-primary" style="display:inline-flex;">Next: Similarity Search →</a>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?', True), ('Data Ingestion', True), ('Chunking', True), ('Embeddings', True), ('Vector DBs', False), ('Similarity', False), ('Pipeline', False), ('Prompting', False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">4 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:50%;"></div></div>
+          </div>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Key Terms</div>
+          <div class="space-y-2">
+            {% for term in [
+              ('Vector / Embedding', 'A list of floats representing text meaning'),
+              ('Dimensions', 'The length of the vector — more = richer representation'),
+              ('Semantic Similarity', 'Closeness in meaning, measured by vector distance'),
+              ('Mean Pooling', 'Averaging token vectors to get one sentence vector'),
+              ('MTEB', 'Massive Text Embedding Benchmark — ranks embedding models'),
+              ('L2 Normalization', 'Scaling vector to unit length for cosine similarity')
+            ] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff;">
+              <div class="text-xs font-semibold text-gray-900">{{ term[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ term[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <a href="/chunking" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/vector-databases" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Next →</a>
+        </div>
+
+        <a href="/quiz?topic=embeddings" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">AI questions on embeddings</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/chunking" class="btn-outline">← Text Chunking</a>
+    <a href="/vector-databases" class="btn-primary">Next: Vector Databases →</a>
+  </div>
+</div>
+
+<script>
+/* ---- Vector bar preview ---- */
+const seedVectors = {
+  default: [0.23,-0.87,0.45,0.12,-0.34,0.67,-0.21,0.89,0.11,-0.56,0.78,-0.43,0.34,0.91,-0.67,0.23,0.55,-0.78,0.12,0.44,-0.33,0.76,-0.54,0.18],
+  ai: [0.82,-0.34,0.71,0.44,-0.12,0.88,-0.55,0.63,0.29,-0.77,0.45,-0.31,0.67,0.82,-0.44,0.55,0.77,-0.23,0.41,0.66,-0.18,0.54,-0.77,0.33],
+  dog: [0.11,-0.45,0.22,0.78,-0.67,0.33,-0.89,0.44,0.55,-0.22,0.67,-0.11,0.88,0.33,-0.44,0.66,0.22,-0.55,0.44,0.11,-0.77,0.88,-0.33,0.55],
+  king: [0.67,-0.23,0.88,0.34,-0.45,0.56,-0.12,0.78,0.44,-0.34,0.91,-0.56,0.23,0.67,-0.78,0.44,0.33,-0.66,0.55,0.22,-0.44,0.67,-0.22,0.44],
+};
+
+function getSeededVector(text) {
+  const lower = text.toLowerCase().trim();
+  const aiWords = ['artificial intelligence','ai','machine learning','neural','deep learning','model','transformer','gpt','llm'];
+  const dogWords = ['dog','cat','animal','puppy','pet','bird','fish','horse'];
+  const kingWords = ['king','queen','royal','prince','throne','crown','emperor'];
+  if (aiWords.some(w => lower.includes(w))) return seedVectors.ai;
+  if (dogWords.some(w => lower.includes(w))) return seedVectors.dog;
+  if (kingWords.some(w => lower.includes(w))) return seedVectors.king;
+  // Generate deterministic pseudo-random from text
+  let hash = 0;
+  for (let i = 0; i < lower.length; i++) hash = (hash * 31 + lower.charCodeAt(i)) & 0xffffffff;
+  return Array.from({length: 24}, (_, i) => {
+    const seed = Math.sin((hash + i * 127) * 0.001) * 43758.5453;
+    return ((seed - Math.floor(seed)) * 2 - 1) * 0.9;
+  });
+}
+
+function updateVectorPreview(text) {
+  if (!text.trim()) return;
+  const vec = getSeededVector(text);
+  const bars = document.getElementById('vector-bars');
+  bars.innerHTML = vec.map((v, i) => {
+    const pct = Math.abs(v) * 100;
+    const col = v > 0 ? '#635BFF' : '#FF6B9D';
+    const height = Math.max(pct, 8);
+    return `<div style="background:${col}; height:${height}%; border-radius:3px 3px 0 0; opacity:0.85; transition:height 0.4s ease; align-self:flex-end; position:relative;" title="dim ${i+1}: ${v.toFixed(4)}"></div>`;
+  }).join('');
+  const vals = vec.map(v => v.toFixed(4));
+  document.getElementById('vector-values').textContent = '[' + vals.join(', ') + ', ...1512 more dimensions]';
+}
+updateVectorPreview('artificial intelligence');
+
+/* ---- 2D Vector Space ---- */
+const clusterData = {
+  Animals: {color:'#38A169', words:[
+    {w:'dog',x:80,y:60},{w:'cat',x:95,y:85},{w:'puppy',x:68,y:75},
+    {w:'kitten',x:108,y:70},{w:'horse',x:60,y:110},{w:'bird',x:130,y:55},{w:'wolf',x:50,y:88}
+  ]},
+  Tech: {color:'#635BFF', words:[
+    {w:'AI',x:310,y:80},{w:'machine learning',x:280,y:55},{w:'neural network',x:340,y:105},
+    {w:'algorithm',x:295,y:130},{w:'Python',x:260,y:95},{w:'GPU',x:360,y:70},{w:'database',x:330,y:145}
+  ]},
+  Emotions: {color:'#D53F8C', words:[
+    {w:'happy',x:180,y:270},{w:'sad',x:210,y:300},{w:'angry',x:155,y:295},
+    {w:'excited',x:170,y:245},{w:'fearful',x:200,y:320},{w:'joy',x:145,y:260}
+  ]},
+  Food: {color:'#DD6B20', words:[
+    {w:'pizza',x:420,y:280},{w:'burger',x:450,y:260},{w:'pasta',x:400,y:300},
+    {w:'sushi',x:470,y:300},{w:'salad',x:430,y:330},{w:'bread',x:390,y:260}
+  ]},
+  Places: {color:'#2B6CB0', words:[
+    {w:'Paris',x:500,y:120},{w:'London',x:530,y:100},{w:'Tokyo',x:510,y:150},
+    {w:'city',x:480,y:140},{w:'ocean',x:550,y:165},{w:'mountain',x:520,y:75}
+  ]}
+};
+
+let activeCluster = null;
+let customWords = [];
+let customCount = 0;
+
+function renderPoints() {
+  const g = document.getElementById('vector-points');
+  g.innerHTML = '';
+
+  // Draw cluster halos
+  Object.entries(clusterData).forEach(([name, data]) => {
+    if (activeCluster && activeCluster !== name) return;
+    const xs = data.words.map(w => w.x);
+    const ys = data.words.map(w => w.y);
+    const cx = xs.reduce((a,b)=>a+b,0)/xs.length;
+    const cy = ys.reduce((a,b)=>a+b,0)/ys.length;
+    const halo = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    halo.setAttribute('cx', cx); halo.setAttribute('cy', cy);
+    halo.setAttribute('r', 55); halo.setAttribute('fill', data.color + '12');
+    halo.setAttribute('stroke', data.color + '30'); halo.setAttribute('stroke-width','1');
+    g.appendChild(halo);
+
+    // Draw points
+    data.words.forEach(wp => {
+      const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+      circle.setAttribute('cx', wp.x); circle.setAttribute('cy', wp.y);
+      circle.setAttribute('r', 6); circle.setAttribute('fill', data.color);
+      circle.setAttribute('opacity', 0.85);
+      circle.style.cursor = 'pointer';
+      circle.style.transition = 'r 0.15s';
+      circle.addEventListener('mouseover', e => {
+        circle.setAttribute('r', 9);
+        showTooltip(wp.x, wp.y, wp.w, name, data.color);
+      });
+      circle.addEventListener('mouseout', () => { circle.setAttribute('r', 6); hideTooltip(); });
+      g.appendChild(circle);
+
+      const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+      label.setAttribute('x', wp.x + 9); label.setAttribute('y', wp.y + 4);
+      label.setAttribute('font-size', '9'); label.setAttribute('fill', data.color);
+      label.setAttribute('font-family', 'DM Sans'); label.setAttribute('font-weight','600');
+      label.textContent = wp.w;
+      g.appendChild(label);
+    });
+  });
+
+  // Custom words
+  customWords.forEach(wp => {
+    const circle = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    circle.setAttribute('cx', wp.x); circle.setAttribute('cy', wp.y);
+    circle.setAttribute('r', 7); circle.setAttribute('fill', '#718096');
+    circle.style.cursor = 'pointer';
+    circle.addEventListener('mouseover', () => showTooltip(wp.x, wp.y, wp.w, 'Custom', '#718096'));
+    circle.addEventListener('mouseout', hideTooltip);
+    g.appendChild(circle);
+
+    const label = document.createElementNS('http://www.w3.org/2000/svg','text');
+    label.setAttribute('x', wp.x + 9); label.setAttribute('y', wp.y + 4);
+    label.setAttribute('font-size', '10'); label.setAttribute('fill', '#4a5568');
+    label.setAttribute('font-family', 'DM Sans'); label.setAttribute('font-weight','700');
+    label.textContent = wp.w + ' ✦';
+    g.appendChild(label);
+  });
+}
+
+function showTooltip(x, y, word, cluster, color) {
+  const tt = document.getElementById('tooltip');
+  const bg = document.getElementById('tt-bg');
+  const txt = document.getElementById('tt-text');
+  const sub = document.getElementById('tt-sub');
+  txt.textContent = word;
+  sub.textContent = cluster + ' cluster';
+  const tw = Math.max(word.length * 7, 80) + 16;
+  bg.setAttribute('x', x + 12); bg.setAttribute('y', y - 28);
+  bg.setAttribute('width', tw); bg.setAttribute('height', 36);
+  txt.setAttribute('x', x + 20); txt.setAttribute('y', y - 8);
+  sub.setAttribute('x', x + 20); sub.setAttribute('y', y + 4);
+  tt.style.display = 'block';
+}
+
+function hideTooltip() { document.getElementById('tooltip').style.display = 'none'; }
+
+function toggleCluster(name) {
+  activeCluster = activeCluster === name ? null : name;
+  document.querySelectorAll('[id^="cluster-"]').forEach(btn => {
+    btn.style.opacity = '0.4';
+    btn.style.transform = 'scale(0.95)';
+  });
+  if (activeCluster) {
+    const btn = document.getElementById('cluster-' + activeCluster);
+    btn.style.opacity = '1'; btn.style.transform = 'scale(1.05)';
+  } else {
+    document.querySelectorAll('[id^="cluster-"]').forEach(btn => { btn.style.opacity = '1'; btn.style.transform = 'scale(1)'; });
+  }
+  renderPoints();
+}
+
+function addCustomWord() {
+  const input = document.getElementById('new-word-input');
+  const word = input.value.trim();
+  if (!word) return;
+  customCount++;
+  // Place pseudo-randomly based on word characters
+  let h = 0; for (let c of word) h = (h * 31 + c.charCodeAt(0)) & 0xffff;
+  const x = 60 + (h % 480);
+  const y = 40 + ((h * 137) % 300);
+  customWords.push({w: word, x, y});
+  input.value = '';
+  renderPoints();
+}
+
+/* ---- Model detail ---- */
+const modelDetails = [
+  {name:'all-MiniLM-L6-v2',detail:'Sentence-Transformers model. 384 dimensions. Runs on CPU with no GPU needed. Best free local option for getting started. Slightly lower quality than larger models but excellent for experimentation and learning.'},
+  {name:'all-mpnet-base-v2',detail:'Larger Sentence-Transformers model at 768 dims. Consistently outperforms MiniLM on retrieval benchmarks while still being free and local. Great balance of quality and speed for production local systems.'},
+  {name:'OpenAI text-embedding-ada-002',detail:'Most popular embedding model for production RAG. Excellent quality. $0.0001 per 1K tokens. Best LangChain/LlamaIndex ecosystem support. Cloud-only — no local option.'},
+  {name:'OpenAI text-embedding-3-small',detail:'Newer, cheaper, and better than ada-002 on MTEB benchmarks. $0.00002 per 1K tokens — 5x cheaper. Recommended starting point for any new OpenAI-based RAG project in 2024.'},
+  {name:'Cohere embed-v3',detail:'Best-in-class on MTEB leaderboard for English and multilingual. Requires input_type parameter (search_document vs search_query) — this asymmetry boosts quality significantly over symmetric embeddings.'},
+  {name:'BGE-M3 (BAAI)',detail:'Best open-source embedding model as of 2024. Supports 100+ languages and multiple retrieval modes: dense (standard), sparse (keyword-aware), and multi-vector (ColBERT-style). Run locally with sentence-transformers — serious alternative to OpenAI.'}
+];
+
+function showModelDetail(i) {
+  const m = modelDetails[i];
+  document.getElementById('model-detail-content').innerHTML = `
+    <div class="font-sora font-bold text-lg text-gray-900 mb-3">${m.name}</div>
+    <p class="text-sm leading-relaxed" style="color:#425466;">${m.detail}</p>
+  `;
+  document.getElementById('model-detail').style.display = 'block';
+}
+
+function switchEmbedTab(id) {
+  ['etab-local','etab-openai','etab-lc'].forEach(t => document.getElementById(t).style.display = t===id ? 'block' : 'none');
+  ['btn-etab-local','btn-etab-openai','btn-etab-lc'].forEach(b => {
+    document.getElementById(b).style.color = 'btn-'+id === b ? '#635BFF' : '#8898aa';
+    document.getElementById(b).style.borderBottom = 'btn-'+id === b ? '2px solid #635BFF' : 'none';
+  });
+}
+
+function toggleReveal(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.reveal-card-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.reveal-card-header').forEach(h => h.classList.remove('active'));
+  if (!isOpen) { body.classList.add('open'); header.classList.add('active'); }
+}
+
+window.addEventListener('load', renderPoints);
+</script>
+{% endblock %}

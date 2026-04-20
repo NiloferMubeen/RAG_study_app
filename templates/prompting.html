@@ -1,0 +1,390 @@
+{% extends "base.html" %}
+{% block title %}Prompting in RAG — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg,#fff0f6 0%,#ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Prompting</span>
+      </div>
+      <div class="chip mb-4" style="background:rgba(213,63,140,0.1); color:#B83280;">Module 8 · Final Module</div>
+      <h1 class="hero-headline mb-5">The art of <span style="color:#D53F8C;">prompting</span> in RAG — where retrieval meets <span class="accent">generation.</span></h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">Retrieval brings back the right chunks. Prompting tells the LLM what to do with them. A poorly structured prompt wastes perfect retrieval. Master the patterns that production systems use.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~10 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          Interactive prompt builder
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: Anatomy of a RAG prompt -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Foundation</div>
+        <h2 class="section-title mb-5">Anatomy of a <span class="gradient-text">RAG prompt</span></h2>
+        <p class="section-desc mb-8">A well-structured RAG prompt has four layers. Click each layer to learn its purpose and how to write it well.</p>
+
+        <!-- Layered prompt visual -->
+        <div style="border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; margin-bottom:24px;">
+          {% set layers = [
+            ('system','System Instruction','#635BFF','You are a helpful assistant. Answer questions ONLY based on the provided context. If the context does not contain enough information to answer, say "I don\'t have enough information about this." Do not make up facts.','Sets the LLM\'s role, constraints, and tone. The most important layer — this is where you prevent hallucination.'),
+            ('context','Retrieved Context','#38A169','Context:\n[CHUNK 1]: Remote work is permitted for up to 3 days per week...\n[CHUNK 2]: Employees must be available during core hours (10am–3pm)...\n[CHUNK 3]: A $500 equipment stipend is available annually...','The retrieved chunks injected into the prompt. Label each chunk for source traceability.'),
+            ('history','Chat History (optional)','#DD6B20','Human: What about sick days?\nAssistant: Sick days are not counted against remote work days...\nHuman: And for contractors?','Previous turns in the conversation. Include when building a chatbot that needs conversational memory.'),
+            ('question','User Question','#D53F8C','Question: What is our remote work policy and what equipment budget do I get?','The actual user query. Keep it at the end — LLMs attend best to text near the end of the prompt.')
+          ] %}
+          {% for layer in layers %}
+          <div class="prompt-layer" id="layer-{{ layer[0] }}" onclick="selectLayer('{{ layer[0] }}')" style="padding:18px 24px; border-bottom:{{ '1px solid rgba(0,0,0,0.06)' if not loop.last else 'none' }}; cursor:pointer; transition:background 0.2s; border-left:4px solid {{ layer[2] }}; display:flex; align-items:flex-start; gap:16px;">
+            <div style="flex-shrink:0; width:28px; height:28px; border-radius:8px; background:{{ layer[2] }}15; display:flex; align-items:center; justify-content:center; margin-top:2px;">
+              <div style="width:10px; height:10px; border-radius:50%; background:{{ layer[2] }};"></div>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div class="font-sora font-bold text-sm text-gray-900 mb-1">{{ layer[1] }}</div>
+              <div style="font-family:'DM Mono',monospace; font-size:0.72rem; color:#8898aa; white-space:pre-wrap; line-height:1.6; overflow:hidden; text-overflow:ellipsis; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical;">{{ layer[3] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Layer detail panel -->
+        <div id="layer-detail" style="display:none; background:white; border:1px solid rgba(99,91,255,0.15); border-radius:16px; padding:24px; box-shadow:0 8px 32px rgba(99,91,255,0.08); margin-bottom:24px;">
+          <div id="layer-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Section 2: Interactive Prompt Builder -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Demo</div>
+        <h2 class="section-title mb-3">Build your RAG prompt <span class="gradient-text">live</span></h2>
+        <p class="section-desc mb-8">Toggle each component on or off, edit the content, and see the final assembled prompt update in real time.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:24px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.06);">
+
+          <!-- Toggles -->
+          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.06); padding:20px 24px;">
+            <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:#425466;">Prompt Components</div>
+            <div class="grid md:grid-cols-2 gap-4">
+              {% for comp in [
+                ('sys','System Instruction','#635BFF',True),
+                ('ctx','Retrieved Context','#38A169',True),
+                ('hist','Chat History','#DD6B20',False),
+                ('q','User Question','#D53F8C',True)
+              ] %}
+              <label style="display:flex; align-items:center; gap:12px; cursor:pointer; padding:12px 14px; border-radius:12px; border:2px solid {{ comp[2] }}30; background:{{ comp[2] }}06; transition:all 0.2s;" id="toggle-wrap-{{ comp[0] }}">
+                <input type="checkbox" id="toggle-{{ comp[0] }}" {{ 'checked' if comp[3] else '' }} onchange="buildPrompt()" style="width:18px; height:18px; accent-color:{{ comp[2] }}; flex-shrink:0;">
+                <div>
+                  <div class="font-semibold text-sm" style="color:{{ comp[2] }};">{{ comp[1] }}</div>
+                  <div class="text-xs" style="color:#8898aa;">{{ 'Required' if comp[3] else 'Optional' }}</div>
+                </div>
+              </label>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Editable sections -->
+          <div style="padding:24px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <div class="grid md:grid-cols-2 gap-5">
+              <div id="edit-sys-wrap">
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#635BFF;">System Instruction</label>
+                <textarea id="edit-sys" oninput="buildPrompt()" rows="4" style="width:100%; padding:10px 14px; border:1px solid rgba(99,91,255,0.25); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.82rem; color:#0A2540; outline:none; resize:vertical; line-height:1.5;">You are a helpful HR assistant. Answer ONLY based on the provided context. If you cannot find the answer in the context, say "I don't have that information." Be concise and professional.</textarea>
+              </div>
+              <div id="edit-q-wrap">
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#D53F8C;">User Question</label>
+                <textarea id="edit-q" oninput="buildPrompt()" rows="4" style="width:100%; padding:10px 14px; border:1px solid rgba(213,63,140,0.25); border-radius:10px; font-family:'DM Sans',sans-serif; font-size:0.82rem; color:#0A2540; outline:none; resize:vertical; line-height:1.5;">What is our remote work policy and what equipment budget am I entitled to?</textarea>
+              </div>
+              <div id="edit-ctx-wrap">
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#38A169;">Retrieved Context</label>
+                <textarea id="edit-ctx" oninput="buildPrompt()" rows="5" style="width:100%; padding:10px 14px; border:1px solid rgba(56,161,105,0.25); border-radius:10px; font-family:'DM Mono',monospace; font-size:0.75rem; color:#0A2540; outline:none; resize:vertical; line-height:1.6;">[CHUNK 1, Source: hr_handbook.pdf p.12]: Remote work is permitted for up to 3 days per week, subject to manager approval. Employees must maintain core hours of 10am to 3pm in their local time zone.
+
+[CHUNK 2, Source: hr_handbook.pdf p.15]: All permanent employees are eligible for an annual equipment stipend of $500 to cover home office expenses such as monitors, keyboards, and ergonomic accessories.</textarea>
+              </div>
+              <div id="edit-hist-wrap" style="{{ '' if False else '' }}">
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#DD6B20;">Chat History</label>
+                <textarea id="edit-hist" oninput="buildPrompt()" rows="5" style="width:100%; padding:10px 14px; border:1px solid rgba(221,107,32,0.25); border-radius:10px; font-family:'DM Mono',monospace; font-size:0.75rem; color:#0A2540; outline:none; resize:vertical; line-height:1.6;">Human: Do contractors get remote work benefits?
+Assistant: Based on the policy documents, the remote work policy applies to permanent employees only. Contractors should refer to their individual agreements.</textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live assembled prompt -->
+          <div style="padding:24px;">
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">Assembled Prompt</div>
+              <div id="token-count" class="chip" style="background:rgba(99,91,255,0.1); color:#635BFF; font-size:0.68rem;">~0 tokens</div>
+            </div>
+            <div id="assembled-prompt" style="background:#0A2540; border-radius:14px; padding:20px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0; white-space:pre-wrap; word-break:break-word; max-height:400px; overflow-y:auto;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Chain types -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Patterns</div>
+        <h2 class="section-title mb-5">4 RAG prompting <span class="gradient-text">patterns</span></h2>
+        <p class="section-desc mb-8">When you have more chunks than fit in one prompt, different chain strategies handle them differently. Click each to see how it works.</p>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          {% set patterns = [
+            ('stuff','📦','Stuff','#635BFF','All chunks → single prompt',
+             'Concatenate ALL retrieved chunks into one prompt. Simple and effective when chunks fit in the context window. The LangChain default.',
+             'Best for: k ≤ 5 chunks, short documents, quick prototypes.','chain_type="stuff"'),
+            ('mapreduce','🗺️','Map-Reduce','#38A169','Process each chunk separately, then combine',
+             'Step 1 (Map): Run the LLM separately on each chunk — "What does this chunk say about the question?" Step 2 (Reduce): Combine all per-chunk answers into a final answer.',
+             'Best for: large numbers of chunks, long documents, when context window is tight.','chain_type="map_reduce"'),
+            ('refine','🔁','Refine','#DD6B20','Iteratively improve the answer',
+             'Start with chunk 1, get an initial answer. Feed chunk 2 + initial answer → refine it. Repeat for all chunks. The final answer has seen all context.',
+             'Best for: tasks requiring synthesis across chunks, when coherence matters.','chain_type="refine"'),
+            ('maprank','🏆','Map-Rerank','#D53F8C','Score each chunk answer, return the best',
+             'Run LLM on each chunk separately + ask it to score its own confidence. Return the answer with the highest confidence score.',
+             'Best for: factoid Q&A where one chunk has the definitive answer.','chain_type="map_rerank"')
+          ] %}
+          {% for p in patterns %}
+          <div class="feature-card hover-lift" style="cursor:pointer;" onclick="showPattern('{{ p[0] }}')">
+            <div class="card-expand-icon">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+            </div>
+            <div style="font-size:2rem; margin-bottom:10px;">{{ p[1] }}</div>
+            <div class="font-sora font-bold text-gray-900 mb-1">{{ p[2] }}</div>
+            <div class="text-xs mb-3" style="color:{{ p[3] }}; font-weight:600;">{{ p[4] }}</div>
+            <p class="text-sm leading-relaxed" style="color:#425466;">{{ p[5][:80] }}…</p>
+            <div class="mt-3">
+              <span class="chip" style="background:{{ p[3] }}12; color:{{ p[3] }}; font-size:0.65rem; font-family:'DM Mono',monospace;">{{ p[7] }}</span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Pattern detail -->
+        <div id="pattern-detail" style="display:none; background:white; border:1px solid rgba(99,91,255,0.15); border-radius:16px; padding:28px; margin-top:16px; box-shadow:0 8px 32px rgba(99,91,255,0.08);">
+          <div id="pattern-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Section 4: Prompt tips -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Best Practices</div>
+        <h2 class="section-title mb-5">Prompt engineering <span class="gradient-text">tips for RAG</span></h2>
+        <div class="space-y-3">
+          {% for tip in [
+            ('✅','Always ground-truth the LLM','Tell the LLM explicitly: "Answer ONLY using the provided context. Do not use prior knowledge." Without this, the model may mix retrieved facts with memorized (potentially wrong) facts.'),
+            ('✅','Label each chunk clearly','Format context as [CHUNK 1, Source: filename.pdf]: text. This lets the LLM cite sources and helps you debug bad retrieval.'),
+            ('✅','Put the question last','LLMs attend more to text near the end of the prompt. System instruction first, context in the middle, question last — this order maximises answer quality.'),
+            ('✅','Tell it what to do when context is insufficient','Add: "If the context doesn\'t contain enough information, say \'I don\'t have enough information about this\' rather than guessing." This prevents hallucination on out-of-scope questions.'),
+            ('⚠️','Don\'t stuff too many chunks','Each extra chunk adds noise. With k > 8, model performance often degrades. Use reranking to keep only the most relevant 3–5 chunks.'),
+            ('⚠️','Don\'t repeat the context in the question','Avoid "Based on the context above about our policy, what is our policy?" — redundant. Keep the question clean and direct.')
+          ] %}
+          <div class="reveal-card">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-3">
+                <span style="font-size:1.1rem;">{{ tip[0] }}</span>
+                <span class="font-semibold text-sm text-gray-900">{{ tip[1] }}</span>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-5 pt-4 text-sm leading-relaxed" style="color:#425466; border-top:1px solid rgba(0,0,0,0.05);">{{ tip[2] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 5: Completion Banner -->
+      <div data-aos="fade-up">
+        <div style="background:linear-gradient(135deg,#0A2540,#1a3a5c); border-radius:24px; padding:40px; text-align:center; position:relative; overflow:hidden;">
+          <div style="position:absolute; top:-40px; right:-40px; width:200px; height:200px; border-radius:50%; background:radial-gradient(circle,rgba(99,91,255,0.2) 0%,transparent 70%);"></div>
+          <div style="position:absolute; bottom:-40px; left:-30px; width:160px; height:160px; border-radius:50%; background:radial-gradient(circle,rgba(0,212,255,0.12) 0%,transparent 70%);"></div>
+          <div style="font-size:3.5rem; margin-bottom:16px;" id="confetti-emoji">🎉</div>
+          <h2 class="font-sora font-bold text-white mb-3" style="font-size:1.8rem;">You've completed all 8 modules!</h2>
+          <p style="color:#8898aa; max-width:460px; margin:0 auto 28px; line-height:1.6; font-size:0.95rem;">You now understand the complete RAG pipeline — from raw documents to grounded, cited answers. Time to test what you've learned.</p>
+          <div class="flex gap-4 justify-center flex-wrap">
+            <a href="/quiz" class="btn-primary" style="padding:14px 32px; font-size:1rem;">Take the Full Quiz 🧠</a>
+            <a href="/" class="btn-outline" style="color:white; border-color:rgba(255,255,255,0.3); padding:14px 32px; font-size:1rem;">Back to Home</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?',True),('Data Ingestion',True),('Chunking',True),('Embeddings',True),('Vector DBs',True),('Similarity',True),('Pipeline',True),('Prompting',True)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:#635BFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>
+              </div>
+              <span class="text-sm font-semibold" style="color:#0A2540;">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs font-bold mb-1.5" style="color:#635BFF;">🎉 All 8 complete!</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:100%;"></div></div>
+          </div>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Key Terms</div>
+          <div class="space-y-2">
+            {% for t in [('Stuff Chain','Inject all chunks into one prompt — simplest pattern'),('Map-Reduce','Process chunks individually then combine results'),('Refine Chain','Iteratively improve answer with each new chunk'),('System Prompt','Instruction that sets LLM role and constraints'),('Grounding','Forcing LLM to answer from retrieved docs only'),('Context Window','Max tokens the LLM can process in one call')] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff;">
+              <div class="text-xs font-semibold text-gray-900">{{ t[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ t[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <a href="/pipeline" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/quiz" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Quiz →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/pipeline" class="btn-outline">← Full Pipeline</a>
+    <a href="/quiz" class="btn-primary">🧠 Take the Quiz →</a>
+  </div>
+</div>
+
+<script>
+function toggleReveal(h){const b=h.nextElementSibling,o=b.classList.contains('open');document.querySelectorAll('.reveal-card-body').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.reveal-card-header').forEach(x=>x.classList.remove('active'));if(!o){b.classList.add('open');h.classList.add('active');}}
+
+/* Layer selector */
+const layerData={
+  system:{title:'System Instruction',color:'#635BFF',role:'Sets the LLM\'s persona, constraints, and guardrails. This is the most critical part of a RAG prompt. A weak system prompt lets the LLM drift into hallucination.',tips:['Be explicit: "Answer ONLY from the provided context"','Specify what to do when context is insufficient','Set the tone and format of the response (bullet points, paragraph, etc.)'],do:'You are an HR assistant. Answer based ONLY on the context below. If the answer is not in the context, say "I don\'t have that information."',dont:'You are an AI assistant. Answer the user\'s question.'},
+  context:{title:'Retrieved Context',color:'#38A169',role:'The chunks retrieved from your vector database. The LLM\'s answer is only as good as the context you provide here. This is why retrieval quality is so important.',tips:['Label each chunk with its source: [CHUNK 1, Source: file.pdf p.3]','Don\'t include irrelevant chunks — they add noise','Order chunks by relevance score (most relevant first)'],do:'[CHUNK 1, Source: hr_handbook.pdf p.12]: Remote work is permitted up to 3 days per week...',dont:'Here is some information that might help: the company has various policies...'},
+  history:{title:'Chat History',color:'#DD6B20',role:'Previous turns in the conversation. Required for chatbots that need to answer follow-up questions. Without it, every turn is treated as an isolated question.',tips:['Include only the last N turns to save tokens','Format clearly: Human: ... / Assistant: ...','Consider summarizing long histories to save context window space'],do:'Human: Do contractors get this benefit?\nAssistant: No, this applies to permanent staff only.',dont:'(don\'t include history for single-turn Q&A systems — it wastes tokens)'},
+  question:{title:'User Question',color:'#D53F8C',role:'The raw question from the user. LLMs attend more strongly to text near the end of the prompt — so placing the question last maximizes answer relevance.',tips:['Keep it clean — don\'t repeat context in the question','Don\'t pre-answer it in the question text','For complex queries, consider rephrasing or breaking into sub-questions'],do:'Question: What is our remote work policy and equipment budget?',dont:'Based on the above context about remote work, what does the context say about remote work policy?'}
+};
+
+function selectLayer(id){
+  document.querySelectorAll('.prompt-layer').forEach(l=>l.style.background='white');
+  document.getElementById('layer-'+id).style.background=layerData[id].color+'08';
+  const d=layerData[id];
+  document.getElementById('layer-detail-content').innerHTML=`
+    <div class="flex items-center gap-3 mb-4">
+      <div style="width:12px;height:12px;border-radius:50%;background:${d.color};flex-shrink:0;"></div>
+      <div class="font-sora font-bold text-xl text-gray-900">${d.title}</div>
+    </div>
+    <p class="text-sm leading-relaxed mb-5" style="color:#425466;">${d.role}</p>
+    <div class="mb-5">
+      <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Tips</div>
+      <ul class="space-y-2">${d.tips.map(t=>`<li class="flex items-start gap-2 text-sm" style="color:#425466;"><span style="color:${d.color};flex-shrink:0;font-weight:bold;">→</span>${t}</li>`).join('')}</ul>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div style="background:#f0fff4; border-radius:10px; padding:14px; border:1px solid rgba(56,161,105,0.15);">
+        <div class="text-xs font-semibold mb-2" style="color:#276749;">✅ Do</div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.72rem; color:#22543D; line-height:1.6;">${d.do}</div>
+      </div>
+      <div style="background:#FFF5F5; border-radius:10px; padding:14px; border:1px solid rgba(229,62,62,0.12);">
+        <div class="text-xs font-semibold mb-2" style="color:#C53030;">❌ Don't</div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.72rem; color:#742A2A; line-height:1.6;">${d.dont}</div>
+      </div>
+    </div>
+  `;
+  document.getElementById('layer-detail').style.display='block';
+}
+
+/* Prompt Builder */
+function buildPrompt(){
+  const useSys=document.getElementById('toggle-sys').checked;
+  const useCtx=document.getElementById('toggle-ctx').checked;
+  const useHist=document.getElementById('toggle-hist').checked;
+  const useQ=document.getElementById('toggle-q').checked;
+  const sys=document.getElementById('edit-sys').value;
+  const ctx=document.getElementById('edit-ctx').value;
+  const hist=document.getElementById('edit-hist').value;
+  const q=document.getElementById('edit-q').value;
+
+  let parts=[];
+  if(useSys && sys) parts.push(`[SYSTEM]\n${sys}`);
+  if(useCtx && ctx) parts.push(`\n[CONTEXT]\n${ctx}`);
+  if(useHist && hist) parts.push(`\n[CHAT HISTORY]\n${hist}`);
+  if(useQ && q) parts.push(`\n[QUESTION]\n${q}`);
+
+  const assembled=parts.join('\n');
+  document.getElementById('assembled-prompt').textContent=assembled||'(Toggle components above to build your prompt)';
+  const tokens=Math.round(assembled.length/4);
+  document.getElementById('token-count').textContent=`~${tokens.toLocaleString()} tokens`;
+}
+
+/* Pattern detail */
+const patternData={
+  stuff:{name:'Stuff',color:'#635BFF',emoji:'📦',flow:['Retrieve top-k chunks','Concatenate all chunks','Single LLM call with all context','Return answer'],pros:'Simple, fast, single LLM call, preserves all context in one pass.',cons:'Fails when k × chunk_size exceeds context window. Can be noisy with many chunks.',code:'qa = RetrievalQA.from_chain_type(llm=llm, chain_type="stuff", retriever=retriever)'},
+  mapreduce:{name:'Map-Reduce',color:'#38A169',emoji:'🗺️',flow:['Retrieve top-k chunks','LLM call for each chunk (map)','Collect per-chunk answers','Final LLM call to combine (reduce)','Return answer'],pros:'Handles unlimited chunks. Each chunk gets full LLM attention.',cons:'Multiple LLM calls = higher cost and latency. Reduce step can miss cross-chunk connections.',code:'qa = RetrievalQA.from_chain_type(llm=llm, chain_type="map_reduce", retriever=retriever)'},
+  refine:{name:'Refine',color:'#DD6B20',emoji:'🔁',flow:['Retrieve top-k chunks','LLM + chunk 1 → initial answer','LLM + chunk 2 + answer → refined answer','Repeat for all chunks','Return final answer'],pros:'Produces highly coherent answers that synthesize all chunks sequentially.',cons:'Slowest — k sequential LLM calls. Not parallelizable.',code:'qa = RetrievalQA.from_chain_type(llm=llm, chain_type="refine", retriever=retriever)'},
+  maprank:{name:'Map-Rerank',color:'#D53F8C',emoji:'🏆',flow:['Retrieve top-k chunks','LLM call per chunk with confidence score','Select highest-confidence answer','Return winning answer'],pros:'Great when one chunk has the definitive answer. Self-scored confidence is intuitive.',cons:'May miss answers that span multiple chunks. Multiple LLM calls.',code:'qa = RetrievalQA.from_chain_type(llm=llm, chain_type="map_rerank", retriever=retriever)'}
+};
+
+function showPattern(id){
+  const d=patternData[id];
+  document.getElementById('pattern-detail-content').innerHTML=`
+    <div class="flex items-center gap-4 mb-6">
+      <div style="font-size:2rem;">${d.emoji}</div>
+      <div>
+        <div class="font-sora font-bold text-xl text-gray-900">${d.name} Chain</div>
+        <div style="font-family:'DM Mono',monospace; font-size:0.75rem; color:${d.color}; margin-top:4px;">${d.code}</div>
+      </div>
+      <button onclick="document.getElementById('pattern-detail').style.display='none'" style="margin-left:auto; color:#8898aa; background:none; border:none; cursor:pointer; font-size:1.2rem;">✕</button>
+    </div>
+    <div class="mb-5">
+      <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">How it works</div>
+      <div class="flex items-center gap-2 flex-wrap">
+        ${d.flow.map((step,i)=>`
+          <div style="display:flex; align-items:center; gap:8px;">
+            <div style="background:${d.color}15; border:1px solid ${d.color}30; border-radius:8px; padding:6px 12px; font-size:0.78rem; font-weight:600; color:${d.color};">${i+1}. ${step}</div>
+            ${i<d.flow.length-1?`<span style="color:#d1d5db;">→</span>`:''}
+          </div>`).join('')}
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4">
+      <div style="background:#f0fff4; border-radius:12px; padding:16px; border:1px solid rgba(56,161,105,0.15);">
+        <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#276749;">✅ Pros</div>
+        <p class="text-sm" style="color:#22543D;">${d.pros}</p>
+      </div>
+      <div style="background:#FFF5F5; border-radius:12px; padding:16px; border:1px solid rgba(229,62,62,0.12);">
+        <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#C53030;">⚠️ Cons</div>
+        <p class="text-sm" style="color:#742A2A;">${d.cons}</p>
+      </div>
+    </div>
+  `;
+  document.getElementById('pattern-detail').style.display='block';
+  document.getElementById('pattern-detail').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+// Init
+buildPrompt();
+selectLayer('system');
+
+// Confetti emoji cycle
+const emojis=['🎉','🏆','🌟','✨','🚀','🎓'];
+let ei=0;
+setInterval(()=>{
+  ei=(ei+1)%emojis.length;
+  const el=document.getElementById('confetti-emoji');
+  if(el){el.style.transform='scale(0)'; setTimeout(()=>{el.textContent=emojis[ei]; el.style.transform='scale(1)';},200);}
+},2000);
+document.getElementById('confetti-emoji').style.transition='transform 0.2s ease';
+</script>
+{% endblock %}

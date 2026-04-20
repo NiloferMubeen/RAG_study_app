@@ -1,0 +1,440 @@
+{% extends "base.html" %}
+{% block title %}Full RAG Pipeline — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg,#f0f9ff 0%,#ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Full Pipeline</span>
+      </div>
+      <div class="chip mb-4" style="background:rgba(43,108,176,0.1); color:#2B6CB0;">Module 7 · End-to-End</div>
+      <h1 class="hero-headline mb-5">Every piece, <span style="color:#2B6CB0;">connected.</span><br/>The complete <span class="accent">RAG pipeline.</span></h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">You've learned each component in isolation. Now see how they fit together — from a raw PDF to a grounded, cited answer — with a fully interactive, step-by-step animated walkthrough.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~12 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          Animated step-by-step walkthrough
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: Two phases -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Big Picture</div>
+        <h2 class="section-title mb-5">RAG has <span class="gradient-text">two distinct phases</span></h2>
+        <p class="section-desc mb-8">The RAG pipeline is split into two separate workflows that run at different times. Understanding this split is crucial for building and debugging real systems.</p>
+
+        <div class="grid md:grid-cols-2 gap-5 mb-6">
+          <div style="background:linear-gradient(135deg,#EBF4FF,#C3DAFE); border-radius:20px; padding:28px; border:1px solid rgba(99,91,255,0.15); position:relative; overflow:hidden;">
+            <div style="position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; background:rgba(99,91,255,0.1);"></div>
+            <div style="font-size:2rem; margin-bottom:12px;">🏗️</div>
+            <div class="font-sora font-bold text-gray-900 text-lg mb-2">Indexing Pipeline</div>
+            <div class="chip chip-purple mb-4" style="font-size:0.68rem;">Runs ONCE (or on update)</div>
+            <ul class="space-y-2 text-sm" style="color:#3C366B;">
+              <li class="flex items-center gap-2"><span style="color:#635BFF; font-weight:bold;">1</span> Load documents</li>
+              <li class="flex items-center gap-2"><span style="color:#635BFF; font-weight:bold;">2</span> Split into chunks</li>
+              <li class="flex items-center gap-2"><span style="color:#635BFF; font-weight:bold;">3</span> Generate embeddings</li>
+              <li class="flex items-center gap-2"><span style="color:#635BFF; font-weight:bold;">4</span> Store in vector DB</li>
+            </ul>
+          </div>
+          <div style="background:linear-gradient(135deg,#F0FFF4,#C6F6D5); border-radius:20px; padding:28px; border:1px solid rgba(56,161,105,0.15); position:relative; overflow:hidden;">
+            <div style="position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; background:rgba(56,161,105,0.1);"></div>
+            <div style="font-size:2rem; margin-bottom:12px;">⚡</div>
+            <div class="font-sora font-bold text-gray-900 text-lg mb-2">Retrieval Pipeline</div>
+            <div class="chip chip-green mb-4" style="font-size:0.68rem; background:rgba(56,161,105,0.1); color:#276749;">Runs on EVERY query</div>
+            <ul class="space-y-2 text-sm" style="color:#22543D;">
+              <li class="flex items-center gap-2"><span style="color:#38A169; font-weight:bold;">1</span> Receive user query</li>
+              <li class="flex items-center gap-2"><span style="color:#38A169; font-weight:bold;">2</span> Embed the query</li>
+              <li class="flex items-center gap-2"><span style="color:#38A169; font-weight:bold;">3</span> Retrieve top-k chunks</li>
+              <li class="flex items-center gap-2"><span style="color:#38A169; font-weight:bold;">4</span> Build prompt + generate</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: ANIMATED PIPELINE WALKTHROUGH -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Demo</div>
+        <h2 class="section-title mb-3">Walk through the pipeline <span class="gradient-text">step by step</span></h2>
+        <p class="section-desc mb-8">Click each step to see what's happening inside the system. Data flows from left to right through the indexing phase, then the query triggers the retrieval phase.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:24px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.07);">
+
+          <!-- Phase tabs -->
+          <div style="display:flex; border-bottom:1px solid rgba(0,0,0,0.08);">
+            <button onclick="switchPhase('index')" id="phase-index" style="flex:1; padding:16px; font-family:'Sora',sans-serif; font-weight:700; font-size:0.9rem; background:#635BFF; color:white; border:none; cursor:pointer; transition:all 0.2s;">🏗️ Indexing Phase</button>
+            <button onclick="switchPhase('query')" id="phase-query" style="flex:1; padding:16px; font-family:'Sora',sans-serif; font-weight:700; font-size:0.9rem; background:#f8f9ff; color:#425466; border:none; cursor:pointer; transition:all 0.2s;">⚡ Query Phase</button>
+          </div>
+
+          <!-- Indexing steps -->
+          <div id="phase-index-steps" style="padding:28px;">
+            <div class="flex items-center gap-3 mb-6 flex-wrap">
+              {% for step in range(4) %}
+              <button onclick="selectStep('index', {{ step }})" id="istep-btn-{{ step }}" class="pipeline-step-btn" style="padding:8px 16px; border-radius:100px; font-size:0.82rem; font-weight:600; font-family:'Sora',sans-serif; border:2px solid; cursor:pointer; transition:all 0.2s; {{ 'background:#635BFF; color:white; border-color:#635BFF;' if step == 0 else 'background:white; color:#8898aa; border-color:#e2e8f0;' }}">
+                Step {{ step + 1 }}
+              </button>
+              {% endfor %}
+              <button onclick="autoPlay('index')" class="ml-auto btn-primary" style="padding:8px 18px; font-size:0.82rem;">▶ Auto Play</button>
+            </div>
+
+            <div id="istep-0" class="step-panel">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#635BFF;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">📂</div><div class="font-sora font-bold text-xl text-gray-900">Load Documents</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">Document loaders read raw files and convert them into <code style="background:#f0f4ff;padding:1px 6px;border-radius:4px;color:#635BFF;">Document</code> objects with extracted text and metadata.</p>
+                  <div class="flex gap-2 flex-wrap">
+                    {% for t in ['PDF','DOCX','HTML','CSV','Code'] %}<span class="chip chip-purple" style="font-size:0.68rem;">{{ t }}</span>{% endfor %}
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  <span style="color:#68D391;">from</span> langchain.document_loaders <span style="color:#68D391;">import</span> PyPDFLoader<br/>
+                  loader = PyPDFLoader(<span style="color:#FBD38D;">"handbook.pdf"</span>)<br/>
+                  docs = loader.load()<br/>
+                  <span style="color:#718096;"># → [Document(page_content="...", metadata={...})]</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="istep-1" class="step-panel" style="display:none;">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#38A169;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">✂️</div><div class="font-sora font-bold text-xl text-gray-900">Split Into Chunks</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">Documents are split into smaller overlapping chunks. Chunk size and overlap are tuned per use case. Each chunk inherits the source document's metadata.</p>
+                  <div style="background:#f0fff4; border-radius:10px; padding:12px 14px; border-left:3px solid #38A169;">
+                    <p class="text-xs" style="color:#22543D;"><strong>Typical settings:</strong> chunk_size=500, chunk_overlap=50. Adjust based on your embedding model's token limit.</p>
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  <span style="color:#68D391;">from</span> langchain.text_splitter <span style="color:#68D391;">import</span> RecursiveCharacterTextSplitter<br/>
+                  splitter = RecursiveCharacterTextSplitter(<br/>
+                  &nbsp;&nbsp;chunk_size=<span style="color:#90CDF4;">500</span>,<br/>
+                  &nbsp;&nbsp;chunk_overlap=<span style="color:#90CDF4;">50</span><br/>
+                  )<br/>
+                  chunks = splitter.split_documents(docs)<br/>
+                  <span style="color:#718096;"># → 47 chunks from 12 pages</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="istep-2" class="step-panel" style="display:none;">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#DD6B20;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🔢</div><div class="font-sora font-bold text-xl text-gray-900">Generate Embeddings</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">Each chunk's text is passed through an embedding model to generate a dense vector. All chunks are embedded in batch for efficiency.</p>
+                  <div style="font-family:'DM Mono',monospace; font-size:0.72rem; color:#DD6B20; background:#FFFAF0; padding:10px 14px; border-radius:10px; border:1px solid rgba(221,107,32,0.2);">
+                    "Our refund policy…" → [0.23, -0.87, 0.45, 0.12, ...]
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  <span style="color:#68D391;">from</span> langchain_community.embeddings <span style="color:#68D391;">import</span> HuggingFaceEmbeddings<br/>
+                  embeddings = HuggingFaceEmbeddings(<br/>
+                  &nbsp;&nbsp;model_name=<span style="color:#FBD38D;">"all-MiniLM-L6-v2"</span><br/>
+                  )<br/>
+                  <span style="color:#718096;"># Embeddings auto-called when building vectorstore</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="istep-3" class="step-panel" style="display:none;">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#E53E3E;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🗄️</div><div class="font-sora font-bold text-xl text-gray-900">Store in Vector DB</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">Vectors are stored in the vector database with their text content and metadata. An HNSW or IVF index is built automatically for fast future retrieval.</p>
+                  <div class="flex gap-2 flex-wrap">
+                    {% for db in ['ChromaDB','FAISS','Qdrant','Pinecone'] %}<span class="chip" style="background:rgba(229,62,62,0.1); color:#C53030; font-size:0.68rem;">{{ db }}</span>{% endfor %}
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  <span style="color:#68D391;">from</span> langchain_community.vectorstores <span style="color:#68D391;">import</span> Chroma<br/>
+                  vectorstore = Chroma.from_documents(<br/>
+                  &nbsp;&nbsp;chunks,<br/>
+                  &nbsp;&nbsp;embeddings,<br/>
+                  &nbsp;&nbsp;persist_directory=<span style="color:#FBD38D;">"./chroma_db"</span><br/>
+                  )<br/>
+                  <span style="color:#718096;"># Index built. Ready to query!</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Query steps -->
+          <div id="phase-query-steps" style="display:none; padding:28px;">
+            <div class="flex items-center gap-3 mb-6 flex-wrap">
+              {% for step in range(4) %}
+              <button onclick="selectStep('query', {{ step }})" id="qstep-btn-{{ step }}" class="pipeline-step-btn" style="padding:8px 16px; border-radius:100px; font-size:0.82rem; font-weight:600; font-family:'Sora',sans-serif; border:2px solid; cursor:pointer; transition:all 0.2s; {{ 'background:#38A169; color:white; border-color:#38A169;' if step == 0 else 'background:white; color:#8898aa; border-color:#e2e8f0;' }}">
+                Step {{ step + 1 }}
+              </button>
+              {% endfor %}
+              <button onclick="autoPlay('query')" class="ml-auto btn-primary" style="padding:8px 18px; font-size:0.82rem; background:#38A169;">▶ Auto Play</button>
+            </div>
+
+            <div id="qstep-0" class="step-panel">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#2B6CB0;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🙋</div><div class="font-sora font-bold text-xl text-gray-900">User Asks a Question</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">The user submits a natural language question. This raw text is the starting point of the retrieval pipeline. No special formatting is needed.</p>
+                  <div style="background:#EBF8FF; border-radius:12px; padding:14px 18px; border:1px solid rgba(43,108,176,0.2);">
+                    <div class="text-xs font-semibold mb-1" style="color:#2B6CB0;">Example query</div>
+                    <div class="font-mono text-sm" style="color:#0A2540;">"What is our company's remote work policy?"</div>
+                  </div>
+                </div>
+                <div style="background:#f8f9ff; border-radius:14px; padding:24px; text-align:center;">
+                  <div style="font-size:4rem; margin-bottom:12px;">💬</div>
+                  <div class="font-sora font-bold text-gray-900 mb-2">Natural Language Input</div>
+                  <p class="text-sm" style="color:#8898aa;">No keywords needed. The system understands meaning, not just exact words.</p>
+                </div>
+              </div>
+            </div>
+
+            <div id="qstep-1" class="step-panel" style="display:none;">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#805AD5;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🔢</div><div class="font-sora font-bold text-xl text-gray-900">Embed the Query</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">The <em>same embedding model</em> used during indexing is applied to the query. This is critical — different models produce incompatible vector spaces.</p>
+                  <div style="background:#FAF5FF; border-radius:10px; padding:12px 14px; border-left:3px solid #805AD5;">
+                    <p class="text-xs" style="color:#44337A;"><strong>⚠️ Common mistake:</strong> Using a different embedding model for queries than for indexing will cause completely random, nonsensical retrieval results.</p>
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  query = <span style="color:#FBD38D;">"What is our remote work policy?"</span><br/>
+                  query_vector = embeddings.embed_query(query)<br/>
+                  <span style="color:#718096;"># → [0.11, -0.63, 0.42, 0.08, ...]</span><br/>
+                  <span style="color:#718096;"># Same model as indexing — consistent space!</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="qstep-2" class="step-panel" style="display:none;">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#D53F8C;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🔍</div><div class="font-sora font-bold text-xl text-gray-900">Retrieve Top-k Chunks</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">The query vector is compared against all stored vectors using ANN search. The top-k most similar chunks are returned with their text and metadata.</p>
+                  <div style="background:#FFF0F6; border-radius:10px; padding:12px 14px; border-left:3px solid #D53F8C;">
+                    <p class="text-xs" style="color:#702459;"><strong>Typical k:</strong> 3–5 chunks. Too few = missing context. Too many = noisy prompt that hurts generation quality.</p>
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  results = vectorstore.similarity_search(<br/>
+                  &nbsp;&nbsp;query, k=<span style="color:#90CDF4;">3</span><br/>
+                  )<br/>
+                  <span style="color:#718096;"># Chunk 1: "Remote work is permitted for..."</span><br/>
+                  <span style="color:#718096;"># Chunk 2: "Employees must be available..."</span><br/>
+                  <span style="color:#718096;"># Chunk 3: "Equipment allowance is..."</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="qstep-3" class="step-panel" style="display:none;">
+              <div class="grid md:grid-cols-2 gap-6 items-center">
+                <div>
+                  <div class="flex items-center gap-3 mb-4"><div style="width:40px;height:40px;border-radius:50%;background:#276749;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">✨</div><div class="font-sora font-bold text-xl text-gray-900">Generate Grounded Answer</div></div>
+                  <p class="text-sm leading-relaxed mb-4" style="color:#425466;">Retrieved chunks are injected into a prompt alongside the question. The LLM generates a response grounded in the real retrieved documents — not training memory.</p>
+                  <div style="background:#F0FFF4; border-radius:12px; padding:14px 18px; border:1px solid rgba(56,161,105,0.2);">
+                    <div class="text-xs font-semibold mb-1" style="color:#276749;">✅ Grounded answer</div>
+                    <div class="text-xs" style="color:#22543D;">"Based on the policy document, remote work is permitted for up to 3 days per week, subject to manager approval. [Source: hr_handbook.pdf, p.12]"</div>
+                  </div>
+                </div>
+                <div style="background:#0A2540; border-radius:14px; padding:18px; font-family:'DM Mono',monospace; font-size:0.75rem; line-height:1.8; color:#e2e8f0;">
+                  <span style="color:#68D391;">from</span> langchain.chains <span style="color:#68D391;">import</span> RetrievalQA<br/>
+                  <span style="color:#68D391;">from</span> langchain_groq <span style="color:#68D391;">import</span> ChatGroq<br/><br/>
+                  llm = ChatGroq(model=<span style="color:#FBD38D;">"llama3-8b-8192"</span>)<br/>
+                  qa_chain = RetrievalQA.from_chain_type(<br/>
+                  &nbsp;&nbsp;llm=llm,<br/>
+                  &nbsp;&nbsp;retriever=vectorstore.as_retriever(k=<span style="color:#90CDF4;">3</span>)<br/>
+                  )<br/>
+                  answer = qa_chain.invoke(query)
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: Full End-to-End Code -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Complete Code</div>
+        <h2 class="section-title mb-5">Full RAG system in <span class="gradient-text">under 40 lines</span></h2>
+        <p class="section-desc mb-6">Everything together — load, chunk, embed, store, retrieve, generate. Copy this and you have a working RAG system.</p>
+        <div class="code-block">
+<span class="comment"># pip install langchain langchain-community langchain-groq chromadb sentence-transformers pypdf</span>
+<span class="keyword">from</span> langchain.document_loaders <span class="keyword">import</span> PyPDFLoader
+<span class="keyword">from</span> langchain.text_splitter <span class="keyword">import</span> RecursiveCharacterTextSplitter
+<span class="keyword">from</span> langchain_community.embeddings <span class="keyword">import</span> HuggingFaceEmbeddings
+<span class="keyword">from</span> langchain_community.vectorstores <span class="keyword">import</span> Chroma
+<span class="keyword">from</span> langchain_groq <span class="keyword">import</span> ChatGroq
+<span class="keyword">from</span> langchain.chains <span class="keyword">import</span> RetrievalQA
+<span class="keyword">import</span> os
+
+<span class="comment"># ─── INDEXING PHASE (run once) ──────────────────────────────</span>
+
+<span class="comment"># 1. Load</span>
+loader = PyPDFLoader(<span class="string">"your_document.pdf"</span>)
+docs = loader.<span class="func">load</span>()
+
+<span class="comment"># 2. Chunk</span>
+splitter = RecursiveCharacterTextSplitter(chunk_size=<span class="string">500</span>, chunk_overlap=<span class="string">50</span>)
+chunks = splitter.<span class="func">split_documents</span>(docs)
+
+<span class="comment"># 3. Embed (free, local model)</span>
+embeddings = HuggingFaceEmbeddings(model_name=<span class="string">"all-MiniLM-L6-v2"</span>)
+
+<span class="comment"># 4. Store</span>
+vectorstore = Chroma.<span class="func">from_documents</span>(chunks, embeddings, persist_directory=<span class="string">"./db"</span>)
+<span class="func">print</span>(<span class="string">f"Indexed {len(chunks)} chunks."</span>)
+
+<span class="comment"># ─── RETRIEVAL PHASE (run on each query) ────────────────────</span>
+
+<span class="comment"># 5. LLM (Groq is free)</span>
+llm = ChatGroq(
+    api_key=os.environ[<span class="string">"GROQ_API_KEY"</span>],
+    model=<span class="string">"llama3-8b-8192"</span>
+)
+
+<span class="comment"># 6. Build retrieval chain</span>
+qa_chain = RetrievalQA.<span class="func">from_chain_type</span>(
+    llm=llm,
+    chain_type=<span class="string">"stuff"</span>,  <span class="comment"># "stuff" = inject all chunks into one prompt</span>
+    retriever=vectorstore.<span class="func">as_retriever</span>(search_kwargs={<span class="string">"k"</span>: <span class="string">3</span>}),
+    return_source_documents=<span class="string">True</span>
+)
+
+<span class="comment"># 7. Query</span>
+result = qa_chain.<span class="func">invoke</span>({<span class="string">"query"</span>: <span class="string">"What is the refund policy?"</span>})
+<span class="func">print</span>(result[<span class="string">"result"</span>])
+<span class="keyword">for</span> doc <span class="keyword">in</span> result[<span class="string">"source_documents"</span>]:
+    <span class="func">print</span>(<span class="string">f"  Source: {doc.metadata['source']} p.{doc.metadata.get('page','?')}"</span>)
+        </div>
+      </div>
+
+      <!-- Section 4: Advanced patterns -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Going Further</div>
+        <h2 class="section-title mb-5">Advanced RAG <span class="gradient-text">patterns</span></h2>
+        <div class="space-y-3">
+          {% for item in [
+            ('🔄','RAG-Fusion','Run multiple query variations in parallel, retrieve chunks for each, then deduplicate and re-rank results using Reciprocal Rank Fusion. Significantly improves retrieval recall for complex questions.'),
+            ('🌿','HyDE — Hypothetical Document Embeddings','Generate a hypothetical answer to the query first, then embed that answer and search for similar real chunks. Works surprisingly well for complex queries.'),
+            ('🗃️','Parent-Child Chunking','Index small child chunks for precise retrieval, but return the larger parent chunk to the LLM for richer context. Best of both worlds — precise search, rich generation.'),
+            ('🔁','Corrective RAG (CRAG)','After retrieval, use an LLM to grade each chunk\'s relevance. If all chunks are irrelevant, fall back to a web search. Dramatically reduces hallucination.'),
+            ('📊','Reranking','After vector retrieval, pass the top-20 chunks through a cross-encoder reranker model (e.g. Cohere Rerank) to get the truly top-3. Combines speed of ANN with accuracy of brute-force.')
+          ] %}
+          <div class="reveal-card">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-3">
+                <span style="font-size:1.2rem;">{{ item[0] }}</span>
+                <span class="font-semibold text-sm text-gray-900">{{ item[1] }}</span>
+                <span class="chip chip-purple" style="font-size:0.62rem;">Advanced</span>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-5 pt-4 text-sm leading-relaxed" style="color:#425466; border-top:1px solid rgba(0,0,0,0.05);">{{ item[2] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?',True),('Data Ingestion',True),('Chunking',True),('Embeddings',True),('Vector DBs',True),('Similarity',True),('Pipeline',True),('Prompting',False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">7 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:87.5%;"></div></div>
+          </div>
+        </div>
+        <div class="flex gap-3">
+          <a href="/similarity-search" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/prompting" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Next →</a>
+        </div>
+        <a href="/quiz?topic=full RAG pipeline end-to-end" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">AI questions on the full pipeline</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/similarity-search" class="btn-outline">← Similarity Search</a>
+    <a href="/prompting" class="btn-primary">Next: Prompting →</a>
+  </div>
+</div>
+
+<script>
+function toggleReveal(h){const b=h.nextElementSibling,o=b.classList.contains('open');document.querySelectorAll('.reveal-card-body').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.reveal-card-header').forEach(x=>x.classList.remove('active'));if(!o){b.classList.add('open');h.classList.add('active');}}
+
+let currentPhase='index';
+
+function switchPhase(phase){
+  currentPhase=phase;
+  const isIndex=phase==='index';
+  document.getElementById('phase-index-steps').style.display=isIndex?'block':'none';
+  document.getElementById('phase-query-steps').style.display=isIndex?'none':'block';
+  document.getElementById('phase-index').style.background=isIndex?'#635BFF':'#f8f9ff';
+  document.getElementById('phase-index').style.color=isIndex?'white':'#425466';
+  document.getElementById('phase-query').style.background=!isIndex?'#38A169':'#f8f9ff';
+  document.getElementById('phase-query').style.color=!isIndex?'white':'#425466';
+  selectStep(phase,0);
+}
+
+function selectStep(phase,idx){
+  const prefix=phase==='index'?'istep':'qstep';
+  const activeColor=phase==='index'?'#635BFF':'#38A169';
+  [0,1,2,3].forEach(i=>{
+    const panel=document.getElementById(`${prefix}-${i}`);
+    const btn=document.getElementById(`${prefix}-btn-${i}`);
+    if(panel) panel.style.display=i===idx?'block':'none';
+    if(btn){
+      btn.style.background=i===idx?activeColor:'white';
+      btn.style.color=i===idx?'white':'#8898aa';
+      btn.style.borderColor=i===idx?activeColor:'#e2e8f0';
+    }
+  });
+}
+
+let autoTimer=null;
+function autoPlay(phase){
+  if(autoTimer) clearInterval(autoTimer);
+  let step=0;
+  selectStep(phase,step);
+  autoTimer=setInterval(()=>{
+    step=(step+1)%4;
+    selectStep(phase,step);
+    if(step===3) clearInterval(autoTimer);
+  },2000);
+}
+
+selectStep('index',0);
+</script>
+{% endblock %}

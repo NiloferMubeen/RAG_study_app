@@ -1,0 +1,480 @@
+{% extends "base.html" %}
+{% block title %}Text Chunking — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg, #f0fff4 0%, #ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm hover:text-stripe-purple transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Text Chunking</span>
+      </div>
+      <div class="chip chip-green mb-4" style="background:rgba(56,161,105,0.1); color:#276749;">Module 3 · Core Skill</div>
+      <h1 class="hero-headline mb-5">Why we <span style="color:#38A169;">chunk</span> documents,<br/>and <span class="accent">how</span> to do it right.</h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">You can't feed a 200-page PDF into an LLM in one shot. Chunking splits documents into smaller, semantically meaningful pieces — and the strategy you choose makes or breaks your RAG system.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~10 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          Live interactive chunker
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: Why Chunk? -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Why</div>
+        <h2 class="section-title mb-5">Context windows have <span class="gradient-text">limits.</span></h2>
+        <p class="section-desc mb-5">LLMs can only process a certain number of tokens at once (their "context window"). Even large-context models like GPT-4 Turbo (128K tokens) can't hold your entire knowledge base.</p>
+        <p style="color:#425466; line-height:1.7; margin-bottom:24px;">Beyond the hard limit, <strong style="color:#0A2540;">too much context hurts quality</strong>. Studies show that LLMs perform better when given focused, relevant snippets rather than an entire document. This is sometimes called the "lost in the middle" problem — the model pays less attention to content buried in a long prompt.</p>
+
+        <!-- Visual: Lost in the middle -->
+        <div style="background:linear-gradient(135deg,#f8f9ff,#f0f4ff); border-radius:16px; padding:28px; border:1px solid rgba(99,91,255,0.12); margin-bottom:24px;">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:#635BFF;">The "Lost in the Middle" Problem</div>
+          <div class="flex items-end gap-1" style="height:80px; align-items:flex-end;">
+            {% for item in [
+              (85,'high','Start'), (70,''), (45,'mid'), (30,'low'), (35,''), (28,'low'), (40,''),
+              (32,'low'), (38,''), (44,''), (55,''), (78,'high','End')
+            ] %}
+            <div style="flex:1; background:{{ '#635BFF' if item[1]=='high' else ('#FF6B9D' if item[1]=='low' else '#e2e8f0') }}; height:{{ item[0] }}%; border-radius:4px 4px 0 0; position:relative; transition:all 0.3s;" title="{{ item[2] if item|length > 2 else '' }}">
+              {% if item|length > 2 %}
+              <div style="position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); font-size:0.6rem; font-weight:600; white-space:nowrap; color:#425466;">{{ item[2] }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="flex justify-between mt-6 text-xs" style="color:#8898aa;">
+            <span>✅ Model attends well</span>
+            <span style="color:#FF6B9D;">⚠️ Attention drops mid-context</span>
+            <span>✅ Model attends well</span>
+          </div>
+        </div>
+
+        <div style="background:#f0fff4; border-radius:12px; padding:16px; border-left:4px solid #38A169;">
+          <p class="text-sm leading-relaxed" style="color:#22543D;"><strong>The fix:</strong> Instead of sending the full document, retrieve only the 3–5 most relevant chunks and send those. Smaller, focused context = better, more accurate answers.</p>
+        </div>
+      </div>
+
+      <!-- Section 2: Chunking Strategies -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Strategies</div>
+        <h2 class="section-title mb-5">4 chunking strategies, <span class="gradient-text">compared.</span></h2>
+        <p class="section-desc mb-8">Click each strategy to see an example and learn when to use it.</p>
+
+        <div class="space-y-3" id="strategy-tabs">
+          {% set strategies = [
+            ('fixed', '📏', 'Fixed-Size Chunking', '#635BFF', 'The simplest approach — split text every N characters or tokens, regardless of content.', 
+             'PROS: Fast, predictable, works with any text. CONS: May cut sentences mid-way, breaking semantic meaning.',
+             'Use when: You need a quick baseline. Token budgets are tight. Document structure does not matter much.',
+             'chunk_size=500, chunk_overlap=50'),
+            ('recursive', '🔄', 'Recursive Character Splitting', '#DD6B20', 'Tries to split on natural boundaries: paragraphs → sentences → words → characters. Falls back to the next level only when needed.',
+             'PROS: Respects natural language structure. The LangChain default — works great for most text.',
+             'Use when: General purpose splitting. Mixed-content documents. The go-to strategy for most RAG systems.',
+             'separators=["\\n\\n", "\\n", ". ", " ", ""]'),
+            ('semantic', '🧠', 'Semantic Chunking', '#805AD5', 'Uses embeddings to detect topic shifts — splits where content meaning changes significantly.',
+             'PROS: Chunks are semantically coherent. Each chunk covers one idea. Best retrieval quality.',
+             'Use when: You have time to compute embeddings at ingest. High-quality retrieval is critical. Long, mixed-topic documents.',
+             'breakpoint_threshold_type="percentile"'),
+            ('document', '📑', 'Document Structure Chunking', '#276749', 'Splits on document elements: headers, sections, paragraphs. Preserves logical hierarchy.',
+             'PROS: Chunks match how humans read the document. Great for technical docs with clear section headings.',
+             'Use when: PDFs/DOCX with clear headings. Legal documents. API documentation. Markdown files.',
+             'headers_to_split_on=[("#","H1"),("##","H2")]')
+          ] %}
+          {% for s in strategies %}
+          <div class="reveal-card" id="strategy-{{ s[0] }}">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-4">
+                <div style="width:36px;height:36px;border-radius:10px;background:{{ s[3] }}15;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;">{{ s[1] }}</div>
+                <div>
+                  <div class="font-semibold text-sm text-gray-900">{{ s[2] }}</div>
+                  <div class="text-xs mt-0.5" style="color:#8898aa;">{{ s[4] }}</div>
+                </div>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-6 pt-4 space-y-4" style="border-top:1px solid rgba(0,0,0,0.05);">
+                <p class="text-sm leading-relaxed" style="color:#425466;">{{ s[5] }}</p>
+                <div style="background:{{ s[3] }}0D; border-radius:10px; padding:12px 16px; border-left:3px solid {{ s[3] }};">
+                  <p class="text-sm" style="color:#0A2540;"><strong>When to use:</strong> {{ s[6] }}</p>
+                </div>
+                <div style="background:#0A2540; border-radius:10px; padding:12px 16px; font-family:'DM Mono',monospace; font-size:0.78rem; color:#7A73FF;">
+                  <span style="color:#8898aa;"># Key parameter: </span>{{ s[7] }}
+                </div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Section 3: LIVE INTERACTIVE CHUNKER -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">🎮 Interactive Demo</div>
+        <h2 class="section-title mb-3">Try it live — <span class="gradient-text">chunk your own text</span></h2>
+        <p class="section-desc mb-8">Paste any text below and adjust the settings. Watch how chunk size and overlap affect the output in real time.</p>
+
+        <div style="background:white; border:1px solid rgba(0,0,0,0.1); border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.08);">
+          
+          <!-- Controls bar -->
+          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.08); padding:20px 24px;">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-5">
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#425466;">Strategy</label>
+                <select id="chunk-strategy" onchange="runChunker()" class="w-full px-3 py-2 rounded-lg border text-sm focus:outline-none" style="border-color:rgba(0,0,0,0.12); color:#0A2540; font-family:'DM Sans',sans-serif;">
+                  <option value="fixed">Fixed Size</option>
+                  <option value="recursive" selected>Recursive (recommended)</option>
+                  <option value="sentence">Sentence-based</option>
+                  <option value="paragraph">Paragraph-based</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#425466;">
+                  Chunk Size: <span id="size-val" style="color:#635BFF;">200</span> chars
+                </label>
+                <input type="range" id="chunk-size" min="50" max="500" value="200" oninput="document.getElementById('size-val').textContent=this.value; runChunker();" class="w-full accent-indigo-500" style="accent-color:#635BFF;" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold uppercase tracking-widest mb-2" style="color:#425466;">
+                  Overlap: <span id="overlap-val" style="color:#38A169;">30</span> chars
+                </label>
+                <input type="range" id="chunk-overlap" min="0" max="100" value="30" oninput="document.getElementById('overlap-val').textContent=this.value; runChunker();" class="w-full" style="accent-color:#38A169;" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Input -->
+          <div style="padding:24px; border-bottom:1px solid rgba(0,0,0,0.06);">
+            <div class="flex items-center justify-between mb-3">
+              <label class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">Input Text</label>
+              <div class="flex gap-2">
+                <button onclick="loadSample('rag')" class="text-xs px-3 py-1 rounded-full border hover:border-purple-400 transition-colors" style="color:#635BFF; border-color:rgba(99,91,255,0.3);">RAG sample</button>
+                <button onclick="loadSample('news')" class="text-xs px-3 py-1 rounded-full border hover:border-purple-400 transition-colors" style="color:#635BFF; border-color:rgba(99,91,255,0.3);">News article</button>
+                <button onclick="document.getElementById('chunk-input').value=''; runChunker();" class="text-xs px-3 py-1 rounded-full border transition-colors" style="color:#8898aa; border-color:rgba(0,0,0,0.1);">Clear</button>
+              </div>
+            </div>
+            <textarea id="chunk-input" oninput="runChunker()" placeholder="Paste or type any text here to see it split into chunks in real time…" style="width:100%; height:130px; resize:vertical; border:1px solid rgba(0,0,0,0.1); border-radius:10px; padding:14px; font-family:'DM Sans',sans-serif; font-size:0.9rem; color:#0A2540; outline:none; line-height:1.6;" onFocus="this.style.borderColor='#635BFF'" onBlur="this.style.borderColor='rgba(0,0,0,0.1)'"></textarea>
+          </div>
+
+          <!-- Stats bar -->
+          <div id="stats-bar" style="padding:14px 24px; background:#0A2540; display:flex; gap:24px; align-items:center; flex-wrap:wrap;">
+            <div class="flex items-center gap-2">
+              <span style="width:8px;height:8px;border-radius:50%;background:#635BFF;display:inline-block;"></span>
+              <span class="text-xs font-mono" style="color:#8898aa;">Chunks: <span id="stat-chunks" class="text-white font-bold">0</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="width:8px;height:8px;border-radius:50%;background:#38A169;display:inline-block;"></span>
+              <span class="text-xs font-mono" style="color:#8898aa;">Avg size: <span id="stat-avg" class="text-white font-bold">0</span> chars</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="width:8px;height:8px;border-radius:50%;background:#DD6B20;display:inline-block;"></span>
+              <span class="text-xs font-mono" style="color:#8898aa;">Total chars: <span id="stat-total" class="text-white font-bold">0</span></span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span style="width:8px;height:8px;border-radius:50%;background:#FF6B9D;display:inline-block;"></span>
+              <span class="text-xs font-mono" style="color:#8898aa;">Overlap: <span id="stat-overlap" class="text-white font-bold">0</span>% of avg chunk</span>
+            </div>
+          </div>
+
+          <!-- Output -->
+          <div style="padding:24px;">
+            <div class="flex items-center justify-between mb-4">
+              <label class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">Chunks Output</label>
+              <span class="text-xs" style="color:#8898aa;">Each colour = one chunk · Overlap shown darker</span>
+            </div>
+            <div id="chunk-output" style="min-height:80px; font-family:'DM Mono',monospace; font-size:0.8rem; line-height:1.9; color:#0A2540; word-break:break-word;">
+              <span style="color:#8898aa;">Your chunks will appear here…</span>
+            </div>
+          </div>
+
+          <!-- Chunk cards -->
+          <div id="chunk-cards" style="padding:0 24px 24px; display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+      </div>
+
+      <!-- Section 4: Overlap explained -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Key Concept</div>
+        <h2 class="section-title mb-5">What is chunk <span class="gradient-text">overlap?</span></h2>
+        <p class="section-desc mb-6">Overlap means the last N characters of one chunk are repeated at the start of the next. This prevents context from being cut off at a chunk boundary and ensures retrieval doesn't miss answers that span two chunks.</p>
+
+        <!-- Visual overlap diagram -->
+        <div style="background:#f8f9ff; border-radius:16px; padding:28px; border:1px solid rgba(99,91,255,0.1); overflow-x:auto;">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-5" style="color:#635BFF;">Overlap Visualized</div>
+          <div style="position:relative; min-width:500px;">
+            <!-- Chunk 1 -->
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+              <span class="font-mono text-xs font-bold" style="color:#635BFF; width:52px; flex-shrink:0;">Chunk 1</span>
+              <div style="display:flex; flex:1; height:32px; border-radius:8px; overflow:hidden;">
+                <div style="flex:3; background:#635BFF; display:flex; align-items:center; justify-content:center;">
+                  <span class="font-mono text-white text-xs">unique content</span>
+                </div>
+                <div style="flex:1; background:#7A73FF; display:flex; align-items:center; justify-content:center; border-left:2px dashed white;">
+                  <span class="font-mono text-white text-xs">overlap</span>
+                </div>
+              </div>
+            </div>
+            <!-- Chunk 2 -->
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+              <span class="font-mono text-xs font-bold" style="color:#38A169; width:52px; flex-shrink:0;">Chunk 2</span>
+              <div style="display:flex; flex:1; height:32px; border-radius:8px; overflow:hidden; margin-left:60px;">
+                <div style="flex:1; background:#B794F4; display:flex; align-items:center; justify-content:center; border-right:2px dashed white;">
+                  <span class="font-mono text-white text-xs">overlap</span>
+                </div>
+                <div style="flex:3; background:#38A169; display:flex; align-items:center; justify-content:center;">
+                  <span class="font-mono text-white text-xs">unique content</span>
+                </div>
+                <div style="flex:1; background:#48BB78; display:flex; align-items:center; justify-content:center; border-left:2px dashed white;">
+                  <span class="font-mono text-white text-xs">overlap</span>
+                </div>
+              </div>
+            </div>
+            <!-- Chunk 3 -->
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="font-mono text-xs font-bold" style="color:#DD6B20; width:52px; flex-shrink:0;">Chunk 3</span>
+              <div style="display:flex; flex:1; height:32px; border-radius:8px; overflow:hidden; margin-left:120px;">
+                <div style="flex:1; background:#ED8936; display:flex; align-items:center; justify-content:center; border-right:2px dashed white;">
+                  <span class="font-mono text-white text-xs">overlap</span>
+                </div>
+                <div style="flex:3; background:#DD6B20; display:flex; align-items:center; justify-content:center;">
+                  <span class="font-mono text-white text-xs">unique content</span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 text-xs" style="color:#8898aa;">The overlap region (lighter shade) is shared between adjacent chunks — ensuring no sentence is split across a retrieval boundary.</div>
+        </div>
+      </div>
+
+      <!-- Section 5: Code -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Code</div>
+        <h2 class="section-title mb-5">Chunking with <span class="gradient-text">LangChain</span></h2>
+        <div class="code-block">
+<span class="keyword">from</span> langchain.text_splitter <span class="keyword">import</span> RecursiveCharacterTextSplitter
+
+<span class="comment"># The recommended default for most RAG systems</span>
+splitter = RecursiveCharacterTextSplitter(
+    chunk_size=<span class="string">500</span>,        <span class="comment"># Max characters per chunk</span>
+    chunk_overlap=<span class="string">50</span>,      <span class="comment"># Chars shared with next chunk</span>
+    length_function=len,    <span class="comment"># Or use tiktoken for token counting</span>
+    separators=[<span class="string">"\n\n"</span>, <span class="string">"\n"</span>, <span class="string">". "</span>, <span class="string">" "</span>, <span class="string">""</span>]  <span class="comment"># Try in order</span>
+)
+
+<span class="comment"># Split your loaded documents</span>
+chunks = splitter.<span class="func">split_documents</span>(docs)
+
+<span class="func">print</span>(<span class="string">f"Split {len(docs)} docs into {len(chunks)} chunks"</span>)
+<span class="func">print</span>(chunks[<span class="string">0</span>].page_content)     <span class="comment"># First chunk text</span>
+<span class="func">print</span>(chunks[<span class="string">0</span>].metadata)         <span class="comment"># Source + page still attached!</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?', True), ('Data Ingestion', True), ('Chunking', True), ('Embeddings', False), ('Vector DBs', False), ('Similarity', False), ('Pipeline', False), ('Prompting', False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">3 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:37.5%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Quick ref -->
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Quick Reference</div>
+          <div class="space-y-2">
+            {% for r in [('Chunk size', '200–600 chars is a good starting range'), ('Overlap', '10–15% of chunk size is typical'), ('Token vs Char', 'Use tiktoken for exact token counts'), ('Strategy', 'Recursive is the safest default'), ('Metadata', 'Always passes through to chunks')] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff;">
+              <div class="text-xs font-semibold text-gray-900">{{ r[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ r[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <a href="/data-ingestion" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/embeddings" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Next →</a>
+        </div>
+
+        <a href="/quiz?topic=chunking" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">AI questions on chunking</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/data-ingestion" class="btn-outline">← Data Ingestion</a>
+    <a href="/embeddings" class="btn-primary">Next: Embeddings →</a>
+  </div>
+</div>
+
+<script>
+function toggleReveal(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.reveal-card-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.reveal-card-header').forEach(h => h.classList.remove('active'));
+  if (!isOpen) { body.classList.add('open'); header.classList.add('active'); }
+}
+
+const COLORS = ['#635BFF','#38A169','#DD6B20','#D53F8C','#2B6CB0','#805AD5','#C05621','#276749'];
+const SAMPLES = {
+  rag: `Retrieval Augmented Generation (RAG) is a technique that combines information retrieval with language model generation. In a RAG system, when a user asks a question, the system first searches a knowledge base to find relevant documents or passages. These retrieved passages are then provided to the language model as context, allowing it to generate more accurate and grounded responses.\n\nThe key advantage of RAG over pure language model generation is that it reduces hallucination and keeps responses grounded in real source material. Rather than relying solely on knowledge encoded in the model's parameters during training, RAG systems can access up-to-date, domain-specific information at query time.\n\nRAG systems typically consist of two main components: an indexing pipeline that processes and stores documents, and a retrieval-generation pipeline that handles user queries at runtime.`,
+  news: `Artificial intelligence has rapidly transformed how businesses operate across virtually every industry. From automating customer service with chatbots to optimising complex supply chains, AI applications are now mainstream rather than experimental.\n\nHowever, experts warn that the rapid adoption of AI tools has outpaced the development of governance frameworks. Many organisations deploy AI systems without fully understanding their limitations or potential for bias. This gap between capability and governance is becoming a significant concern for regulators worldwide.\n\nThe European Union's AI Act, which came into force in 2024, represents the world's first comprehensive legal framework for AI regulation. It categorises AI systems by risk level and imposes strict requirements on high-risk applications such as hiring tools, medical diagnostics, and critical infrastructure.`
+};
+
+function loadSample(key) {
+  document.getElementById('chunk-input').value = SAMPLES[key];
+  runChunker();
+}
+
+function chunkText(text, strategy, size, overlap) {
+  if (!text.trim()) return [];
+  const chunks = [];
+
+  if (strategy === 'paragraph') {
+    const paragraphs = text.split(/\n\n+/).filter(p => p.trim());
+    paragraphs.forEach(p => {
+      if (p.length <= size) { chunks.push(p.trim()); }
+      else {
+        // sub-chunk long paragraphs
+        let i = 0;
+        while (i < p.length) {
+          chunks.push(p.slice(i, i + size).trim());
+          i += size - overlap;
+        }
+      }
+    });
+  } else if (strategy === 'sentence') {
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    let current = '';
+    sentences.forEach(s => {
+      if ((current + s).length <= size) { current += s; }
+      else {
+        if (current) chunks.push(current.trim());
+        current = s;
+      }
+    });
+    if (current) chunks.push(current.trim());
+  } else if (strategy === 'recursive') {
+    const separators = ['\n\n', '\n', '. ', ' ', ''];
+    function split(txt, sepIdx) {
+      if (txt.length <= size || sepIdx >= separators.length) {
+        return [txt];
+      }
+      const sep = separators[sepIdx];
+      const parts = sep ? txt.split(sep) : txt.split('');
+      const result = [];
+      let current = '';
+      parts.forEach(part => {
+        const add = current ? current + sep + part : part;
+        if (add.length <= size) { current = add; }
+        else {
+          if (current) result.push(current);
+          current = part.length > size ? split(part, sepIdx + 1).join(sep) : part;
+        }
+      });
+      if (current) result.push(current);
+      return result;
+    }
+    const raw = split(text, 0);
+    raw.forEach((chunk, i) => {
+      if (i === 0 || overlap === 0) { chunks.push(chunk); }
+      else {
+        const prev = chunks[chunks.length - 1];
+        const overlapText = prev.slice(-overlap);
+        chunks.push((overlapText + chunk).slice(0, size));
+      }
+    });
+  } else {
+    // fixed
+    let i = 0;
+    while (i < text.length) {
+      chunks.push(text.slice(i, i + size));
+      i += size - overlap;
+    }
+  }
+  return chunks.filter(c => c.trim().length > 0);
+}
+
+function runChunker() {
+  const text = document.getElementById('chunk-input').value;
+  const strategy = document.getElementById('chunk-strategy').value;
+  const size = parseInt(document.getElementById('chunk-size').value);
+  const overlap = parseInt(document.getElementById('chunk-overlap').value);
+
+  if (!text.trim()) {
+    document.getElementById('chunk-output').innerHTML = '<span style="color:#8898aa;">Your chunks will appear here…</span>';
+    document.getElementById('chunk-cards').innerHTML = '';
+    ['stat-chunks','stat-avg','stat-total','stat-overlap'].forEach(id => document.getElementById(id).textContent = '0');
+    return;
+  }
+
+  const chunks = chunkText(text, strategy, size, overlap);
+
+  // Stats
+  document.getElementById('stat-chunks').textContent = chunks.length;
+  const avg = chunks.length ? Math.round(chunks.reduce((a,c) => a + c.length, 0) / chunks.length) : 0;
+  document.getElementById('stat-avg').textContent = avg;
+  document.getElementById('stat-total').textContent = text.length;
+  document.getElementById('stat-overlap').textContent = avg ? Math.round((overlap / avg) * 100) : 0;
+
+  // Highlighted inline view
+  let highlighted = '';
+  chunks.forEach((chunk, i) => {
+    const color = COLORS[i % COLORS.length];
+    const escaped = chunk.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    highlighted += `<mark style="background:${color}18; border-radius:3px; padding:1px 0; border-bottom:2px solid ${color}; color:#0A2540;" title="Chunk ${i+1}: ${chunk.length} chars">${escaped}</mark>`;
+  });
+  document.getElementById('chunk-output').innerHTML = highlighted;
+
+  // Chunk cards
+  const cards = chunks.map((chunk, i) => {
+    const color = COLORS[i % COLORS.length];
+    const escaped = chunk.replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    return `<div style="border:1px solid ${color}30; border-radius:12px; padding:14px 18px; background:${color}06;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span style="font-size:0.72rem; font-weight:700; color:${color}; font-family:'Sora',sans-serif; text-transform:uppercase; letter-spacing:0.08em;">Chunk ${i+1}</span>
+        <span style="font-size:0.7rem; color:#8898aa; font-family:'DM Mono',monospace;">${chunk.length} chars · ~${Math.round(chunk.length/4)} tokens</span>
+      </div>
+      <div style="font-size:0.78rem; line-height:1.7; color:#425466; font-family:'DM Mono',monospace; white-space:pre-wrap; word-break:break-word;">${escaped}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('chunk-cards').innerHTML = cards;
+}
+
+// Auto-load sample on page load
+window.addEventListener('load', () => loadSample('rag'));
+</script>
+{% endblock %}

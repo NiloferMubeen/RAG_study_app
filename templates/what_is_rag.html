@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}What is RAG? — RAGAcademy{% endblock %}
+
+{% block content %}
+<!-- Page Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg, #f8f9ff 0%, #ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-16">
+    <div class="grid md:grid-cols-2 gap-12 items-center">
+
+      <!-- LEFT: Text content -->
+      <div data-aos="fade-right">
+        <div class="flex items-center gap-3 mb-4">
+          <a href="/" class="text-sm hover:text-stripe-purple transition-colors" style="color:#8898aa;">Home</a>
+          <span style="color:#8898aa;">/</span>
+          <span class="text-sm font-medium" style="color:#635BFF;">What is RAG?</span>
+        </div>
+        <div class="chip chip-purple mb-4">Module 1 · Foundation</div>
+        <h1 class="hero-headline mb-5">What is <span class="accent">Retrieval Augmented</span> Generation?</h1>
+        <p class="hero-subtext" style="font-size:1.05rem;">Understand the core problem RAG solves, how it works at a high level, and when to use it over alternatives like fine-tuning.</p>
+        <div class="flex items-center gap-6 mt-6">
+          <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            ~8 min read
+          </div>
+          <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+            3 interactive demos
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: Hero image (replace placeholder with your image) -->
+      <div data-aos="fade-left" class="flex items-center justify-center">
+        <div style="width:100%; position:relative;">
+          <img
+            src="{{ url_for('static', filename='images/rag.webp') }}"
+            alt="What is RAG illustration"
+            onerror="this.style.display='none'; document.getElementById('placeholder-what-is-rag').style.display='flex';"
+            style="width:100%; border-radius:20px; box-shadow:0 16px 48px rgba(99,91,255,0.15); display:block;"
+          />
+          <!-- Placeholder shown when image is not yet uploaded -->
+          
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: The Problem -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Problem</div>
+        <h2 class="section-title mb-5">LLMs are <span class="gradient-text">frozen in time</span></h2>
+        <p class="section-desc mb-6">
+          Large Language Models are trained on massive datasets — but that training stops at a certain date. After that, the model is frozen. It doesn't know about events, documents, or data that came after its training cutoff.
+        </p>
+        <p class="mb-6" style="color:#425466; line-height:1.7;">
+          Even worse, when an LLM doesn't know something, it doesn't simply say "I don't know." It <strong style="color:#0A2540;">generates a plausible-sounding answer</strong> — often one that's completely wrong. This is called <strong style="color:#E53E3E;">hallucination</strong>.
+        </p>
+
+        <!-- Interactive: Click to reveal hallucination example -->
+        <div style="background:linear-gradient(135deg,#FFF5F5,#FED7D7); border-radius:16px; padding:24px; border:1px solid rgba(229,62,62,0.2); margin-bottom:24px;">
+          <div class="flex items-start gap-4">
+            <div style="font-size:1.8rem; flex-shrink:0;">😵</div>
+            <div>
+              <div class="font-sora font-bold text-gray-900 mb-2">LLM Without RAG</div>
+              <div class="code-block mb-3" style="background:#2D1515;">
+                <span style="color:#FC8181;">User:</span> "What's the latest version of LangChain?"<br/>
+                <span style="color:#FBB6CE; margin-top:4px; display:block;">LLM:</span> <span style="color:#FC8181;">"The latest version is 0.0.27 released in March 2023..."</span><br/>
+                <span style="color:#718096; font-style:italic; margin-top:4px; display:block;"># ❌ Completely wrong — confidently stated</span>
+              </div>
+              <p class="text-sm" style="color:#9B2C2C;">The LLM makes up a version number it "remembers" from training data. No warning. No uncertainty expressed.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: The Solution -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Solution</div>
+        <h2 class="section-title mb-5">Retrieve first. <span class="gradient-text">Then generate.</span></h2>
+        <p class="section-desc mb-6">
+          RAG adds a retrieval step before the LLM generates a response. Instead of relying on memorized training data, the model is given relevant, real documents to base its answer on.
+        </p>
+
+        <!-- Interactive step-by-step reveal -->
+        <div class="space-y-3 mb-8">
+          <p class="text-sm font-semibold mb-3" style="color:#425466;">Click each step to learn more →</p>
+          
+          {% for step in [
+            ('1', '#635BFF', '🙋', 'User asks a question', 'A user types a question: "What is our return policy?" The raw text of this question is the starting point.'),
+            ('2', '#DD6B20', '🔢', 'Question is embedded', 'The question is converted into a vector — a list of numbers that captures its semantic meaning using an embedding model like text-embedding-ada-002.'),
+            ('3', '#805AD5', '🔍', 'Vector database is searched', 'The query vector is compared to all stored document vectors. The top-k most similar chunks are retrieved. This is the "Retrieval" in RAG.'),
+            ('4', '#D53F8C', '📝', 'Context is injected into prompt', 'The retrieved chunks are added to the prompt alongside the original question: "Based on the following documents: [chunks]... answer: What is our return policy?"'),
+            ('5', '#2B6CB0', '✨', 'LLM generates grounded answer', 'The LLM now has real context to work from. It generates an answer based on the retrieved documents — not hallucinated memory. Citations can be included.')
+          ] %}
+          <div class="reveal-card">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-4">
+                <div style="width:28px;height:28px;border-radius:50%;background:{{ step[1] }};display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:700;color:white;flex-shrink:0;font-family:'Sora',sans-serif;">{{ step[0] }}</div>
+                <span style="font-size:1.1rem;">{{ step[2] }}</span>
+                <span class="font-semibold text-sm text-gray-900">{{ step[3] }}</span>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-5 text-sm leading-relaxed" style="color:#425466; border-top:1px solid rgba(0,0,0,0.05);">
+                <div class="pt-4">{{ step[4] }}</div>
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- RAG with retrieval example -->
+        <div style="background:linear-gradient(135deg,#F0FFF4,#C6F6D5); border-radius:16px; padding:24px; border:1px solid rgba(56,161,105,0.2);">
+          <div class="flex items-start gap-4">
+            <div style="font-size:1.8rem; flex-shrink:0;">✅</div>
+            <div>
+              <div class="font-sora font-bold text-gray-900 mb-2">Same LLM, With RAG</div>
+              <div class="code-block mb-3" style="background:#0D2618;">
+                <span style="color:#68D391;">User:</span> "What's the latest version of LangChain?"<br/>
+                <span style="color:#9AE6B4; margin-top:4px; display:block; font-style:italic;"># Retrieved chunk: "LangChain v0.3.2 released Nov 2024..."</span>
+                <span style="color:#68D391; margin-top:4px; display:block;">LLM:</span> <span style="color:#9AE6B4;">"Based on the documentation, the latest version is v0.3.2, released in November 2024."</span><br/>
+                <span style="color:#68D391; font-style:italic; margin-top:4px; display:block;"># ✅ Accurate, grounded, citable</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 3: RAG vs Fine-tuning -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Choosing the right approach</div>
+        <h2 class="section-title mb-5">RAG vs <span class="gradient-text">Fine-tuning</span></h2>
+        <p class="section-desc mb-6">Both techniques let you customize an LLM's behavior — but they solve different problems. Click the cards to explore when to use each.</p>
+
+        <div class="grid md:grid-cols-2 gap-5 mb-6">
+          <!-- RAG -->
+          <div class="feature-card" style="border-color:rgba(99,91,255,0.2); background:linear-gradient(135deg,#f8f9ff,white);">
+            <h3 class="font-sora font-bold text-lg mb-3" style="color:#635BFF;">🔍 RAG</h3>
+            <ul class="space-y-2 text-sm" style="color:#425466;">
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> Access to dynamic, up-to-date data</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> No retraining needed when data changes</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> Answers are citable and explainable</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> Works with private/proprietary data</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E; font-weight:bold; flex-shrink:0;">✗</span> Requires a vector database infrastructure</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E; font-weight:bold; flex-shrink:0;">✗</span> Quality depends on retrieval quality</li>
+            </ul>
+            <div class="mt-4 chip chip-purple">Best for: factual Q&A, document search</div>
+          </div>
+          <!-- Fine-tuning -->
+          <div class="feature-card" style="border-color:rgba(221,107,32,0.2); background:linear-gradient(135deg,#fffaf0,white);">
+            <h3 class="font-sora font-bold text-lg mb-3" style="color:#DD6B20;">🎓 Fine-tuning</h3>
+            <ul class="space-y-2 text-sm" style="color:#425466;">
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> Model learns new writing styles/formats</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> No retrieval latency at inference time</li>
+              <li class="flex items-start gap-2"><span style="color:#38A169; font-weight:bold; flex-shrink:0;">✓</span> Model internalizes domain terminology</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E; font-weight:bold; flex-shrink:0;">✗</span> Expensive: requires GPU and labeled data</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E; font-weight:bold; flex-shrink:0;">✗</span> Data becomes stale immediately after training</li>
+              <li class="flex items-start gap-2"><span style="color:#E53E3E; font-weight:bold; flex-shrink:0;">✗</span> Hard to update without full retraining</li>
+            </ul>
+            <div class="mt-4 chip chip-orange">Best for: tone, style, specialized tasks</div>
+          </div>
+        </div>
+
+        <div style="background:#f8f9ff; border-radius:12px; padding:16px; border-left:4px solid #635BFF;">
+          <p class="text-sm" style="color:#425466; line-height:1.7;"><strong style="color:#0A2540;">Bottom line:</strong> If your data changes frequently (news, product docs, company policies), use <strong style="color:#635BFF;">RAG</strong>. If you need the model to behave differently (write in a specific tone, follow a format), use <strong style="color:#DD6B20;">fine-tuning</strong>. Many production systems use <strong style="color:#0A2540;">both together</strong>.</p>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <!-- Progress -->
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?', True), ('Data Ingestion', False), ('Chunking', False), ('Embeddings', False), ('Vector DBs', False), ('Similarity', False), ('Pipeline', False), ('Prompting', False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold text-gray-900' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">1 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:12.5%;"></div></div>
+          </div>
+        </div>
+
+        <!-- Key terms -->
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Key Terms</div>
+          <div class="space-y-2">
+            {% for term in [('Hallucination', 'LLM generating false but plausible facts'), ('Embedding', 'Numerical vector representation of text'), ('Vector Search', 'Finding similar vectors in a database'), ('Context Window', 'Max tokens an LLM can process at once'), ('Grounding', 'Basing LLM answers in real retrieved documents')] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff; border:1px solid transparent; cursor:help;" title="{{ term[1] }}">
+              <div class="text-xs font-semibold text-gray-900">{{ term[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ term[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Next module -->
+        <a href="/data-ingestion" class="block feature-card text-center hover-lift" style="background:linear-gradient(135deg,#635BFF,#7A73FF); border-color:transparent;">
+          <div style="font-size:1.8rem; margin-bottom:8px;">📂</div>
+          <div class="font-sora font-bold text-white mb-1">Next: Data Ingestion →</div>
+          <div class="text-xs" style="color:rgba(255,255,255,0.75);">Learn what data RAG can handle</div>
+        </a>
+
+        <!-- Quick quiz -->
+        <a href="/quiz?topic=what-is-rag" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">Test this module with AI questions</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom navigation -->
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <div></div>
+    <a href="/data-ingestion" class="btn-primary">
+      Next: Data Ingestion →
+    </a>
+  </div>
+</div>
+
+<script>
+  function toggleReveal(header) {
+    const body = header.nextElementSibling;
+    const isOpen = body.classList.contains('open');
+    document.querySelectorAll('.reveal-card-body').forEach(b => b.classList.remove('open'));
+    document.querySelectorAll('.reveal-card-header').forEach(h => h.classList.remove('active'));
+    if (!isOpen) {
+      body.classList.add('open');
+      header.classList.add('active');
+    }
+  }
+</script>
+{% endblock %}

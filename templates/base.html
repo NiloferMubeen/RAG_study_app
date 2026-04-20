@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}RAG Academy — Learn Retrieval Augmented Generation{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/aos@next/dist/aos.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sora: ['Sora', 'sans-serif'],
+            dm: ['DM Sans', 'sans-serif'],
+            mono: ['DM Mono', 'monospace'],
+          },
+          colors: {
+            stripe: {
+              navy: '#0A2540',
+              purple: '#635BFF',
+              light: '#7A73FF',
+              accent: '#00D4FF',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="font-dm bg-white text-stripe-navy antialiased">
+
+<!-- NAVBAR -->
+<nav id="navbar" class="fixed top-0 left-0 right-0 z-50 transition-all duration-300" style="background: rgba(255,255,255,0.92); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(0,0,0,0.08);">
+  <div class="max-w-7xl mx-auto px-6 flex items-center justify-between h-16">
+
+    <!-- Logo -->
+    <a href="/" class="flex items-center">
+      <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Company Logo" style="height:38px; width:auto; object-fit:contain;" />
+    </a>
+
+    <!-- Center Nav Links -->
+    <div class="hidden lg:flex items-center gap-1">
+      <div class="relative group">
+        <button class="nav-link flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-colors" style="color:#425466;">
+          Learn
+          <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="nav-dropdown absolute top-full left-0 mt-1 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0">
+          <a href="/what-is-rag" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-purple-50 flex items-center justify-center text-base">🧠</span>
+            <div><div class="font-medium text-gray-900">What is RAG?</div><div class="text-xs text-gray-500">The core concept</div></div>
+          </a>
+          <a href="/data-ingestion" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-blue-50 flex items-center justify-center text-base">📂</span>
+            <div><div class="font-medium text-gray-900">Data Ingestion</div><div class="text-xs text-gray-500">Loading your data</div></div>
+          </a>
+          <a href="/chunking" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-green-50 flex items-center justify-center text-base">✂️</span>
+            <div><div class="font-medium text-gray-900">Chunking</div><div class="text-xs text-gray-500">Splitting text intelligently</div></div>
+          </a>
+          <a href="/embeddings" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-orange-50 flex items-center justify-center text-base">🔢</span>
+            <div><div class="font-medium text-gray-900">Embeddings</div><div class="text-xs text-gray-500">Text to vectors</div></div>
+          </a>
+        </div>
+      </div>
+
+      <div class="relative group">
+        <button class="nav-link flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-colors" style="color:#425466;">
+          Deep Dive
+          <svg class="w-3.5 h-3.5 transition-transform group-hover:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+        </button>
+        <div class="nav-dropdown absolute top-full left-0 mt-1 w-56 bg-white rounded-xl shadow-2xl border border-gray-100 py-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 translate-y-1 group-hover:translate-y-0">
+          <a href="/vector-databases" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-red-50 flex items-center justify-center text-base">🗄️</span>
+            <div><div class="font-medium text-gray-900">Vector Databases</div><div class="text-xs text-gray-500">Storage options compared</div></div>
+          </a>
+          <a href="/similarity-search" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-yellow-50 flex items-center justify-center text-base">🔍</span>
+            <div><div class="font-medium text-gray-900">Similarity Search</div><div class="text-xs text-gray-500">Finding the right context</div></div>
+          </a>
+          <a href="/pipeline" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-indigo-50 flex items-center justify-center text-base">🧩</span>
+            <div><div class="font-medium text-gray-900">Full Pipeline</div><div class="text-xs text-gray-500">End-to-end walkthrough</div></div>
+          </a>
+          <a href="/prompting" class="dropdown-item flex items-center gap-3 px-4 py-2.5 text-sm hover:bg-gray-50 transition-colors">
+            <span class="w-7 h-7 rounded-lg bg-pink-50 flex items-center justify-center text-base">💬</span>
+            <div><div class="font-medium text-gray-900">Prompting</div><div class="text-xs text-gray-500">Crafting RAG prompts</div></div>
+          </a>
+        </div>
+      </div>
+
+      <a href="/pipeline" class="nav-link px-3 py-2 text-sm font-medium rounded-md transition-colors" style="color:#425466;">Pipeline</a>
+    </div>
+
+    <!-- Right CTAs -->
+    <div class="flex items-center gap-3">
+      <a href="/quiz" class="px-4 py-2 text-sm font-semibold rounded-md text-white transition-all duration-200 hover:opacity-90 hover:shadow-lg" style="background:#635BFF; font-family:'Sora',sans-serif;">
+        Take Quiz 🧠
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE CONTENT -->
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer style="background:#0A2540; color:#8898aa;" class="pt-16 pb-10">
+  <div class="max-w-7xl mx-auto px-6">
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-8 mb-12">
+
+      <!-- Logo + tagline -->
+      <div class="col-span-2 md:col-span-1">
+        <div class="mb-4">
+          <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Company Logo" style="height:36px; width:auto; object-fit:contain; filter:brightness(0) invert(1);" />
+        </div>
+        <p class="text-sm leading-relaxed" style="color:#8898aa;">Learn Retrieval Augmented Generation from the ground up with interactive visuals.</p>
+      </div>
+
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4">Fundamentals</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="/what-is-rag" class="hover:text-white transition-colors">What is RAG?</a></li>
+          <li><a href="/data-ingestion" class="hover:text-white transition-colors">Data Ingestion</a></li>
+          <li><a href="/chunking" class="hover:text-white transition-colors">Text Chunking</a></li>
+          <li><a href="/embeddings" class="hover:text-white transition-colors">Embeddings</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4">Advanced</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="/vector-databases" class="hover:text-white transition-colors">Vector Databases</a></li>
+          <li><a href="/similarity-search" class="hover:text-white transition-colors">Similarity Search</a></li>
+          <li><a href="/pipeline" class="hover:text-white transition-colors">Full Pipeline</a></li>
+          <li><a href="/prompting" class="hover:text-white transition-colors">Prompting</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-4">Resources</h4>
+        <ul class="space-y-2.5 text-sm">
+          <li><a href="/quiz" class="hover:text-white transition-colors">Quiz</a></li>
+          <li><a href="https://python.langchain.com" target="_blank" class="hover:text-white transition-colors">LangChain Docs</a></li>
+          <li><a href="https://docs.llamaindex.ai" target="_blank" class="hover:text-white transition-colors">LlamaIndex Docs</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="border-t pt-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm" style="border-color:rgba(255,255,255,0.1);">
+      <p style="color:#8898aa;">Built for <span class="text-white font-semibold">HCL GUVIans</span></p>
+      <p style="color:#635BFF; font-size:0.8rem;">App developed by <span class="text-white font-medium">Nilofer Mubeen M</span></p>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/aos@next/dist/aos.js"></script>
+<script>
+  AOS.init({ duration: 700, once: true, offset: 80, easing: 'ease-out-cubic' });
+  const navbar = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    navbar.style.boxShadow = window.scrollY > 20 ? '0 2px 20px rgba(0,0,0,0.08)' : 'none';
+  });
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

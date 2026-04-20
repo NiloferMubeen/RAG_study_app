@@ -1,0 +1,420 @@
+{% extends "base.html" %}
+{% block title %}Data Ingestion — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Page Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg, #f0f4ff 0%, #ffffff 100%); border-bottom:1px solid rgba(0,0,0,0.06);">
+  <div class="max-w-7xl mx-auto px-6 py-20">
+    <div class="max-w-3xl" data-aos="fade-up">
+      <div class="flex items-center gap-3 mb-4">
+        <a href="/" class="text-sm hover:text-stripe-purple transition-colors" style="color:#8898aa;">Home</a>
+        <span style="color:#8898aa;">/</span>
+        <span class="text-sm font-medium" style="color:#635BFF;">Data Ingestion</span>
+      </div>
+      <div class="chip chip-purple mb-4">Module 2 · Foundation</div>
+      <h1 class="hero-headline mb-5">What data can <span class="accent">RAG</span> ingest?</h1>
+      <p class="hero-subtext" style="font-size:1.1rem; max-width:600px;">RAG systems can work with almost any text-based data source. Learn how documents are loaded, parsed, and prepared before they enter the pipeline.</p>
+      <div class="flex items-center gap-6 mt-6">
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          ~7 min read
+        </div>
+        <div class="flex items-center gap-2 text-sm" style="color:#8898aa;">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 15l-2 5L9 9l11 4-5 2zm0 0l5 5"/></svg>
+          2 interactive demos
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="grid lg:grid-cols-3 gap-12">
+
+    <!-- Main Content -->
+    <div class="lg:col-span-2 space-y-16">
+
+      <!-- Section 1: Why Ingestion Matters -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">The Starting Point</div>
+        <h2 class="section-title mb-5">Garbage in, <span class="gradient-text">garbage out.</span></h2>
+        <p class="section-desc mb-5">The quality of your RAG system begins with how well your data is loaded. If your document loader misses text, garbles formatting, or drops tables — none of the clever retrieval logic downstream can fix it.</p>
+        <p style="color:#425466; line-height:1.7; margin-bottom:24px;">Data ingestion is the process of <strong style="color:#0A2540;">reading raw files</strong> and converting them into plain text (or structured content) that can then be chunked, embedded, and stored. Different file types need different loaders.</p>
+
+        <div style="background:linear-gradient(135deg,#f8f9ff,#f0f4ff); border-radius:16px; padding:24px; border:1px solid rgba(99,91,255,0.12);">
+          <div class="flex items-start gap-4">
+            <span style="font-size:1.6rem;">💡</span>
+            <div>
+              <div class="font-sora font-bold text-gray-900 mb-1">The ingestion pipeline</div>
+              <div class="flex items-center gap-3 flex-wrap mt-3">
+                {% for step in [('Raw File', '#635BFF'), ('→ Loader', '#DD6B20'), ('→ Document Object', '#38A169'), ('→ Ready to Chunk', '#0369a1')] %}
+                <span style="background:{{ step[1] }}18; color:{{ step[1] }}; border:1px solid {{ step[1] }}30; padding:6px 14px; border-radius:100px; font-size:0.8rem; font-weight:600; font-family:'DM Mono',monospace;">{{ step[0] }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 2: File Types — Interactive Cards -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Supported Data Types</div>
+        <h2 class="section-title mb-3">Click a file type to <span class="gradient-text">explore it</span></h2>
+        <p class="section-desc mb-8">Each data source requires a different loading strategy. Click any card to see how it's handled, what library loads it, and common pitfalls.</p>
+
+        <!-- File type grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 mb-6" id="file-type-grid">
+          {% set types = [
+            ('📄', 'PDF', 'pdf', '#635BFF', 'Most common RAG source. Tables and images need special handling.'),
+            ('📝', 'Word / DOCX', 'docx', '#2B6CB0', 'Rich formatting, headers, and embedded images — must be stripped carefully.'),
+            ('🌐', 'HTML / Web', 'html', '#C05621', 'Great for crawling docs sites. Boilerplate and nav menus must be removed.'),
+            ('📊', 'CSV / Excel', 'csv', '#276749', 'Tabular data needs row-by-row or column description strategies.'),
+            ('💻', 'Code Files', 'code', '#553C9A', 'Source code can be chunked by function/class using AST parsers.'),
+            ('🎙️', 'Audio / Video', 'audio', '#9B2C2C', 'Transcribed first using Whisper, then treated as text for RAG.'),
+            ('📧', 'Email / Slack', 'email', '#744210', 'Conversational data. Thread structure must be preserved.'),
+            ('🗄️', 'Databases', 'db', '#1A365D', 'SQL query results or table dumps converted to structured text.'),
+            ('📋', 'JSON / XML', 'json', '#22543D', 'Structured data flattened into natural language descriptions.')
+          ] %}
+          {% for t in types %}
+          <div class="file-type-card feature-card" style="cursor:pointer; padding:18px;" onclick="showFileDetail('{{ t[2] }}')" id="card-{{ t[2] }}">
+            <div style="font-size:2rem; margin-bottom:8px;">{{ t[0] }}</div>
+            <div class="font-sora font-bold text-sm text-gray-900">{{ t[1] }}</div>
+            <div class="mt-2" style="width:100%; height:3px; border-radius:2px; background:{{ t[3] }}20;">
+              <div style="width:0%; height:100%; background:{{ t[3] }}; border-radius:2px; transition:width 0.4s ease;" class="file-bar-{{ t[2] }}"></div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Detail panel (revealed on click) -->
+        <div id="file-detail-panel" style="display:none; background:white; border:1px solid rgba(99,91,255,0.15); border-radius:20px; padding:32px; box-shadow:0 8px 40px rgba(99,91,255,0.08);">
+          <div id="file-detail-content"></div>
+        </div>
+      </div>
+
+      <!-- Section 3: Document Object -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Under the hood</div>
+        <h2 class="section-title mb-5">What is a <span class="gradient-text">Document object?</span></h2>
+        <p class="section-desc mb-6">Every loader in LangChain/LlamaIndex returns a <code style="background:#f0f4ff;padding:2px 8px;border-radius:4px;color:#635BFF;font-family:'DM Mono',monospace;font-size:0.85em;">Document</code> object — a simple container with two fields: the text content and metadata.</p>
+
+        <div class="code-block mb-6">
+<span class="comment"># LangChain Document structure</span>
+<span class="keyword">from</span> langchain.schema <span class="keyword">import</span> Document
+
+doc = Document(
+    page_content=<span class="string">"RAG stands for Retrieval Augmented Generation..."</span>,
+    metadata={
+        <span class="string">"source"</span>: <span class="string">"rag_guide.pdf"</span>,
+        <span class="string">"page"</span>: <span class="string">3</span>,
+        <span class="string">"author"</span>: <span class="string">"Nilofer Mubeen M"</span>,
+        <span class="string">"created_at"</span>: <span class="string">"2024-11-01"</span>
+    }
+)
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-5">
+          <div style="background:#f8f9ff; border-radius:16px; padding:22px; border:1px solid rgba(99,91,255,0.1);">
+            <div class="flex items-center gap-3 mb-3">
+              <div style="width:36px;height:36px;border-radius:10px;background:#635BFF15;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">📄</div>
+              <div class="font-sora font-bold text-gray-900">page_content</div>
+            </div>
+            <p class="text-sm leading-relaxed" style="color:#425466;">The raw extracted text from the source file. This is what gets chunked and embedded. Quality here is everything.</p>
+          </div>
+          <div style="background:#f8f9ff; border-radius:16px; padding:22px; border:1px solid rgba(99,91,255,0.1);">
+            <div class="flex items-center gap-3 mb-3">
+              <div style="width:36px;height:36px;border-radius:10px;background:#38A16915;display:flex;align-items:center;justify-content:center;font-size:1.1rem;">🏷️</div>
+              <div class="font-sora font-bold text-gray-900">metadata</div>
+            </div>
+            <p class="text-sm leading-relaxed" style="color:#425466;">Source file, page number, author, date — any context about where this text came from. Used for filtering and citations in answers.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 4: Common Loaders Code -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Code Examples</div>
+        <h2 class="section-title mb-5">Loading data with <span class="gradient-text">LangChain</span></h2>
+
+        <!-- Tabbed code examples -->
+        <div style="border:1px solid rgba(0,0,0,0.08); border-radius:16px; overflow:hidden;">
+          <div class="flex border-b" style="background:#f8f9ff; border-color:rgba(0,0,0,0.08);">
+            {% for tab in [('PDF', 'tab-pdf', True), ('Web', 'tab-web', False), ('CSV', 'tab-csv', False), ('DOCX', 'tab-docx', False)] %}
+            <button onclick="switchTab('{{ tab[1] }}')" id="btn-{{ tab[1] }}" class="tab-btn px-5 py-3 text-sm font-semibold transition-colors {{ 'active-tab' if tab[2] else '' }}" style="{{ 'color:#635BFF; border-bottom:2px solid #635BFF;' if tab[2] else 'color:#8898aa;' }}">{{ tab[0] }}</button>
+            {% endfor %}
+          </div>
+          <div class="code-block" style="border-radius:0; border:none; margin:0;">
+            <div id="tab-pdf">
+<span class="keyword">from</span> langchain.document_loaders <span class="keyword">import</span> PyPDFLoader
+
+loader = PyPDFLoader(<span class="string">"company_handbook.pdf"</span>)
+docs = loader.load()  <span class="comment"># Returns list of Documents, one per page</span>
+
+<span class="func">print</span>(docs[<span class="string">0</span>].page_content[:<span class="string">200</span>])  <span class="comment"># First page text</span>
+<span class="func">print</span>(docs[<span class="string">0</span>].metadata)     <span class="comment"># {'source': 'company_handbook.pdf', 'page': 0}</span>
+            </div>
+            <div id="tab-web" style="display:none;">
+<span class="keyword">from</span> langchain.document_loaders <span class="keyword">import</span> WebBaseLoader
+<span class="keyword">import</span> bs4
+
+loader = WebBaseLoader(
+    web_paths=[<span class="string">"https://docs.example.com/guide"</span>],
+    bs_kwargs={<span class="string">"parse_only"</span>: bs4.SoupStrainer(class_=<span class="string">"content"</span>)}
+)
+docs = loader.load()  <span class="comment"># Strips nav/footer, keeps only .content</span>
+            </div>
+            <div id="tab-csv" style="display:none;">
+<span class="keyword">from</span> langchain.document_loaders <span class="keyword">import</span> CSVLoader
+
+loader = CSVLoader(
+    file_path=<span class="string">"products.csv"</span>,
+    source_column=<span class="string">"product_id"</span>  <span class="comment"># Used as metadata source</span>
+)
+docs = loader.load()
+<span class="comment"># Each row becomes a Document with column: value pairs</span>
+<span class="comment"># e.g. "name: Widget Pro\nprice: 29.99\ncategory: Tools"</span>
+            </div>
+            <div id="tab-docx" style="display:none;">
+<span class="keyword">from</span> langchain.document_loaders <span class="keyword">import</span> Docx2txtLoader
+
+loader = Docx2txtLoader(<span class="string">"quarterly_report.docx"</span>)
+docs = loader.load()
+<span class="comment"># Returns full document as single Document object</span>
+<span class="comment"># Tip: use python-docx for finer control over headings/tables</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Section 5: Ingestion pitfalls -->
+      <div data-aos="fade-up">
+        <div class="section-label mb-3">Watch out for</div>
+        <h2 class="section-title mb-5">Common ingestion <span class="gradient-text">pitfalls</span></h2>
+        <div class="space-y-3">
+          {% for item in [
+            ('🖼️', 'Scanned PDFs', 'Scanned PDFs are images — no text to extract. You need OCR (Tesseract or AWS Textract) before loading. PyPDFLoader will return empty strings.', '#E53E3E'),
+            ('📊', 'Tables in PDFs', 'Standard PDF loaders mangle table structure. Use Camelot or pdfplumber for table-heavy documents, or convert to CSV first.', '#DD6B20'),
+            ('🧩', 'Chunking too early', 'Some loaders offer built-in splitting — but splitting at ingestion loses document structure context. Prefer to load first, then chunk separately.', '#D53F8C'),
+            ('📎', 'Missing metadata', 'Not storing source filename/page number means you can\'t cite sources in answers. Always enrich metadata at load time.', '#805AD5'),
+            ('🔄', 'Duplicate documents', 'Loading the same file twice creates duplicate vectors. Track loaded files with a hash or database to avoid this.', '#2B6CB0')
+          ] %}
+          <div class="reveal-card">
+            <div class="reveal-card-header" onclick="toggleReveal(this)">
+              <div class="flex items-center gap-3">
+                <span style="font-size:1.2rem;">{{ item[0] }}</span>
+                <span class="font-semibold text-sm text-gray-900">{{ item[1] }}</span>
+                <span class="chip" style="background:{{ item[3] }}15; color:{{ item[3] }}; font-size:0.65rem;">Pitfall</span>
+              </div>
+              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+            </div>
+            <div class="reveal-card-body">
+              <div class="px-6 pb-5 pt-4 text-sm leading-relaxed" style="color:#425466; border-top:1px solid rgba(0,0,0,0.05);">{{ item[2] }}</div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Sticky Sidebar -->
+    <div class="hidden lg:block">
+      <div style="position:sticky; top:90px;" class="space-y-5">
+        <div style="background:#f8f9ff; border-radius:16px; padding:20px; border:1px solid rgba(99,91,255,0.1);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Your Progress</div>
+          <div class="space-y-3">
+            {% for mod in [('What is RAG?', True), ('Data Ingestion', True), ('Chunking', False), ('Embeddings', False), ('Vector DBs', False), ('Similarity', False), ('Pipeline', False), ('Prompting', False)] %}
+            <div class="flex items-center gap-3">
+              <div style="width:20px;height:20px;border-radius:50%;background:{{ '#635BFF' if mod[1] else '#e2e8f0' }};display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                {% if mod[1] %}<svg width="10" height="10" fill="white" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/></svg>{% endif %}
+              </div>
+              <span class="text-sm {{ 'font-semibold' if mod[1] else '' }}" style="{{ 'color:#0A2540;' if mod[1] else 'color:#8898aa;' }}">{{ mod[0] }}</span>
+            </div>
+            {% endfor %}
+          </div>
+          <div class="mt-4">
+            <div class="text-xs text-gray-500 mb-1.5">2 of 8 complete</div>
+            <div class="progress-bar"><div class="progress-fill" style="width:25%;"></div></div>
+          </div>
+        </div>
+
+        <div style="background:white; border-radius:16px; padding:20px; border:1px solid rgba(0,0,0,0.08);">
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Key Terms</div>
+          <div class="space-y-2">
+            {% for term in [('Document Loader', 'A class that reads a file and returns Document objects'), ('OCR', 'Optical Character Recognition — converts images of text to text'), ('Metadata', 'Info about the document: source, page, date, author'), ('page_content', 'The raw extracted text inside a Document object'), ('Document Object', 'LangChain/LlamaIndex container: content + metadata')] %}
+            <div style="border-radius:8px; padding:10px; background:#f8f9ff;">
+              <div class="text-xs font-semibold text-gray-900">{{ term[0] }}</div>
+              <div class="text-xs mt-0.5" style="color:#8898aa;">{{ term[1] }}</div>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="flex gap-3">
+          <a href="/what-is-rag" class="flex-1 btn-outline text-center justify-center" style="padding:10px; font-size:0.82rem;">← Prev</a>
+          <a href="/chunking" class="flex-1 btn-primary text-center justify-center" style="padding:10px; font-size:0.82rem;">Next →</a>
+        </div>
+
+        <a href="/quiz?topic=data-ingestion" class="block feature-card text-center hover-lift" style="border-color:rgba(99,91,255,0.2);">
+          <div style="font-size:1.5rem; margin-bottom:8px;">🧠</div>
+          <div class="font-sora font-bold text-gray-900 mb-1">Quick Quiz</div>
+          <div class="text-xs" style="color:#8898aa;">Test this module with AI questions</div>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom nav -->
+  <div class="flex justify-between items-center mt-16 pt-8" style="border-top:1px solid rgba(0,0,0,0.08);">
+    <a href="/what-is-rag" class="btn-outline">← What is RAG?</a>
+    <a href="/chunking" class="btn-primary">Next: Text Chunking →</a>
+  </div>
+</div>
+
+<script>
+function toggleReveal(header) {
+  const body = header.nextElementSibling;
+  const isOpen = body.classList.contains('open');
+  document.querySelectorAll('.reveal-card-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.reveal-card-header').forEach(h => h.classList.remove('active'));
+  if (!isOpen) { body.classList.add('open'); header.classList.add('active'); }
+}
+
+const fileDetails = {
+  pdf: {
+    icon: '📄', name: 'PDF Files', color: '#635BFF',
+    loader: 'PyPDFLoader, PDFMinerLoader, PDFPlumberLoader',
+    usecase: 'Research papers, manuals, reports, contracts, books',
+    pitfall: 'Scanned PDFs return empty strings — need OCR first. Tables are often garbled.',
+    tip: 'Use PDFPlumberLoader for table-heavy PDFs, PyPDFLoader for text-heavy.',
+    library: 'pip install pypdf pdfplumber'
+  },
+  docx: {
+    icon: '📝', name: 'Word / DOCX', color: '#2B6CB0',
+    loader: 'Docx2txtLoader, UnstructuredWordDocumentLoader',
+    usecase: 'Company policies, SOP documents, reports with formatting',
+    pitfall: 'Embedded images and complex formatting are lost. Headers become plain text.',
+    tip: 'Use python-docx directly if you need to preserve heading hierarchy for chunking.',
+    library: 'pip install docx2txt python-docx'
+  },
+  html: {
+    icon: '🌐', name: 'HTML / Web Pages', color: '#C05621',
+    loader: 'WebBaseLoader, AsyncHtmlLoader, RecursiveUrlLoader',
+    usecase: 'Documentation sites, knowledge bases, blogs, product pages',
+    pitfall: 'Navigation bars, footers, and ads pollute the content. Use BeautifulSoup filters.',
+    tip: 'Pass bs_kwargs with SoupStrainer to target only the main content div.',
+    library: 'pip install beautifulsoup4 lxml'
+  },
+  csv: {
+    icon: '📊', name: 'CSV / Excel', color: '#276749',
+    loader: 'CSVLoader, UnstructuredExcelLoader',
+    usecase: 'Product catalogs, FAQs, inventory, structured Q&A datasets',
+    pitfall: 'Each row becomes a Document — wide tables with many columns produce verbose, poor-quality text.',
+    tip: 'For Excel, convert to CSV first. For tables, describe rows as "Field: Value" pairs for better embedding.',
+    library: 'pip install pandas openpyxl'
+  },
+  code: {
+    icon: '💻', name: 'Code Files', color: '#553C9A',
+    loader: 'TextLoader, GenericLoader + LanguageParser',
+    usecase: 'Internal codebases, API docs, SDK references, GitHub repos',
+    pitfall: 'Splitting by line count breaks function logic mid-way. Always chunk by function/class boundary.',
+    tip: 'Use LangChain\'s Language enum with RecursiveCharacterTextSplitter for language-aware splitting.',
+    library: 'pip install tree-sitter  # for AST-based splitting'
+  },
+  audio: {
+    icon: '🎙️', name: 'Audio / Video', color: '#9B2C2C',
+    loader: 'AssemblyAIAudioTranscriptLoader, OpenAIWhisperParser',
+    usecase: 'Meeting recordings, podcasts, lecture videos, customer calls',
+    pitfall: 'Transcription errors compound downstream. Always review transcripts for domain-specific terms.',
+    tip: 'Add speaker labels as metadata. Split on natural pauses, not fixed token counts.',
+    library: 'pip install openai-whisper assemblyai'
+  },
+  email: {
+    icon: '📧', name: 'Email / Slack', color: '#744210',
+    loader: 'OutlookMessageLoader, SlackDirectoryLoader',
+    usecase: 'Customer support archives, internal communication, ticket history',
+    pitfall: 'Thread context is lost if emails are loaded individually. Preserve conversation chains.',
+    tip: 'Include sender, date, and subject as metadata for time-aware retrieval filtering.',
+    library: 'pip install extract-msg'
+  },
+  db: {
+    icon: '🗄️', name: 'SQL Databases', color: '#1A365D',
+    loader: 'Custom SQLDatabaseLoader or manual query → Document',
+    usecase: 'CRM data, product info, customer records, inventory systems',
+    pitfall: 'Raw SQL rows with just values are meaningless without column names as context.',
+    tip: 'Convert rows to natural language: "Customer John Doe has 3 orders totalling $450" for better retrieval.',
+    library: 'pip install sqlalchemy psycopg2'
+  },
+  json: {
+    icon: '📋', name: 'JSON / XML', color: '#22543D',
+    loader: 'JSONLoader (with jq_schema), UnstructuredXMLLoader',
+    usecase: 'API responses, config files, structured data exports, nested records',
+    pitfall: 'Deeply nested JSON creates long, complex text blobs that embed poorly.',
+    tip: 'Use jq_schema to extract only the fields you need: .messages[].content for chat exports.',
+    library: 'pip install jq'
+  }
+};
+
+function showFileDetail(type) {
+  const d = fileDetails[type];
+  // Reset all cards
+  document.querySelectorAll('.file-type-card').forEach(c => {
+    c.style.borderColor = 'rgba(0,0,0,0.08)';
+    c.style.background = 'white';
+  });
+  // Reset all bars
+  Object.keys(fileDetails).forEach(k => {
+    const bar = document.querySelector('.file-bar-' + k);
+    if (bar) bar.style.width = '0%';
+  });
+
+  // Highlight selected
+  const card = document.getElementById('card-' + type);
+  card.style.borderColor = d.color;
+  card.style.background = d.color + '08';
+  const bar = document.querySelector('.file-bar-' + type);
+  if (bar) { setTimeout(() => bar.style.width = '100%', 50); }
+
+  document.getElementById('file-detail-content').innerHTML = `
+    <div class="flex items-center gap-4 mb-6">
+      <div style="width:52px;height:52px;border-radius:14px;background:${d.color}15;display:flex;align-items:center;justify-content:center;font-size:1.8rem;">${d.icon}</div>
+      <div>
+        <div class="font-sora font-bold text-xl text-gray-900">${d.name}</div>
+        <div class="text-sm" style="color:${d.color}; font-family:'DM Mono',monospace;">${d.loader}</div>
+      </div>
+    </div>
+    <div class="grid md:grid-cols-2 gap-4 mb-5">
+      <div style="background:#f8f9ff; border-radius:12px; padding:16px;">
+        <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#425466;">Use Cases</div>
+        <p class="text-sm leading-relaxed" style="color:#0A2540;">${d.usecase}</p>
+      </div>
+      <div style="background:#FFF5F5; border-radius:12px; padding:16px; border:1px solid rgba(229,62,62,0.12);">
+        <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#E53E3E;">⚠️ Pitfall</div>
+        <p class="text-sm leading-relaxed" style="color:#742A2A;">${d.pitfall}</p>
+      </div>
+    </div>
+    <div style="background:#F0FFF4; border-radius:12px; padding:16px; border:1px solid rgba(56,161,105,0.12); margin-bottom:16px;">
+      <div class="text-xs font-semibold uppercase tracking-wide mb-2" style="color:#276749;">💡 Pro Tip</div>
+      <p class="text-sm leading-relaxed" style="color:#22543D;">${d.tip}</p>
+    </div>
+    <div style="background:#0A2540; border-radius:10px; padding:12px 16px; font-family:'DM Mono',monospace; font-size:0.8rem; color:#68D391;">
+      $ ${d.library}
+    </div>
+  `;
+  document.getElementById('file-detail-panel').style.display = 'block';
+  document.getElementById('file-detail-panel').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function switchTab(id) {
+  ['tab-pdf','tab-web','tab-csv','tab-docx'].forEach(t => {
+    document.getElementById(t).style.display = t === id ? 'block' : 'none';
+  });
+  ['btn-tab-pdf','btn-tab-web','btn-tab-csv','btn-tab-docx'].forEach(b => {
+    const btn = document.getElementById(b);
+    btn.style.color = b === 'btn-' + id ? '#635BFF' : '#8898aa';
+    btn.style.borderBottom = b === 'btn-' + id ? '2px solid #635BFF' : 'none';
+  });
+}
+</script>
+{% endblock %}

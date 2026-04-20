@@ -1,0 +1,452 @@
+{% extends "base.html" %}
+{% block title %}AI Quiz — RAG Academy{% endblock %}
+
+{% block content %}
+
+<!-- Hero -->
+<div style="padding-top:64px; background:linear-gradient(180deg,#0A2540 0%,#0d2d4a 100%); min-height:35vh; display:flex; align-items:center; position:relative; overflow:hidden;">
+  <div style="position:absolute; top:-80px; right:-80px; width:400px; height:400px; border-radius:50%; background:radial-gradient(circle,rgba(99,91,255,0.2) 0%,transparent 70%);"></div>
+  <div style="position:absolute; bottom:-60px; left:10%; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle,rgba(0,212,255,0.12) 0%,transparent 70%);"></div>
+  <div class="max-w-4xl mx-auto px-6 py-16 relative z-10" data-aos="fade-up">
+    <div class="chip chip-purple mb-4" style="background:rgba(99,91,255,0.2); color:#7A73FF;">Powered by Groq + Llama 3</div>
+    <h1 class="hero-headline text-white mb-4">Test your <span style="color:#7A73FF;">RAG</span> knowledge</h1>
+    <p style="color:#8898aa; font-size:1.05rem; max-width:500px; line-height:1.6;">Questions generated in real time by AI. Choose a topic and difficulty — get instant feedback on every answer.</p>
+  </div>
+</div>
+
+<div class="max-w-4xl mx-auto px-6 py-16">
+
+  <!-- Config Panel -->
+  <div id="quiz-config" style="background:white; border-radius:24px; border:1px solid rgba(0,0,0,0.08); padding:36px; margin-bottom:32px; box-shadow:0 4px 24px rgba(0,0,0,0.06);" data-aos="fade-up">
+    <h2 class="font-sora font-bold text-xl text-gray-900 mb-6">Configure your quiz</h2>
+    <div class="grid md:grid-cols-3 gap-6 mb-8">
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Topic</label>
+        <select id="topic-select" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="border-color:rgba(0,0,0,0.12); font-family:'DM Sans',sans-serif; color:#0A2540;">
+          <option value="RAG fundamentals and the problem it solves">What is RAG?</option>
+          <option value="data ingestion in RAG systems — document loaders, file types, parsing">Data Ingestion</option>
+          <option value="text chunking strategies in RAG — fixed size, recursive, semantic chunking">Text Chunking</option>
+          <option value="text embeddings, embedding models, and vector representations">Embeddings</option>
+          <option value="vector databases — FAISS, ChromaDB, Pinecone, Weaviate, Qdrant">Vector Databases</option>
+          <option value="similarity search — cosine similarity, HNSW, ANN algorithms, k-NN">Similarity Search</option>
+          <option value="the complete RAG pipeline end to end">Full RAG Pipeline</option>
+          <option value="prompt engineering for RAG — stuffing, map-reduce, refine, RAG-fusion">Prompting in RAG</option>
+          <option value="comprehensive RAG — all topics including embeddings, vector search, chunking, and generation">All Topics</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Difficulty</label>
+        <select id="difficulty-select" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="border-color:rgba(0,0,0,0.12); font-family:'DM Sans',sans-serif; color:#0A2540;">
+          <option value="beginner-friendly">Beginner</option>
+          <option value="intermediate level">Intermediate</option>
+          <option value="advanced and challenging">Advanced</option>
+        </select>
+      </div>
+      <div>
+        <label class="block text-sm font-semibold text-gray-700 mb-2">Questions</label>
+        <select id="num-select" class="w-full px-4 py-2.5 rounded-xl border text-sm focus:outline-none" style="border-color:rgba(0,0,0,0.12); font-family:'DM Sans',sans-serif; color:#0A2540;">
+          <option value="3">3 questions (Quick)</option>
+          <option value="5" selected>5 questions (Standard)</option>
+          <option value="8">8 questions (Deep Dive)</option>
+          <option value="10">10 questions (Full Test)</option>
+        </select>
+      </div>
+    </div>
+    <button onclick="startQuiz()" class="btn-primary w-full justify-center" style="padding:14px; font-size:1rem;">
+      Generate Quiz with AI →
+    </button>
+  </div>
+
+  <!-- Loading -->
+  <div id="quiz-loading" style="display:none; text-align:center; padding:80px 0;">
+    <div style="width:64px;height:64px;border-radius:50%;border:4px solid rgba(99,91,255,0.15);border-top-color:#635BFF;animation:spin 0.8s linear infinite;margin:0 auto 24px;"></div>
+    <div class="font-sora font-bold text-xl text-gray-900 mb-2">Generating your quiz...</div>
+    <p style="color:#8898aa;">Llama 3 is crafting personalized questions via Groq</p>
+  </div>
+
+  <!-- Progress bar (shown during quiz) -->
+  <div id="quiz-progress-wrap" style="display:none; margin-bottom:24px;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <span class="text-sm font-semibold" style="color:#425466;">Progress</span>
+      <span id="progress-text" class="text-sm font-mono" style="color:#635BFF;">0 / 0 answered</span>
+    </div>
+    <div style="height:6px; background:#e2e8f0; border-radius:3px; overflow:hidden;">
+      <div id="quiz-progress-bar" style="height:100%; background:linear-gradient(90deg,#635BFF,#00D4FF); border-radius:3px; width:0%; transition:width 0.4s ease;"></div>
+    </div>
+  </div>
+
+  <!-- Questions -->
+  <div id="quiz-container" style="display:none;" class="space-y-6"></div>
+
+  <!-- Results -->
+  <div id="quiz-results" style="display:none; margin-top:32px;">
+
+    <!-- Score Card -->
+    <div id="score-card" style="background:linear-gradient(135deg,#0A2540,#1a3a5c); border-radius:24px; padding:40px; text-align:center; margin-bottom:20px; position:relative; overflow:hidden;">
+      <div style="position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,rgba(99,91,255,0.2) 0%,transparent 70%);"></div>
+      <div id="score-emoji" style="font-size:4rem; margin-bottom:16px;">🏆</div>
+      <div id="score-display" class="font-sora font-bold text-white mb-2" style="font-size:3.5rem; letter-spacing:-0.04em;"></div>
+      <div id="score-percent" class="font-sora font-bold mb-2" style="font-size:1.1rem; color:#7A73FF;"></div>
+      <div id="score-label" style="color:#8898aa; font-size:1rem; margin-bottom:24px;"></div>
+
+      <!-- Mini breakdown -->
+      <div id="score-breakdown" style="display:flex; justify-content:center; gap:24px; margin-bottom:28px; flex-wrap:wrap;"></div>
+
+      <div class="flex gap-4 justify-center flex-wrap">
+        <button onclick="retakeQuiz()" class="btn-primary">↺ Retake Quiz</button>
+        <button onclick="newQuiz()" class="btn-outline" style="color:white; border-color:rgba(255,255,255,0.3);">New Topic</button>
+      </div>
+    </div>
+
+    <!-- AI Personalized Message -->
+    <div id="ai-message-card" style="background:white; border:1px solid rgba(99,91,255,0.2); border-radius:20px; padding:28px; box-shadow:0 4px 24px rgba(99,91,255,0.08); display:none;">
+      <div style="display:flex; align-items:center; gap:12px; margin-bottom:16px;">
+        <div style="width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#635BFF,#00D4FF);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+          <span style="font-size:1.2rem;">🤖</span>
+        </div>
+        <div>
+          <div class="font-sora font-bold text-gray-900" style="font-size:0.95rem;">Your Learning Coach</div>
+          <div class="text-xs" style="color:#8898aa;">Personalized feedback · Powered by Llama 3</div>
+        </div>
+        <div id="msg-loading-dot" style="margin-left:auto; width:8px;height:8px;border-radius:50%;background:#635BFF;animation:pulse-dot 1s ease-in-out infinite;"></div>
+      </div>
+      <div id="ai-message-text" style="color:#425466; font-size:0.95rem; line-height:1.8; font-style:italic; min-height:48px;"></div>
+    </div>
+
+  </div>
+
+</div>
+
+<style>
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes pulse-dot { 0%,100%{opacity:1;transform:scale(1);} 50%{opacity:0.4;transform:scale(0.7);} }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(12px);} to{opacity:1;transform:translateY(0);} }
+@keyframes correctPop { 0%{transform:scale(1);} 50%{transform:scale(1.03);} 100%{transform:scale(1);} }
+@keyframes wrongShake { 0%,100%{transform:translateX(0);} 20%,60%{transform:translateX(-6px);} 40%,80%{transform:translateX(6px);} }
+
+/* ── Option base ── */
+.qopt {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  border: 2px solid rgba(0,0,0,0.08);
+  border-radius: 14px;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, transform 0.15s;
+  background: white;
+  user-select: none;
+  position: relative;
+  overflow: hidden;
+}
+.qopt:hover:not(.locked) {
+  border-color: #635BFF;
+  background: rgba(99,91,255,0.04);
+  transform: translateX(3px);
+}
+/* Letter badge */
+.qopt-letter {
+  width: 32px; height: 32px;
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.8rem; font-weight: 700;
+  font-family: 'Sora', sans-serif;
+  flex-shrink: 0;
+  background: rgba(99,91,255,0.1);
+  color: #635BFF;
+  transition: background 0.2s, color 0.2s;
+}
+.qopt-text {
+  font-size: 0.92rem;
+  color: #0A2540;
+  line-height: 1.45;
+  flex: 1;
+}
+/* Selected (before lock) */
+.qopt.selected {
+  border-color: #635BFF;
+  background: rgba(99,91,255,0.06);
+}
+.qopt.selected .qopt-letter {
+  background: #635BFF;
+  color: white;
+}
+/* Correct */
+.qopt.correct {
+  border-color: #38A169 !important;
+  background: rgba(56,161,105,0.08) !important;
+  animation: correctPop 0.35s ease;
+}
+.qopt.correct .qopt-letter {
+  background: #38A169 !important;
+  color: white !important;
+}
+.qopt.correct .qopt-text { color: #276749 !important; font-weight: 600; }
+/* Wrong */
+.qopt.wrong {
+  border-color: #E53E3E !important;
+  background: rgba(229,62,62,0.07) !important;
+  animation: wrongShake 0.4s ease;
+}
+.qopt.wrong .qopt-letter {
+  background: #E53E3E !important;
+  color: white !important;
+}
+.qopt.wrong .qopt-text { color: #9B2C2C !important; }
+/* Greyed out (other options after lock) */
+.qopt.dimmed {
+  opacity: 0.45;
+  cursor: default;
+}
+.qopt.locked { cursor: default; }
+
+/* Explanation box */
+.expl-box {
+  margin-top: 14px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  animation: fadeInUp 0.3s ease;
+}
+
+/* Question card */
+.q-card {
+  background: white;
+  border: 1px solid rgba(0,0,0,0.08);
+  border-radius: 18px;
+  padding: 28px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+  transition: box-shadow 0.2s;
+  animation: fadeInUp 0.4s ease both;
+}
+.q-card.answered { border-color: rgba(99,91,255,0.15); }
+</style>
+
+<script>
+let questions = [], userAnswers = [], answeredFlags = [], score = 0, currentTopic = '';
+
+function startQuiz() {
+  const topic    = document.getElementById('topic-select').value;
+  const diff     = document.getElementById('difficulty-select').value;
+  const num      = parseInt(document.getElementById('num-select').value);
+  currentTopic   = document.getElementById('topic-select').options[document.getElementById('topic-select').selectedIndex].text;
+
+  document.getElementById('quiz-config').style.display = 'none';
+  document.getElementById('quiz-loading').style.display = 'block';
+
+  fetch('/api/generate-quiz', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({ topic: `${topic} (${diff})`, num_questions: num })
+  })
+  .then(r => r.json())
+  .then(data => {
+    if (data.error) throw new Error(data.error);
+    questions      = data.questions;
+    userAnswers    = new Array(questions.length).fill(-1);
+    answeredFlags  = new Array(questions.length).fill(false);
+    score          = 0;
+    renderQuiz();
+  })
+  .catch(err => {
+    document.getElementById('quiz-loading').style.display = 'none';
+    document.getElementById('quiz-config').style.display = 'block';
+    alert('Error generating quiz: ' + err.message);
+  });
+}
+
+function renderQuiz() {
+  document.getElementById('quiz-loading').style.display = 'none';
+  document.getElementById('quiz-progress-wrap').style.display = 'block';
+
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  questions.forEach((q, qi) => {
+    const letters = ['A','B','C','D'];
+    const optHTML = q.options.map((opt, oi) => `
+      <div class="qopt" id="qopt-${qi}-${oi}" onclick="pickOption(${qi},${oi})">
+        <div class="qopt-letter" id="qletter-${qi}-${oi}">${letters[oi]}</div>
+        <div class="qopt-text">${opt.replace(/^[A-D]\)\s*/,'')}</div>
+      </div>
+    `).join('');
+
+    const card = document.createElement('div');
+    card.className = 'q-card';
+    card.id = `qcard-${qi}`;
+    card.style.animationDelay = `${qi * 80}ms`;
+    card.innerHTML = `
+      <div style="display:flex; align-items:flex-start; gap:14px; margin-bottom:20px;">
+        <div style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#635BFF,#7A73FF);display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:700;color:white;flex-shrink:0;font-family:'Sora',sans-serif;">${qi+1}</div>
+        <p style="font-weight:600; color:#0A2540; line-height:1.55; font-size:0.97rem; margin:4px 0 0;">${q.question}</p>
+      </div>
+      <div style="display:flex; flex-direction:column; gap:10px;" id="opts-${qi}">${optHTML}</div>
+      <div id="expl-${qi}" style="display:none;" class="expl-box"></div>
+    `;
+    container.appendChild(card);
+  });
+
+  container.style.display = 'block';
+  updateProgress();
+}
+
+function pickOption(qi, oi) {
+  if (answeredFlags[qi]) return;   // already answered — ignore
+  answeredFlags[qi] = true;
+  userAnswers[qi]   = oi;
+
+  const correct  = questions[qi].correct;
+  const isRight  = oi === correct;
+  if (isRight) score++;
+
+  // Lock + colour all options
+  ['A','B','C','D'].forEach((_, i) => {
+    const el = document.getElementById(`qopt-${qi}-${i}`);
+    if (!el) return;
+    el.classList.add('locked');
+    if (i === correct) {
+      el.classList.add('correct');
+    } else if (i === oi && !isRight) {
+      el.classList.add('wrong');
+    } else {
+      el.classList.add('dimmed');
+    }
+  });
+
+  // Mark card
+  document.getElementById(`qcard-${qi}`).classList.add('answered');
+
+  // Show explanation
+  const expl = document.getElementById(`expl-${qi}`);
+  expl.style.display = 'block';
+  expl.style.background   = isRight ? 'rgba(56,161,105,0.09)' : 'rgba(229,62,62,0.07)';
+  expl.style.border       = `1px solid ${isRight ? 'rgba(56,161,105,0.25)' : 'rgba(229,62,62,0.2)'}`;
+  expl.style.color        = isRight ? '#276749' : '#9B2C2C';
+  expl.innerHTML = `<strong>${isRight ? '✓ Correct!' : '✗ Incorrect.'}</strong> ${questions[qi].explanation}`;
+
+  updateProgress();
+
+  // If all answered → show results after short delay
+  if (answeredFlags.every(Boolean)) {
+    setTimeout(showResults, 900);
+  }
+}
+
+function updateProgress() {
+  const done  = answeredFlags.filter(Boolean).length;
+  const total = questions.length;
+  const pct   = total ? Math.round((done/total)*100) : 0;
+  document.getElementById('progress-text').textContent = `${done} / ${total} answered`;
+  document.getElementById('quiz-progress-bar').style.width = pct + '%';
+}
+
+function showResults() {
+  const total = questions.length;
+  const pct   = Math.round((score / total) * 100);
+  const tiers = [
+    {min:0,  emoji:'😅', label:'Keep going — every attempt teaches you something new!'},
+    {min:40, emoji:'🤔', label:'Getting there! A little more review will make a big difference.'},
+    {min:60, emoji:'👍', label:'Solid effort! You\'ve got the core down.'},
+    {min:80, emoji:'🎉', label:'Great work! You clearly understand this topic.'},
+    {min:100,emoji:'🏆', label:'Perfect score! You\'ve mastered this topic.'},
+  ];
+  const tier = [...tiers].reverse().find(t => pct >= t.min) || tiers[0];
+
+  document.getElementById('score-emoji').textContent   = tier.emoji;
+  document.getElementById('score-display').textContent = `${score} / ${total}`;
+  document.getElementById('score-percent').textContent = `${pct}%`;
+  document.getElementById('score-label').textContent   = tier.label;
+
+  // Breakdown pills
+  const correct = score, wrong = total - score;
+  document.getElementById('score-breakdown').innerHTML = `
+    <div style="background:rgba(56,161,105,0.15);border-radius:100px;padding:8px 20px;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:1rem;">✅</span>
+      <span class="font-sora font-bold text-white">${correct} Correct</span>
+    </div>
+    <div style="background:rgba(229,62,62,0.18);border-radius:100px;padding:8px 20px;display:flex;align-items:center;gap:8px;">
+      <span style="font-size:1rem;">❌</span>
+      <span class="font-sora font-bold text-white">${wrong} Wrong</span>
+    </div>
+  `;
+
+  document.getElementById('quiz-results').style.display = 'block';
+  document.getElementById('quiz-results').scrollIntoView({behavior:'smooth', block:'start'});
+
+  // Fetch AI message
+  fetchPersonalizedMessage(score, total, pct);
+}
+
+function fetchPersonalizedMessage(score, total, pct) {
+  const msgCard = document.getElementById('ai-message-card');
+  msgCard.style.display = 'block';
+  document.getElementById('ai-message-text').textContent = 'Generating your personalized feedback…';
+
+  // Collect wrong questions
+  const wrongQs = questions
+    .map((q, i) => ({ q, chosen: userAnswers[i] }))
+    .filter(({ q, chosen }) => chosen !== q.correct)
+    .map(({ q }) => ({
+      question: q.question,
+      correct_answer: q.options[q.correct]
+    }));
+
+  fetch('/api/personalized-message', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      score,
+      total,
+      topic: currentTopic,
+      wrong_questions: wrongQs
+    })
+  })
+  .then(r => r.json())
+  .then(data => {
+    document.getElementById('msg-loading-dot').style.display = 'none';
+    const el = document.getElementById('ai-message-text');
+    el.textContent = '';
+    // Typewriter effect
+    const msg = data.message || 'Keep learning and retake the quiz to track your improvement!';
+    let i = 0;
+    const interval = setInterval(() => {
+      if (i < msg.length) {
+        el.textContent += msg[i++];
+      } else {
+        clearInterval(interval);
+      }
+    }, 18);
+  })
+  .catch(() => {
+    document.getElementById('msg-loading-dot').style.display = 'none';
+    document.getElementById('ai-message-text').textContent =
+      pct === 100
+        ? `Exceptional! You've mastered ${currentTopic}. Challenge yourself with a harder difficulty next.`
+        : `Keep revisiting ${currentTopic} — go through the module again and focus on the concepts you got wrong. You're making great progress!`;
+  });
+}
+
+function retakeQuiz() {
+  resetState();
+  startQuiz();
+}
+
+function newQuiz() {
+  resetState();
+  document.getElementById('quiz-config').style.display = 'block';
+}
+
+function resetState() {
+  questions = []; userAnswers = []; answeredFlags = []; score = 0;
+  document.getElementById('quiz-results').style.display      = 'none';
+  document.getElementById('quiz-container').style.display    = 'none';
+  document.getElementById('quiz-container').innerHTML        = '';
+  document.getElementById('quiz-progress-wrap').style.display = 'none';
+  document.getElementById('ai-message-card').style.display   = 'none';
+  document.getElementById('msg-loading-dot').style.display   = 'block';
+  document.getElementById('quiz-progress-bar').style.width   = '0%';
+}
+</script>
+
+{% endblock %}
