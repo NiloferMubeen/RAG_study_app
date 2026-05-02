@@ -166,7 +166,7 @@
 
     <div class="border-t pt-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-sm" style="border-color:rgba(255,255,255,0.1);">
       <p style="color:#8898aa;">Built for <span class="text-white font-semibold">HCL GUVIans</span></p>
-      <p style="color:#635BFF; font-size:0.8rem;">App developed by <span class="text-white font-medium">Nilofer Mubeen M</span></p>
+      <p style="color:#635BFF; font-size:0.8rem;">Built for HCL GUVIans</p>
     </div>
   </div>
 </footer>
@@ -548,16 +548,16 @@
 
   /* ── Chip suggestions per page ── */
   const PAGE_CHIPS = {
-    '/':                  ['Who created this app?', 'How many modules are there?', 'How do I get started?'],
+    '/':                  ['What is RAG?', 'How many modules are there?', 'How do I get started?'],
     '/what-is-rag':       ['How do I use this page?', 'RAG vs fine-tuning?', 'What are hallucinations?'],
     '/data-ingestion':    ['How do I use this page?', 'What formats can I ingest?', 'PDF vs web scraping?'],
     '/chunking':          ['How do I use this demo?', 'Best chunk size?', 'What is chunk overlap?'],
-    '/embeddings':        ['How do I use the sandbox?', 'What model should I use?', 'Dimensions explained?'],
+    '/embeddings':        ['How do I use this page?', 'What model should I use?', 'Dimensions explained?'],
     '/vector-databases':  ['How do I use this page?', 'Pinecone vs Chroma?', 'Free vector DB options?'],
     '/similarity-search': ['How do I use this page?', 'Cosine vs dot product?', 'What is HNSW?'],
     '/pipeline':          ['Walk me through the pipeline', 'What happens at query time?', 'Indexing vs querying?'],
     '/prompting':         ['How do I use the Prompt Builder?', 'What are grounding rules?', 'Stuff vs Map-Reduce patterns?'],
-    '/quiz':              ['How do I use the quiz?', 'What topics are covered?', 'Who created this app?'],
+    '/quiz':              ['How do I use the quiz?', 'What topics are covered?', 'How is my score calculated?'],
     '/rag-playground':    ['How do I use the playground?', 'Guide me step by step', 'What is each step doing?'],
   };
   const chips = PAGE_CHIPS[path] || ['What is RAG?', 'How does it work?', 'Best practices?'];
@@ -600,7 +600,7 @@
 
   /* ── Welcome message ── */
   function showWelcome() {
-    const homeMsg = `Hi, GUVIan! 👋 I'm **Neelu**, your RAG Academy tutor \n\nI know everything about this app — all **8 modules**,**PlayGround** , how to use every demo, and of course all things **RAG**! Try asking me:\n• _"How many modules are there?"_\n• _"How do I use this page?"_\n• _"Who created this app?"_\n\nWhat would you like to learn today? 🚀`;
+    const homeMsg = `Hi, GUVIan! 👋 I'm **Neelu**, your RAG Academy tutor!\n\nI know everything about this app — all **8 modules**, how to use every demo, and of course all things **RAG**! Try asking me:\n• _"How many modules are there?"_\n• _"How do I use this page?"_\n• _"What is chunking?"_\n\nWhat would you like to learn today? 🚀`;
     const pageMsg = `Hi, GUVIan! 👋 I'm **Neelu**, your RAG Academy tutor.\n\nYou're on the **${ctx.label}** page. I can explain any concept here, guide you through the interactive demos step by step, or answer anything about RAG. Just ask! 🎯`;
     appendBot(path === '/' ? homeMsg : pageMsg);
   }
