@@ -11,6 +11,10 @@ app = Flask(__name__)
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
 
+@app.route("/ping")
+def ping():
+    return "ok", 200
+    
 @app.route("/")
 def index():
     return render_template("index.html")
