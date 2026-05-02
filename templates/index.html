@@ -3,582 +3,895 @@
 
 {% block content %}
 
-<!-- ===========================
-     STRIPE HERO
-     =========================== -->
-<section class="stripe-hero">
+<style>
+/* ── Page-level design tokens ── */
+:root {
+  --indigo:   #4F46E5;
+  --indigo-lt:#6366F1;
+  --violet:   #7C3AED;
+  --sky:      #0EA5E9;
+  --emerald:  #10B981;
+  --amber:    #F59E0B;
+  --rose:     #F43F5E;
+  --ink:      #0F172A;
+  --muted:    #64748B;
+  --subtle:   #F1F5F9;
+  --border:   #E2E8F0;
+}
 
-  <!-- Gradient Mesh Right Side -->
-  <div class="stripe-mesh">
-    <div class="stripe-mesh-inner"></div>
-    <div class="stripe-mesh-ribbon-1"></div>
-    <!-- Floating glassmorphism cards like Stripe's product previews -->
-    <div style="position:absolute; top:18%; right:12%; z-index:10; animation: floatA 6s ease-in-out infinite;">
-      <div class="glass-card rounded-2xl p-4" style="width:220px;">
-        <div class="flex items-center gap-3 mb-3">
-          <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-sm">🔍</div>
-          <div>
-            <div class="font-sora font-bold text-xs text-gray-900">Similarity Search</div>
-            <div class="text-xs text-gray-500">cosine · dot · euclidean</div>
-          </div>
+/* ── Hero ── */
+.hero-section {
+  min-height: 100vh;
+  padding-top: 80px;
+  background: #ffffff;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  --ink:    #0F172A;
+  --muted:  #64748B;
+  --subtle: #F1F5F9;
+  --border: #E2E8F0;
+}
+
+/* Aurora mesh — soft pastel orbs on white */
+.orb {
+  position: absolute; border-radius: 50%; pointer-events: none; filter: blur(90px);
+}
+.orb-1 {
+  width: 820px; height: 820px; top: -300px; right: -180px;
+  background: radial-gradient(circle, rgba(99,91,255,0.13) 0%, rgba(124,58,237,0.05) 55%, transparent 72%);
+  animation: orbFloat1 20s ease-in-out infinite;
+}
+.orb-2 {
+  width: 620px; height: 620px; bottom: -160px; left: -140px;
+  background: radial-gradient(circle, rgba(236,72,153,0.11) 0%, rgba(244,63,94,0.04) 55%, transparent 72%);
+  animation: orbFloat2 25s ease-in-out infinite;
+}
+.orb-3 {
+  width: 420px; height: 420px; top: 22%; left: 28%;
+  background: radial-gradient(circle, rgba(14,165,233,0.09) 0%, transparent 65%);
+  animation: orbFloat3 15s ease-in-out infinite;
+}
+.orb-4 {
+  width: 300px; height: 300px; top: 8%; left: 8%;
+  background: radial-gradient(circle, rgba(16,185,129,0.08) 0%, transparent 68%);
+  animation: orbFloat1 13s ease-in-out infinite 3s;
+}
+
+@keyframes orbFloat1 {
+  0%,100%{ transform:translate(0,0) scale(1) }
+  33%    { transform:translate(45px,-60px) scale(1.06) }
+  66%    { transform:translate(-30px,30px) scale(0.96) }
+}
+@keyframes orbFloat2 {
+  0%,100%{ transform:translate(0,0) scale(1) }
+  50%    { transform:translate(55px,-45px) scale(1.09) }
+}
+@keyframes orbFloat3 {
+  0%,100%{ transform:translate(0,0) }
+  40%    { transform:translate(-32px,24px) }
+  70%    { transform:translate(24px,-30px) }
+}
+
+/* Dot grid overlay */
+.hero-grid { display: none; }
+
+/* Badge shimmer */
+@keyframes badgeShimmer {
+  0%  { left: -120% }
+  100%{ left:  120% }
+}
+/* Dot pulse */
+@keyframes dotPulse {
+  0%,100%{ transform:scale(1);    opacity:1 }
+  50%    { transform:scale(1.8);  opacity:0.5 }
+}
+/* Staggered word reveal */
+@keyframes wordReveal {
+  from { opacity:0; transform:translateY(20px) }
+  to   { opacity:1; transform:translateY(0) }
+}
+/* Underline draw */
+@keyframes drawLine {
+  from { width:0 }
+  to   { width:100% }
+}
+/* CTA shimmer sweep */
+@keyframes btnShimmer {
+  0%  { transform:translateX(-100%) skew(-15deg) }
+  100%{ transform:translateX(300%)  skew(-15deg) }
+}
+/* Stat pill pop-in */
+@keyframes pillIn {
+  from { opacity:0; transform:translateY(10px) scale(0.95) }
+  to   { opacity:1; transform:translateY(0)    scale(1)    }
+}
+
+/* ── Stat pills — light hero version ── */
+.hero-section .stat-pill {
+  background: #F8FAFF;
+  border: 1.5px solid rgba(79,70,229,0.18);
+  color: var(--ink);
+  animation: pillIn 0.5s ease-out both;
+  transition: all 0.2s;
+  cursor: default;
+}
+.hero-section .stat-pill:hover {
+  background: #EEF2FF;
+  border-color: rgba(79,70,229,0.4);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(79,70,229,0.12);
+}
+
+/* ── Hero CTAs ── */
+.hero-cta-primary {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:14px 28px;
+  background: linear-gradient(135deg, #4F46E5, #6366F1);
+  color: white;
+  font-family:'Sora',sans-serif; font-weight:700; font-size:0.95rem;
+  border-radius:12px; text-decoration:none;
+  box-shadow: 0 8px 28px rgba(79,70,229,0.32);
+  transition: all 0.25s;
+  position:relative; overflow:hidden;
+}
+.hero-cta-primary::before {
+  content:'';
+  position:absolute; top:0; left:0; width:60%; bottom:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.22),transparent);
+  animation: btnShimmer 3.5s ease-in-out infinite 1.5s;
+}
+.hero-cta-primary:hover {
+  transform:translateY(-3px);
+  box-shadow:0 14px 36px rgba(79,70,229,0.42);
+}
+.hero-cta-secondary {
+  display:inline-flex; align-items:center; gap:8px;
+  padding:14px 28px;
+  background: #fff;
+  color: #EC4899;
+  font-family:'Sora',sans-serif; font-weight:700; font-size:0.95rem;
+  border-radius:12px; text-decoration:none;
+  border:2px solid rgba(236,72,153,0.28);
+  transition: all 0.25s;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+.hero-cta-secondary:hover {
+  background:#FFF0F6; border-color:#EC4899;
+  transform:translateY(-3px);
+  box-shadow:0 8px 24px rgba(236,72,153,0.18);
+}
+
+/* ── Tech chip ── */
+.tech-chip {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:5px 12px;
+  background:var(--subtle); border:1px solid var(--border);
+  border-radius:100px; font-size:0.73rem; font-weight:600; color:var(--muted);
+  transition:all 0.2s;
+}
+.tech-chip:hover {
+  background:#EEF2FF; border-color:rgba(79,70,229,0.3); color:var(--indigo);
+}
+
+/* ── Module cards ── */
+.mod-card {
+  border-radius: 20px;
+  border: 1.5px solid var(--border);
+  background: #fff;
+  padding: 28px;
+  transition: all 0.22s cubic-bezier(0.4,0,0.2,1);
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+}
+.mod-card::after {
+  content:'';
+  position:absolute;
+  inset:0;
+  opacity:0;
+  transition:opacity 0.22s;
+  border-radius:20px;
+}
+.mod-card:hover {
+  transform: translateY(-4px);
+  border-color: transparent;
+  box-shadow: 0 20px 60px -12px rgba(79,70,229,0.18);
+}
+.mod-card:hover::after { opacity:1; }
+
+/* ── Stat pill ── */
+.stat-pill {
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 18px;border-radius:100px;
+  background:#F8FAFF;border:1.5px solid rgba(79,70,229,0.15);
+  font-size:0.9rem;font-weight:600;color:var(--ink);
+}
+
+/* ── Section headings ── */
+.s-label { font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:var(--indigo); }
+.s-title { font-family:'Sora',sans-serif;font-size:clamp(1.9rem,3.5vw,2.8rem);font-weight:800;color:var(--ink);letter-spacing:-0.03em;line-height:1.15; }
+.s-desc  { font-size:1rem;color:var(--muted);line-height:1.7;max-width:540px; }
+.grad    { background:linear-gradient(135deg,var(--indigo),#EC4899,var(--sky));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text; }
+
+/* ── Pipeline step ── */
+.pipe-step {
+  display:flex;flex-direction:column;align-items:center;gap:10px;
+  text-decoration:none;
+  transition:transform 0.2s;
+}
+.pipe-step:hover { transform:translateY(-4px); }
+.pipe-dot {
+  width:64px;height:64px;border-radius:20px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;
+  box-shadow:0 8px 24px -4px rgba(0,0,0,0.12);
+  transition:box-shadow 0.2s;
+}
+.pipe-step:hover .pipe-dot { box-shadow:0 16px 40px -8px rgba(79,70,229,0.3); }
+
+/* ── Feature badge ── */
+.f-badge {
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 10px;border-radius:100px;
+  font-size:0.72rem;font-weight:700;
+}
+
+/* ── Reveal accordion ── */
+.acc-item { border:1.5px solid var(--border);border-radius:14px;overflow:hidden;transition:border-color 0.2s; }
+.acc-item:hover { border-color:rgba(79,70,229,0.3); }
+.acc-head {
+  display:flex;align-items:center;justify-content:space-between;
+  padding:16px 20px;cursor:pointer;background:#fff;
+  user-select:none;transition:background 0.15s;
+}
+.acc-head:hover { background:#FAFBFF; }
+.acc-body { max-height:0;overflow:hidden;transition:max-height 0.35s cubic-bezier(0.4,0,0.2,1); }
+.acc-body.open { max-height:300px; }
+.acc-chevron { transition:transform 0.3s;color:var(--indigo); }
+.acc-head.active .acc-chevron { transform:rotate(180deg); }
+
+/* ── Float animations ── */
+@keyframes fa { 0%,100%{transform:translateY(0) rotate(-1deg)} 50%{transform:translateY(-12px) rotate(1deg)} }
+@keyframes fb { 0%,100%{transform:translateY(0) rotate(1deg)}  50%{transform:translateY(-8px) rotate(-1deg)} }
+@keyframes fc { 0%,100%{transform:translateY(0)}               50%{transform:translateY(-10px)} }
+@keyframes fd { 0%,100%{transform:translateY(-6px) rotate(.8deg)} 50%{transform:translateY(8px) rotate(-1.2deg)} }
+@keyframes fe { 0%,100%{transform:translateY(0) rotate(-.5deg)}  40%{transform:translateY(-14px) rotate(1deg)} 70%{transform:translateY(-5px)} }
+@keyframes fadeUp { from{opacity:0;transform:translateY(22px)} to{opacity:1;transform:translateY(0)} }
+@keyframes flowRight { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+</style>
+
+<!-- ═══════════════════════════
+     HERO
+════════════════════════════ -->
+<section class="hero-section">
+  <!-- Dot-grid overlay -->
+  <div class="hero-grid"></div>
+
+  <!-- Glowing animated orbs -->
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+  <div class="orb orb-4"></div>
+
+
+
+  <div class="max-w-7xl mx-auto px-6 w-full py-16" style="position:relative;z-index:1;">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: copy -->
+      <div style="animation:fadeUp 0.65s ease-out both;">
+
+        <!-- Eyebrow -->
+        <div style="display:inline-flex;align-items:center;gap:8px;background:#EEF2FF;border:1.5px solid rgba(79,70,229,0.22);border-radius:100px;padding:7px 18px;margin-bottom:28px;position:relative;overflow:hidden;animation:wordReveal 0.5s ease-out 0.1s both;">
+          <span style="position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,rgba(99,91,255,0.12),transparent);animation:badgeShimmer 2.8s ease-in-out infinite 0.8s;"></span>
+          <span style="width:7px;height:7px;background:#4F46E5;border-radius:50%;display:inline-block;animation:dotPulse 2s ease-in-out infinite;flex-shrink:0;"></span>
+          <span style="font-size:0.82rem;font-weight:700;color:#4F46E5;position:relative;">8 interactive modules · Free</span>
         </div>
-        <div class="space-y-1.5">
-          <div class="flex justify-between text-xs">
-            <span class="text-gray-600">Query Vector</span>
-            <span class="font-mono text-purple-600 font-medium">0.94</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:94%"></div></div>
-          <div class="flex justify-between text-xs">
-            <span class="text-gray-600">Top Match</span>
-            <span class="font-mono text-green-600 font-medium">0.87</span>
-          </div>
-          <div class="progress-bar"><div class="progress-fill" style="width:87%; background:linear-gradient(90deg,#38A169,#68D391);"></div></div>
+
+        <!-- Hero headline -->
+        <style>
+          @keyframes ragShimmer {
+            0%   { background-position: -200% center; }
+            100% { background-position:  200% center; }
+          }
+          .rag-accent {
+            display: inline-block;
+            background: linear-gradient(90deg, #635BFF 20%, #00D4FF 40%, #EC4899 60%, #635BFF 80%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: ragShimmer 3s linear infinite;
+          }
+        </style>
+        <h1 class="hero-headline mb-6">
+          The complete guide to<br/>
+          <span class="rag-accent">RAG</span>, explained<br/>
+          <span style="color:#425466; font-weight:300;">visually.</span>
+        </h1>
+
+        <p style="font-size:1.12rem;color:var(--muted);line-height:1.72;max-width:480px;margin-bottom:32px;">
+          From document ingestion to vector search and LLM generation — master Retrieval Augmented Generation from scratch with interactive demos, visualizations, and an AI-powered quiz.
+        </p>
+
+        <!-- CTAs -->
+        <div style="display:flex;flex-wrap:wrap;gap:12px;margin-bottom:40px;">
+          <a href="/what-is-rag" class="hero-cta-primary">
+            Start Learning
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M5 12h14M12 5l7 7-7 7"/></svg>
+          </a>
+          <a href="/pipeline" class="hero-cta-secondary">
+            View Pipeline
+          </a>
         </div>
-      </div>
-    </div>
 
-    <div style="position:absolute; top:52%; right:28%; z-index:10; animation: floatB 7s ease-in-out infinite;">
-      <div class="glass-card rounded-2xl p-4" style="width:200px;">
-        <div class="text-xs font-semibold text-gray-500 mb-2 uppercase tracking-wide">Chunk Preview</div>
-        <div style="background:#f0f0ff; border-radius:8px; padding:8px; font-family:'DM Mono',monospace; font-size:0.65rem; line-height:1.6; color:#3d3d8f;">
-          <span style="background:#635BFF22; border-radius:3px; padding:0 2px;">RAG uses external</span><br/>
-          <span style="background:#FF6B9D22; border-radius:3px; padding:0 2px;">knowledge to ground</span><br/>
-          <span style="background:#00D4FF22; border-radius:3px; padding:0 2px;">LLM responses...</span>
+        <!-- Stats -->
+        <div style="display:flex;flex-wrap:wrap;gap:12px;">
+          <div class="stat-pill" style="animation-delay:0.75s">📚 <span>8 Modules</span></div>
+          <div class="stat-pill" style="animation-delay:0.88s">🎮 <span>12+ Demos</span></div>
+          <div class="stat-pill" style="animation-delay:1.01s;border-color:rgba(244,63,94,0.2);background:#FFF1F3;">🧠 <span style="color:#F43F5E;">AI Quiz</span></div>
         </div>
-        <div class="mt-2 flex gap-1">
-          <span class="chip chip-purple" style="font-size:0.6rem;">128 tokens</span>
-          <span class="chip chip-green" style="font-size:0.6rem;">chunk #3</span>
-        </div>
-      </div>
-    </div>
 
-    <div style="position:absolute; top:75%; right:14%; z-index:10; animation: floatC 5s ease-in-out infinite;">
-      <div class="glass-card rounded-2xl p-3" style="width:180px;">
-        <div class="flex items-center gap-2 mb-2">
-          <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-          <span class="text-xs font-semibold text-gray-700">Vector DB</span>
-        </div>
-        <div class="space-y-1">
-          <div class="text-xs flex justify-between"><span class="text-gray-500">Stored vectors</span><span class="font-mono font-bold text-gray-900">12,847</span></div>
-          <div class="text-xs flex justify-between"><span class="text-gray-500">Dimensions</span><span class="font-mono text-purple-600">1,536</span></div>
-          <div class="text-xs flex justify-between"><span class="text-gray-500">Index type</span><span class="font-mono text-orange-600">HNSW</span></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- Hero Content Left Side -->
-  <div class="relative z-10 max-w-7xl mx-auto px-6 w-full">
-    <div class="max-w-xl" style="animation: fadeUp 0.7s ease-out both;">
-
-      <!-- Ticker like Stripe's GDP counter -->
-      <div class="flex items-center gap-2 mb-6">
-        <div class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></div>
-        <span class="text-sm font-mono" style="color:#425466;">
-          Concepts covered: <span id="ticker" style="color:#635BFF; font-weight:600;">8 interactive modules</span>
-        </span>
-      </div>
-
-      <h1 class="hero-headline mb-6">
-        The complete guide to<br/>
-        <span class="accent">RAG</span>, explained<br/>
-        <span style="color:#425466; font-weight:300;">visually.</span>
-      </h1>
-
-      <p class="hero-subtext mb-8">
-        From document ingestion to vector search and LLM generation — learn Retrieval Augmented Generation from scratch with interactive demos, visual walkthroughs, and AI-powered quizzes.
-      </p>
-
-      <div class="flex flex-wrap gap-3 mb-10">
-        <a href="/what-is-rag" class="btn-primary">
-          Start Learning →
-        </a>
-        <a href="/pipeline" class="btn-outline">
-          View Pipeline
-        </a>
-      </div>
-
-      <!-- Stats row -->
-      <div class="flex items-center gap-8 pt-6" style="border-top: 1px solid rgba(0,0,0,0.08);">
-        <div>
-          <div class="stat-value">8</div>
-          <div class="stat-label">Core Modules</div>
-        </div>
-        <div style="width:1px; height:40px; background:rgba(0,0,0,0.08);"></div>
-        <div>
-          <div class="stat-value">12+</div>
-          <div class="stat-label">Interactive Demos</div>
-        </div>
-        <div style="width:1px; height:40px; background:rgba(0,0,0,0.08);"></div>
-        <div>
-          <div class="stat-value">∞</div>
-          <div class="stat-label">AI Quiz Questions</div>
-        </div>
-      </div>
-
-        <!-- Tech ecosystem — inline pill badges -->
-        <div class="mt-8 pt-6" style="border-top:1px solid rgba(0,0,0,0.07);">
-          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#b0bac8; letter-spacing:0.1em;">Built on top of</div>
-          <div style="display:flex; flex-wrap:wrap; gap:8px;">
-            {% for tech in [('🦜','LangChain'),('🦙','LlamaIndex'),('🤗','HuggingFace'),('⚡','FAISS'),('📊','ChromaDB'),('🟣','Qdrant'),('🧠','Groq')] %}
-            <span style="display:inline-flex; align-items:center; gap:5px; padding:4px 12px; background:rgba(0,0,0,0.04); border:1px solid rgba(0,0,0,0.07); border-radius:100px; font-size:0.75rem; font-weight:600; color:#425466;">{{ tech[0] }} {{ tech[1] }}</span>
+        <!-- Tech strip -->
+        <div style="margin-top:28px;padding-top:24px;border-top:1px solid rgba(255,255,255,0.08);">
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:rgba(255,255,255,0.3);margin-bottom:12px;">Built on top of</div>
+          <div style="display:flex;flex-wrap:wrap;gap:7px;">
+            {% for t in [('🦜','LangChain'),('🦙','LlamaIndex'),('🤗','HuggingFace'),('⚡','FAISS'),('📊','ChromaDB'),('🧠','Groq')] %}
+            <span class="tech-chip">{{ t[0] }} {{ t[1] }}</span>
             {% endfor %}
           </div>
         </div>
-
-    </div>
-  </div>
-</section>
-
-
-
-<!-- ===========================
-     RAG PIPELINE VISUAL
-     =========================== -->
-<section class="py-24 bg-white">
-  <div class="max-w-7xl mx-auto px-6">
-    <div class="text-center mb-16" data-aos="fade-up">
-      <div class="section-label mb-3">How it works</div>
-      <h2 class="section-title mb-4">The RAG Pipeline, <span class="gradient-text">step by step</span></h2>
-      <p class="section-desc mx-auto text-center">Click any node to explore that concept in depth. Every step builds on the last.</p>
-    </div>
-
-    <!-- Pipeline Visual -->
-    <div class="relative" data-aos="fade-up" data-aos-delay="100">
-      <div class="flex items-center justify-between relative">
-        <!-- Animated connecting line behind nodes -->
-        <div style="position:absolute; top:50%; left:8%; right:8%; height:2px; transform:translateY(-28px); background: linear-gradient(90deg, #e2e8f0 0%, #635BFF 50%, #00D4FF 100%); z-index:0; border-radius:2px; overflow:hidden;">
-          <div style="position:absolute; inset:0; background:linear-gradient(90deg, transparent, rgba(99,91,255,0.6), transparent); animation: flowRight 2.5s linear infinite; width:100%;"></div>
-        </div>
-
-        <!-- Node 1 -->
-        <a href="/data-ingestion" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="50">
-          <div class="pipeline-node-dot pulse-ring" style="background:linear-gradient(135deg,#EBF4FF,#C3DAFE); border-color:#635BFF;">📂</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Ingest</div>
-            <div class="text-xs" style="color:#8898aa;">Load docs</div>
-          </div>
-        </a>
-
-        <!-- Node 2 -->
-        <a href="/chunking" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="100">
-          <div class="pipeline-node-dot" style="background:linear-gradient(135deg,#F0FFF4,#C6F6D5); border-color:#38A169;">✂️</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Chunk</div>
-            <div class="text-xs" style="color:#8898aa;">Split text</div>
-          </div>
-        </a>
-
-        <!-- Node 3 -->
-        <a href="/embeddings" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="150">
-          <div class="pipeline-node-dot" style="background:linear-gradient(135deg,#FFFAF0,#FEEBCB); border-color:#DD6B20;">🔢</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Embed</div>
-            <div class="text-xs" style="color:#8898aa;">Vectorize</div>
-          </div>
-        </a>
-
-        <!-- Node 4 -->
-        <a href="/vector-databases" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="200">
-          <div class="pipeline-node-dot" style="background:linear-gradient(135deg,#FFF5F5,#FED7D7); border-color:#E53E3E;">🗄️</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Store</div>
-            <div class="text-xs" style="color:#8898aa;">Vector DB</div>
-          </div>
-        </a>
-
-        <!-- Node 5 -->
-        <a href="/similarity-search" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="250">
-          <div class="pipeline-node-dot" style="background:linear-gradient(135deg,#FAF5FF,#E9D8FD); border-color:#805AD5;">🔍</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Retrieve</div>
-            <div class="text-xs" style="color:#8898aa;">Find top-k</div>
-          </div>
-        </a>
-
-        <!-- Node 6 -->
-        <a href="/prompting" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="300">
-          <div class="pipeline-node-dot" style="background:linear-gradient(135deg,#FFF0F6,#FED7E2); border-color:#D53F8C;">💬</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Prompt</div>
-            <div class="text-xs" style="color:#8898aa;">Build context</div>
-          </div>
-        </a>
-
-        <!-- Node 7 -->
-        <a href="/pipeline" class="pipeline-node relative z-10" data-aos="fade-up" data-aos-delay="350">
-          <div class="pipeline-node-dot" style="background:linear-gradient(135deg,#EBF8FF,#BEE3F8); border-color:#2B6CB0;">✨</div>
-          <div class="text-center">
-            <div class="text-xs font-bold font-sora text-gray-900">Generate</div>
-            <div class="text-xs" style="color:#8898aa;">LLM answer</div>
-          </div>
-        </a>
       </div>
-    </div>
-  </div>
-</section>
 
-<!-- ===========================
-     STRIPE-STYLE FEATURE CARDS (like stripe.com product grid)
-     =========================== -->
-<section class="py-20 bg-stripe-light">
-  <div class="max-w-7xl mx-auto px-6">
-    <div class="mb-12" data-aos="fade-up">
-      <div class="section-label mb-3">What you'll learn</div>
-      <div class="flex items-end justify-between">
-        <h2 class="section-title">Everything about RAG,<br/><span class="gradient-text">nothing skipped.</span></h2>
-        <a href="/what-is-rag" class="btn-outline hidden md:flex">Browse all modules →</a>
-      </div>
-    </div>
+      <!-- Right: animated RAG pipeline viz -->
+      <div style="position:relative;" data-aos="fade-left" data-aos-delay="200">
 
-    <!-- Cards grid - exactly like Stripe's product section -->
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <!-- Outer glow ring -->
+        <div style="position:absolute;inset:-24px;border-radius:36px;background:linear-gradient(135deg,rgba(79,70,229,0.06),rgba(14,165,233,0.06),rgba(16,185,129,0.04));pointer-events:none;animation:orbFloat3 10s ease-in-out infinite;"></div>
+        <div style="position:absolute;inset:-1px;border-radius:30px;background:linear-gradient(135deg,rgba(99,91,255,0.15),rgba(236,72,153,0.1),rgba(14,165,233,0.12));pointer-events:none;filter:blur(10px);z-index:-1;"></div>
 
-      <!-- Card 1 — Large featured -->
-      <div class="md:col-span-2 feature-card hover-lift" data-aos="fade-up" data-aos-delay="0" onclick="window.location='/what-is-rag'">
-        <div class="card-expand-icon">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-        </div>
-        <div class="flex gap-6 items-start">
-          <div>
-            <div style="font-size:2.8rem; line-height:1; margin-bottom:16px;">🧠</div>
-            <h3 class="font-sora font-bold text-xl text-gray-900 mb-2">What is RAG?</h3>
-            <p class="text-sm leading-relaxed mb-4" style="color:#425466; max-width:400px;">Understand why LLMs hallucinate, what knowledge cutoffs are, and how Retrieval Augmented Generation solves both. Includes a live comparison demo.</p>
-            <div class="flex gap-2">
-              <span class="chip chip-purple">Beginner</span>
-              <span class="chip chip-orange">Foundation</span>
+        <div id="rag-viz" style="background:linear-gradient(160deg,#fff5f5 0%,#fff0f6 60%,#fff8f0 100%);border-radius:28px;padding:28px 24px;border:1.5px solid rgba(251,113,133,0.25);box-shadow:0 24px 80px -12px rgba(244,63,94,0.15),0 8px 32px rgba(0,0,0,0.06);position:relative;overflow:hidden;">
+
+          <!-- Header -->
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;position:relative;z-index:1;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:#f43f5e;" id="live-dot"></div>
+              <span style="font-size:0.75rem;font-weight:700;color:#9f1239;text-transform:uppercase;letter-spacing:0.08em;">RAG Pipeline — Live</span>
+            </div>
+            <div style="font-family:'DM Mono',monospace;font-size:0.68rem;color:#e11d48;" id="step-label">Waiting for query…</div>
+          </div>
+
+          <!-- Query input row — Hot Pink -->
+          <div id="viz-query" style="background:#fff0f3;border:1.5px solid #fda4af;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative;z-index:1;transition:all 0.4s;">
+            <div style="width:34px;height:34px;border-radius:10px;background:#f43f5e;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">👤</div>
+            <div>
+              <div style="font-size:0.68rem;font-weight:700;color:#e11d48;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:2px;">User Query</div>
+              <div id="viz-query-text" style="font-size:0.85rem;color:#4c0519;font-style:italic;">"How does chunking affect retrieval quality?"</div>
+            </div>
+            <div id="viz-query-badge" style="margin-left:auto;opacity:0;transition:opacity 0.4s;">
+              <span style="font-size:0.65rem;font-weight:700;padding:3px 8px;border-radius:100px;background:#f43f5e;color:#fff;">→ embedded</span>
             </div>
           </div>
-          <div class="hidden md:block flex-shrink-0" style="width:180px;">
-            <!-- Mini visual: RAG vs No RAG -->
-            <div style="background:#f8f9ff; border-radius:12px; padding:16px; border:1px solid rgba(99,91,255,0.1);">
-              <div class="text-xs font-semibold text-center mb-3" style="color:#635BFF;">Without RAG</div>
-              <div style="background:#FFF5F5; border-radius:8px; padding:8px; font-size:0.65rem; color:#9B2C2C; line-height:1.5; margin-bottom:10px;">❌ LLM guesses based on training data only...</div>
-              <div class="text-xs font-semibold text-center mb-3" style="color:#38A169;">With RAG</div>
-              <div style="background:#F0FFF4; border-radius:8px; padding:8px; font-size:0.65rem; color:#276749; line-height:1.5;">✅ LLM retrieves real docs first, then answers accurately.</div>
+
+          <!-- Connector 1 — pink to coral -->
+          <div style="display:flex;justify-content:center;margin-bottom:10px;position:relative;z-index:1;">
+            <div style="width:2px;height:28px;position:relative;overflow:hidden;border-radius:2px;background:#fecdd3;">
+              <div id="line1" style="position:absolute;top:-100%;left:0;right:0;height:100%;background:linear-gradient(to bottom,#f43f5e,#fb7185);transition:top 0.6s ease;"></div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <!-- Card 2 -->
-      <div class="feature-card hover-lift" data-aos="fade-up" data-aos-delay="50" onclick="window.location='/data-ingestion'">
-        <div class="card-expand-icon">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-        </div>
-        <div style="font-size:2.2rem; margin-bottom:12px;">📂</div>
-        <h3 class="font-sora font-bold text-lg text-gray-900 mb-2">Data Ingestion</h3>
-        <p class="text-sm leading-relaxed" style="color:#425466;">PDFs, Word docs, HTML, CSV, code — see what types of data RAG can handle and how each is loaded.</p>
-        <div class="mt-4 flex gap-2">
-          <span class="chip chip-green">PDF</span>
-          <span class="chip chip-green">HTML</span>
-          <span class="chip chip-orange">CSV</span>
-        </div>
-      </div>
-
-      <!-- Cards 3 & 4 — wrapped in col-span-3 so both are exactly equal (50/50) and flush with every other row -->
-      <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-5">
-
-        <!-- Card 3: Chunking -->
-        <div class="feature-card hover-lift h-full" data-aos="fade-up" data-aos-delay="100" onclick="window.location='/chunking'">
-          <div class="card-expand-icon">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-          </div>
-          <div style="font-size:2.2rem; margin-bottom:12px;">✂️</div>
-          <h3 class="font-sora font-bold text-lg text-gray-900 mb-2">Text Chunking</h3>
-          <p class="text-sm leading-relaxed" style="color:#425466;">Type your own text and watch it split in real time. Choose chunk size, overlap, and strategy.</p>
-          <div class="mt-3" style="background:#f8f9ff; border-radius:8px; padding:8px; font-family:'DM Mono',monospace; font-size:0.65rem; line-height:1.8; color:#3d3d8f; border:1px solid rgba(99,91,255,0.1);">
-            <span style="background:#635BFF22; border-radius:2px; padding:1px 3px;">The quick brown</span>
-            <span style="background:#FF6B9D22; border-radius:2px; padding:1px 3px; margin-left:2px;">fox jumps over</span>
-            <span style="background:#00D4FF22; border-radius:2px; padding:1px 3px; margin-left:2px;">the lazy dog</span>
-          </div>
-        </div>
-
-        <!-- Card 4: Embeddings -->
-        <div class="feature-card hover-lift h-full" data-aos="fade-up" data-aos-delay="150" onclick="window.location='/embeddings'">
-          <div class="card-expand-icon">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-          </div>
-          <div style="font-size:2.2rem; margin-bottom:12px;">🔢</div>
-          <h3 class="font-sora font-bold text-lg text-gray-900 mb-2">Embeddings</h3>
-          <p class="text-sm leading-relaxed" style="color:#425466;">Watch text transform into vectors. See how semantic similarity works in high-dimensional space.</p>
-          <div class="mt-3 font-mono text-xs" style="color:#635BFF; background:#f8f9ff; padding:8px; border-radius:8px;">[0.23, -0.87, 0.45, 0.12, ...]</div>
-        </div>
-
-      </div>
-
-      <!-- Card 5 — Large -->
-      <div class="md:col-span-2 feature-card hover-lift" data-aos="fade-up" data-aos-delay="200" onclick="window.location='/vector-databases'">
-        <div class="card-expand-icon">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-        </div>
-        <div class="flex gap-6 items-start">
-          <div>
-            <div style="font-size:2.8rem; line-height:1; margin-bottom:16px;">🗄️</div>
-            <h3 class="font-sora font-bold text-xl text-gray-900 mb-2">Vector Databases Compared</h3>
-            <p class="text-sm leading-relaxed mb-4" style="color:#425466; max-width:380px;">Pinecone, Weaviate, Chroma, FAISS, Qdrant, pgvector — an interactive comparison of every major vector DB with decision guidance.</p>
-          </div>
-          <div class="hidden md:block flex-shrink-0">
-            <table style="font-size:0.68rem; width:100%; border-collapse:collapse;">
-              <thead>
-                <tr style="background:#f8f9ff;">
-                  <th style="padding:6px 10px; text-align:left; color:#425466; font-weight:600; border-radius:8px 0 0 0;">Database</th>
-                  <th style="padding:6px 10px; text-align:center; color:#425466; font-weight:600;">Free</th>
-                  <th style="padding:6px 10px; text-align:center; color:#425466; font-weight:600; border-radius:0 8px 0 0;">Local</th>
-                </tr>
-              </thead>
-              <tbody>
-                {% for db in [('FAISS','✅','✅'),('ChromaDB','✅','✅'),('Pinecone','⚠️','❌'),('Qdrant','✅','✅'),('Weaviate','⚠️','✅')] %}
-                <tr style="border-top:1px solid rgba(0,0,0,0.05);">
-                  <td style="padding:5px 10px; font-weight:600; color:#0A2540;">{{ db[0] }}</td>
-                  <td style="padding:5px 10px; text-align:center;">{{ db[1] }}</td>
-                  <td style="padding:5px 10px; text-align:center;">{{ db[2] }}</td>
-                </tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- Card 6 -->
-      <div class="feature-card hover-lift" data-aos="fade-up" data-aos-delay="250" onclick="window.location='/similarity-search'">
-        <div class="card-expand-icon">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-        </div>
-        <div style="font-size:2.2rem; margin-bottom:12px;">🔍</div>
-        <h3 class="font-sora font-bold text-lg text-gray-900 mb-2">Similarity Search</h3>
-        <p class="text-sm leading-relaxed" style="color:#425466;">Cosine, dot product, Euclidean — visualize how query vectors find the most relevant chunks.</p>
-        <div class="mt-3 flex gap-1 flex-wrap">
-          <span class="chip chip-purple" style="font-size:0.68rem;">Cosine</span>
-          <span class="chip chip-orange" style="font-size:0.68rem;">HNSW</span>
-          <span class="chip chip-green" style="font-size:0.68rem;">k-NN</span>
-        </div>
-      </div>
-
-      <!-- Card 7 -->
-      <div class="feature-card hover-lift" data-aos="fade-up" data-aos-delay="300" onclick="window.location='/prompting'">
-        <div class="card-expand-icon">
-          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#635BFF" stroke-width="2.5"><path d="M7 17L17 7M17 7H7M17 7v10"/></svg>
-        </div>
-        <div style="font-size:2.2rem; margin-bottom:12px;">💬</div>
-        <h3 class="font-sora font-bold text-lg text-gray-900 mb-2">Prompting in RAG</h3>
-        <p class="text-sm leading-relaxed" style="color:#425466;">Build RAG prompts interactively. Stuff, Map-Reduce, Refine, and RAG-Fusion patterns explained.</p>
-      </div>
-
-      <!-- Card 8 — Quiz CTA -->
-      <div class="md:col-span-2 feature-card hover-lift" data-aos="fade-up" data-aos-delay="350" style="background:linear-gradient(135deg, #0A2540 0%, #1a3a5c 100%); border-color:transparent;" onclick="window.location='/quiz'">
-        <div class="flex items-center justify-between">
-          <div>
-            <div style="font-size:2.2rem; margin-bottom:12px;">🧠</div>
-            <h3 class="font-sora font-bold text-xl text-white mb-2">AI-Powered Quiz</h3>
-            <p class="text-sm leading-relaxed mb-4" style="color:#8898aa; max-width:400px;">Test your knowledge with questions generated in real time by Llama 3 via Groq. Per-section or full comprehensive quiz.</p>
-            <span class="btn-primary" style="font-size:0.85rem; padding:10px 20px; display:inline-flex;">Take the Quiz →</span>
-          </div>
-          <div class="hidden md:flex flex-col gap-3" style="min-width:200px;">
-            <div style="background:rgba(255,255,255,0.07); border-radius:12px; padding:14px 16px; border:1px solid rgba(255,255,255,0.1);">
-              <div class="text-xs" style="color:#8898aa; margin-bottom:6px;">Sample Question</div>
-              <div class="text-sm text-white mb-3">What does cosine similarity measure?</div>
-              <div class="space-y-1.5">
-                <div style="background:rgba(56,161,105,0.2); border:1px solid rgba(56,161,105,0.4); border-radius:6px; padding:6px 10px; font-size:0.7rem; color:#68D391;">✓ The angle between two vectors</div>
-                <div style="background:rgba(255,255,255,0.05); border-radius:6px; padding:6px 10px; font-size:0.7rem; color:#8898aa;">The distance in pixels</div>
+          <!-- Vector search row — Coral/Red -->
+          <div id="viz-search" style="background:#fff5f0;border:1.5px solid #fdba74;border-radius:14px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:14px;position:relative;z-index:1;opacity:0.4;transition:all 0.5s;">
+            <div style="width:34px;height:34px;border-radius:10px;background:#ea580c;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">🔍</div>
+            <div style="flex:1;">
+              <div style="font-size:0.68rem;font-weight:700;color:#c2410c;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">Vector Search</div>
+              <div style="height:5px;background:#fed7aa;border-radius:3px;overflow:hidden;">
+                <div id="search-bar" style="height:100%;width:0%;background:linear-gradient(90deg,#ea580c,#fb923c);border-radius:3px;transition:width 0.8s ease;"></div>
               </div>
+              <div id="search-score" style="font-size:0.68rem;color:#c2410c;margin-top:3px;opacity:0;transition:opacity 0.4s;">Top match · cosine 0.94</div>
             </div>
           </div>
+
+          <!-- Connector 2 — coral to crimson -->
+          <div style="display:flex;justify-content:center;margin-bottom:10px;position:relative;z-index:1;">
+            <div style="width:2px;height:28px;position:relative;overflow:hidden;border-radius:2px;background:#fecdd3;">
+              <div id="line2" style="position:absolute;top:-100%;left:0;right:0;height:100%;background:linear-gradient(to bottom,#fb923c,#e11d48);transition:top 0.6s ease;"></div>
+            </div>
+          </div>
+
+          <!-- Context chunks row — Deep Rose -->
+          <div id="viz-chunks" style="border-radius:14px;overflow:hidden;margin-bottom:14px;position:relative;z-index:1;opacity:0.4;transition:all 0.5s;border:1.5px solid #fda4af;">
+            <div style="background:#ffe4e6;padding:10px 16px;display:flex;align-items:center;gap:8px;">
+              <div style="width:28px;height:28px;border-radius:8px;background:#e11d48;display:flex;align-items:center;justify-content:center;font-size:0.85rem;">📄</div>
+              <div style="font-size:0.68rem;font-weight:700;color:#9f1239;text-transform:uppercase;letter-spacing:0.07em;">Retrieved Context</div>
+              <div id="chunk-count" style="margin-left:auto;font-size:0.65rem;font-weight:700;background:#e11d48;color:#fff;padding:2px 8px;border-radius:100px;opacity:0;transition:opacity 0.4s;">3 chunks</div>
+            </div>
+            <div style="background:#fff5f5;padding:10px 14px;display:flex;flex-direction:column;gap:5px;">
+              <div id="chunk1" style="font-family:'DM Mono',monospace;font-size:0.65rem;color:#9f1239;background:#fff;border-radius:6px;padding:5px 9px;border:1px solid #fda4af;opacity:0;transform:translateX(-8px);transition:all 0.4s;">chunk_42 · "Refunds are processed within 30 days…"</div>
+              <div id="chunk2" style="font-family:'DM Mono',monospace;font-size:0.65rem;color:#9f1239;background:#fff;border-radius:6px;padding:5px 9px;border:1px solid #fda4af;opacity:0;transform:translateX(-8px);transition:all 0.4s 0.1s;">chunk_17 · "Eligible items must be unopened…"</div>
+              <div id="chunk3" style="font-family:'DM Mono',monospace;font-size:0.65rem;color:#9f1239;background:#fff;border-radius:6px;padding:5px 9px;border:1px solid #fda4af;opacity:0;transform:translateX(-8px);transition:all 0.4s 0.2s;">chunk_08 · "Contact support@store.com for…"</div>
+            </div>
+          </div>
+
+          <!-- Connector 3 — rose to crimson -->
+          <div style="display:flex;justify-content:center;margin-bottom:10px;position:relative;z-index:1;">
+            <div style="width:2px;height:28px;position:relative;overflow:hidden;border-radius:2px;background:#fecdd3;">
+              <div id="line3" style="position:absolute;top:-100%;left:0;right:0;height:100%;background:linear-gradient(to bottom,#e11d48,#be123c);transition:top 0.6s ease;"></div>
+            </div>
+          </div>
+
+          <!-- LLM answer row — Crimson -->
+          <div id="viz-answer" style="background:#fff1f2;border:1.5px solid #fda4af;border-radius:14px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;position:relative;z-index:1;opacity:0.4;transition:all 0.5s;">
+            <div style="width:34px;height:34px;border-radius:10px;background:#be123c;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0;">✨</div>
+            <div style="flex:1;">
+              <div style="font-size:0.68rem;font-weight:700;color:#9f1239;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;">LLM Answer</div>
+              <div id="answer-text" style="font-size:0.82rem;color:#1c0a0e;line-height:1.55;"></div>
+              <div id="answer-cite" style="font-size:0.62rem;color:#9f1239;background:#ffe4e6;border-radius:5px;padding:3px 8px;display:inline-block;margin-top:6px;opacity:0;transition:opacity 0.4s;border:1px solid #fda4af;">✓ grounded · policy.pdf p.3</div>
+            </div>
+          </div>
+
+          <!-- Restart hint -->
+          <div id="viz-restart" style="text-align:center;margin-top:14px;opacity:0;transition:opacity 0.5s;position:relative;z-index:1;">
+            <button onclick="startViz()" style="font-size:0.72rem;font-weight:700;color:#e11d48;background:#fff0f3;border:1.5px solid #fda4af;border-radius:100px;padding:6px 16px;cursor:pointer;transition:all 0.2s;"
+              onmouseover="this.style.background='#ffe4e6'" onmouseout="this.style.background='#fff0f3'">↺ Run again</button>
+          </div>
+
         </div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- ===========================
-     WHY RAG SECTION (like Stripe's feature rows)
-     =========================== -->
-<section class="py-24 bg-white">
+<script>
+/* ── RAG Pipeline Animation ── */
+const QUERIES = [
+  {
+    q: '"How does chunking affect retrieval quality?"',
+    score: '0.91',
+    chunks: [
+      'chunk_03 · "Smaller chunks improve precision but may lose context across boundaries…"',
+      'chunk_11 · "Recursive splitting respects paragraph structure better than fixed-size…"',
+      'chunk_27 · "Chunk overlap of 10–20% prevents information loss at split points…"',
+    ],
+    answer: '"Chunking strategy directly impacts retrieval quality. Smaller chunks improve precision, while overlap prevents context loss at boundaries."',
+    cite: '✓ grounded · chunking_guide.pdf p.2',
+  },
+  {
+    q: '"What embedding model should I use for semantic search?"',
+    score: '0.88',
+    chunks: [
+      'chunk_05 · "sentence-transformers/all-MiniLM-L6-v2 is fast and accurate for English…"',
+      'chunk_19 · "OpenAI text-embedding-3-small offers 1536 dims with strong multilingual support…"',
+      'chunk_33 · "BGE-M3 from BAAI leads benchmarks for cross-lingual retrieval tasks…"',
+    ],
+    answer: '"For English-only use, MiniLM-L6-v2 is a strong free choice. For multilingual or high-accuracy needs, consider OpenAI or BGE-M3."',
+    cite: '✓ grounded · embeddings_overview.pdf p.5',
+  },
+  {
+    q: '"What is cosine similarity and why does RAG use it?"',
+    score: '0.94',
+    chunks: [
+      'chunk_08 · "Cosine similarity measures the angle between two vectors, not their magnitude…"',
+      'chunk_14 · "Scores range from -1 to 1; in NLP embeddings values are typically 0 to 1…"',
+      'chunk_22 · "RAG systems retrieve the top-k chunks with the highest cosine similarity…"',
+    ],
+    answer: '"Cosine similarity measures how closely two vectors point in the same direction. RAG uses it to find chunks whose meaning is closest to the query."',
+    cite: '✓ grounded · similarity_search.pdf p.1',
+  },
+  {
+    q: '"What is the difference between RAG and fine-tuning?"',
+    score: '0.89',
+    chunks: [
+      'chunk_02 · "Fine-tuning bakes knowledge into model weights — expensive and static…"',
+      'chunk_16 · "RAG retrieves knowledge at query time — always up-to-date, no retraining…"',
+      'chunk_31 · "RAG is preferred when data changes frequently or privacy is a concern…"',
+    ],
+    answer: '"Fine-tuning permanently updates model weights with new knowledge. RAG retrieves knowledge dynamically, making it cheaper to update and easier to keep current."',
+    cite: '✓ grounded · rag_vs_finetuning.pdf p.3',
+  },
+];
+let qIdx = 0;
+
+function startViz() {
+  const d = QUERIES[qIdx % QUERIES.length]; qIdx++;
+
+  // Reset all
+  ['viz-search','viz-chunks','viz-answer'].forEach(id => {
+    document.getElementById(id).style.opacity = '0.35';
+  });
+  ['line1','line2','line3'].forEach(id => {
+    document.getElementById(id).style.top = '-100%';
+  });
+  ['chunk1','chunk2','chunk3'].forEach(id => {
+    const el = document.getElementById(id);
+    el.style.opacity = '0'; el.style.transform = 'translateX(-8px)';
+  });
+  document.getElementById('search-bar').style.width = '0%';
+  ['viz-query-badge','search-score','chunk-count','answer-cite','viz-restart'].forEach(id => {
+    document.getElementById(id).style.opacity = '0';
+  });
+  document.getElementById('answer-text').textContent = '';
+
+  // Update query text and dynamic chunks
+  document.getElementById('viz-query-text').textContent = d.q;
+  document.getElementById('search-score').textContent = 'Top match · cosine ' + d.score;
+  document.getElementById('chunk1').textContent = d.chunks[0];
+  document.getElementById('chunk2').textContent = d.chunks[1];
+  document.getElementById('chunk3').textContent = d.chunks[2];
+  document.getElementById('answer-cite').textContent = d.cite;
+  document.getElementById('step-label').textContent = 'Embedding query…';
+
+  // Step 1: embed query
+  setTimeout(() => {
+    document.getElementById('viz-query').style.borderColor = 'rgba(129,140,248,0.8)';
+    document.getElementById('viz-query').style.background  = 'rgba(99,91,255,0.28)';
+    document.getElementById('viz-query-badge').style.opacity = '1';
+    document.getElementById('line1').style.top = '0%';
+  }, 400);
+
+  // Step 2: vector search
+  setTimeout(() => {
+    document.getElementById('step-label').textContent = 'Searching vectors…';
+    document.getElementById('viz-search').style.opacity = '1';
+    document.getElementById('search-bar').style.width = '94%';
+  }, 1100);
+  setTimeout(() => {
+    document.getElementById('search-score').style.opacity = '1';
+    document.getElementById('line2').style.top = '0%';
+  }, 1900);
+
+  // Step 3: chunks appear
+  setTimeout(() => {
+    document.getElementById('step-label').textContent = 'Retrieving context…';
+    document.getElementById('viz-chunks').style.opacity = '1';
+    document.getElementById('chunk-count').style.opacity = '1';
+  }, 2500);
+  [2700, 2900, 3100].forEach((delay, i) => {
+    setTimeout(() => {
+      const el = document.getElementById('chunk' + (i+1));
+      el.style.opacity = '1'; el.style.transform = 'translateX(0)';
+      if (i === 2) document.getElementById('line3').style.top = '0%';
+    }, delay);
+  });
+
+  // Step 4: answer
+  setTimeout(() => {
+    document.getElementById('step-label').textContent = 'Generating answer…';
+    document.getElementById('viz-answer').style.opacity = '1';
+    typeWriter('answer-text', d.answer, 26);
+  }, 3800);
+
+  setTimeout(() => {
+    document.getElementById('answer-cite').style.opacity = '1';
+    document.getElementById('step-label').textContent = '✓ Done · grounded answer';
+    document.getElementById('viz-restart').style.opacity = '1';
+    document.getElementById('viz-query').style.borderColor = 'rgba(99,91,255,0.35)';
+    document.getElementById('viz-query').style.background  = 'rgba(99,91,255,0.15)';
+  }, 5600);
+}
+
+function typeWriter(id, text, speed) {
+  const el = document.getElementById(id);
+  el.textContent = '';
+  let i = 0;
+  const t = setInterval(() => { el.textContent += text[i++]; if (i >= text.length) clearInterval(t); }, speed);
+}
+
+setInterval(() => {
+  const dot = document.getElementById('live-dot');
+  if (dot) { dot.style.transform='scale(1.4)'; setTimeout(()=>dot.style.transform='scale(1)',200); }
+}, 1800);
+
+document.addEventListener('DOMContentLoaded', () => {
+  setTimeout(startViz, 800);
+  setInterval(startViz, 10000);
+});
+</script>
+
+<!-- ═══════════════════════════
+     HOW IT WORKS — animated concepts
+════════════════════════════ -->
+<section style="padding:100px 0;background:var(--subtle);">
   <div class="max-w-7xl mx-auto px-6">
-    <div class="grid md:grid-cols-2 gap-16 items-center">
+    <div style="text-align:center;margin-bottom:56px;" data-aos="fade-up">
+      <div class="s-label mb-3">How it works</div>
+      <h2 class="s-title mb-4">RAG in <span class="grad">4 moves</span></h2>
+      <p class="s-desc" style="margin:0 auto;text-align:center;">From raw document to grounded answer — here's what happens under the hood.</p>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:20px;" data-aos="fade-up" data-aos-delay="100">
+
+      {% set moves = [
+        ('📂','1. Ingest','Your PDFs, docs, and web pages are loaded and cleaned into plain text.','linear-gradient(135deg,#EEF2FF,#C7D2FE)','#4F46E5','#EEF2FF'),
+        ('✂️','2. Chunk & Embed','Text is split into chunks, each converted into a vector — a list of numbers capturing its meaning.','linear-gradient(135deg,#ECFDF5,#A7F3D0)','#10B981','#ECFDF5'),
+        ('🔍','3. Retrieve','Your query is embedded. The vector DB finds the most semantically similar chunks instantly.','linear-gradient(135deg,#FFF0F6,#FBCFE8)','#EC4899','#FFF0F6'),
+        ('✨','4. Generate','The LLM answers using only the retrieved context — grounded, cited, and accurate.','linear-gradient(135deg,#FFF7ED,#FED7AA)','#F59E0B','#FFF7ED'),
+      ] %}
+
+      {% for m in moves %}
+      <div data-aos="fade-up" data-aos-delay="{{ loop.index0 * 80 }}" style="background:#fff;border-radius:20px;padding:28px 22px;border:1.5px solid {{ m[4] }}30;box-shadow:0 4px 24px rgba(0,0,0,0.05);position:relative;overflow:hidden;transition:transform 0.2s,box-shadow 0.2s;cursor:default;"
+        onmouseover="this.style.transform='translateY(-4px)';this.style.boxShadow='0 12px 40px rgba(0,0,0,0.1)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 4px 24px rgba(0,0,0,0.05)'">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;background:{{ m[3] }};"></div>
+        <div style="width:52px;height:52px;border-radius:16px;background:{{ m[5] }};display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px;border:1.5px solid {{ m[4] }}25;">{{ m[0] }}</div>
+        <div style="font-family:'Sora',sans-serif;font-size:0.95rem;font-weight:800;color:var(--ink);margin-bottom:8px;">{{ m[1] }}</div>
+        <div style="font-size:0.85rem;color:var(--muted);line-height:1.6;">{{ m[2] }}</div>
+        <div style="position:absolute;bottom:16px;right:18px;font-size:1.6rem;opacity:0.07;font-weight:900;font-family:'Sora',sans-serif;color:{{ m[4] }};">{{ loop.index }}</div>
+      </div>
+      {% endfor %}
+
+    </div>
+
+    <!-- Animated counter strip -->
+    <div style="margin-top:48px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px;" data-aos="fade-up" data-aos-delay="200">
+      {% for stat in [
+        ('~1536','dimensions in a typical embedding vector','#4F46E5'),
+        ('<100ms','typical vector search latency at scale','#EC4899'),
+        ('3–5','chunks usually retrieved per query','#10B981'),
+      ] %}
+      <div style="background:#fff;border-radius:16px;padding:22px 24px;border:1.5px solid {{ stat[2] }}20;text-align:center;box-shadow:0 2px 12px rgba(0,0,0,0.04);">
+        <div style="font-family:'Sora',sans-serif;font-size:1.8rem;font-weight:800;background:linear-gradient(135deg,{{ stat[2] }},{{ stat[2] }}99);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:4px;">{{ stat[0] }}</div>
+        <div style="font-size:0.8rem;color:var(--muted);">{{ stat[1] }}</div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════════════════════
+     MODULE CARDS
+════════════════════════════ -->
+<section style="padding:100px 0;background:#fff;">
+  <div class="max-w-7xl mx-auto px-6">
+    <div style="margin-bottom:52px;display:flex;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;gap:16px;" data-aos="fade-up">
+      <div>
+        <div class="s-label mb-3">What you'll learn</div>
+        <h2 class="s-title">Everything about RAG,<br/><span class="grad">nothing skipped.</span></h2>
+      </div>
+      <a href="/what-is-rag" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;border:2px solid rgba(79,70,229,0.2);color:#4F46E5;font-weight:700;font-size:0.88rem;text-decoration:none;transition:all 0.2s;"
+        onmouseover="this.style.background='#EEF2FF'" onmouseout="this.style.background='transparent'">
+        Browse all modules →
+      </a>
+    </div>
+
+    <!-- Cards grid -->
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:18px;">
+
+      {% set cards = [
+        ('/what-is-rag','🧠','What is RAG?','Understand why LLMs hallucinate and how RAG solves it. Includes a live demo comparing RAG vs no-RAG answers.','linear-gradient(135deg,#4F46E5,#6366F1)','Beginner','Foundation',2),
+        ('/data-ingestion','📂','Data Ingestion','PDFs, Word docs, HTML, CSV — see what types of data RAG can handle and how each is loaded.','linear-gradient(135deg,#0EA5E9,#38BDF8)','PDF','HTML',1),
+        ('/chunking','✂️','Text Chunking','Type your own text and watch it split in real time. Choose chunk size, overlap, and strategy.','linear-gradient(135deg,#10B981,#34D399)','Size','Overlap',1),
+        ('/embeddings','🔢','Embeddings','Watch text transform into vectors through 5 pipeline stages. See how semantic meaning becomes numbers.','linear-gradient(135deg,#F59E0B,#FCD34D)','Vectors','Cosine',2),
+        ('/vector-databases','🗄️','Vector Databases','Pinecone, Weaviate, Chroma, FAISS, Qdrant — an interactive comparison with decision guidance.','linear-gradient(135deg,#F43F5E,#FB7185)','FAISS','Qdrant',2),
+        ('/similarity-search','🔍','Similarity Search','Cosine, dot product, Euclidean — visualize how query vectors find the most relevant chunks.','linear-gradient(135deg,#7C3AED,#A78BFA)','Cosine','HNSW',1),
+        ('/prompting','💬','Prompting in RAG','Master RAG prompt anatomy with an interactive prompt builder. Learn role, grounding rules, format and tone — and see your prompt assemble live.','linear-gradient(135deg,#EC4899,#F9A8D4)','Builder','Grounding',1),
+        ('/quiz','🧠','AI-Powered Quiz','Test your knowledge with Llama 3-generated questions. Comprehensive or per-topic mode.','linear-gradient(135deg,#0F172A,#1E293B)','Adaptive','AI',2),
+      ] %}
+
+      {% for c in cards %}
+      <div class="mod-card" style="grid-column:span {{ c[7] }};" onclick="window.location='{{ c[0] }}'" data-aos="fade-up" data-aos-delay="{{ loop.index0 % 3 * 80 }}">
+
+        <!-- Top accent bar -->
+        <div style="position:absolute;top:0;left:0;right:0;height:4px;background:{{ c[4] }};border-radius:20px 20px 0 0;"></div>
+
+        <!-- Icon -->
+        <div style="width:52px;height:52px;border-radius:16px;background:{{ c[4] }};display:flex;align-items:center;justify-content:center;font-size:1.5rem;margin-bottom:16px;box-shadow:0 8px 20px -4px rgba(0,0,0,0.2);">{{ c[1] }}</div>
+
+        <h3 style="font-family:'Sora',sans-serif;font-size:1.05rem;font-weight:800;color:var(--ink);margin-bottom:8px;">{{ c[2] }}</h3>
+        <p style="font-size:0.88rem;color:var(--muted);line-height:1.6;margin-bottom:14px;">{{ c[3] }}</p>
+
+        <!-- Badges -->
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="f-badge" style="background:#EEF2FF;color:#4F46E5;">{{ c[5] }}</span>
+          <span class="f-badge" style="background:#ECFDF5;color:#10B981;">{{ c[6] }}</span>
+        </div>
+
+        <!-- Arrow -->
+        <div style="position:absolute;top:20px;right:20px;width:30px;height:30px;border-radius:8px;background:rgba(79,70,229,0.07);display:flex;align-items:center;justify-content:center;transition:all 0.2s;">
+          <svg width="12" height="12" fill="none" stroke="#4F46E5" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" d="M7 17L17 7M17 7H7M17 7v10"/></svg>
+        </div>
+      </div>
+      {% endfor %}
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════
+     WHY RAG
+════════════════════════════ -->
+<section style="padding:100px 0;background:var(--subtle);">
+  <div class="max-w-7xl mx-auto px-6">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:72px;align-items:center;">
+
+      <!-- Left: copy + accordion -->
       <div data-aos="fade-right">
-        <div class="section-label mb-3">The problem</div>
-        <h2 class="section-title mb-5">LLMs are powerful.<br/>But they <span style="text-decoration:line-through; color:#8898aa;">hallucinate</span><br/><span class="gradient-text">and go out of date.</span></h2>
-        <p class="section-desc mb-8">Language models are trained on data with a cutoff date. They can't access your private documents, today's news, or your company's internal knowledge. RAG bridges that gap.</p>
-        
-        <div class="space-y-4">
-          <div class="reveal-card">
-            <div class="reveal-card-header" onclick="toggleReveal(this)">
-              <div class="flex items-center gap-3">
-                <span style="font-size:1.2rem;">🎯</span>
-                <span class="font-semibold text-sm text-gray-900">Knowledge cutoff problem</span>
+        <div class="s-label mb-3">The problem RAG solves</div>
+        <h2 class="s-title mb-5">LLMs are brilliant.<br/>But they <span style="text-decoration:line-through;color:#94A3B8;">hallucinate</span><br/><span style="background:linear-gradient(135deg,#EC4899,#F43F5E);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">and go stale.</span></h2>
+        <p class="s-desc mb-8">Language models are trained once, then frozen. They can't access your private documents, today's news, or any information past their cutoff. RAG bridges that gap — at query time, every time.</p>
+
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          {% for item in [
+            ('🎯','Knowledge cutoff','GPT-4\'s training data ends in early 2024. Ask about anything after that and it either doesn\'t know — or worse, confidently makes something up. RAG lets you plug in any live data source.'),
+            ('😵','Hallucination','LLMs generate plausible text. Without grounding in real sources, they invent facts, citations, and statistics. RAG forces answers to be based on retrieved documents.'),
+            ('🔐','Private data','You can\'t fine-tune a model on sensitive internal data and ship it publicly. RAG keeps your proprietary knowledge separate — retrieved at query time, never baked into weights.')
+          ] %}
+          <div class="acc-item">
+            <div class="acc-head" onclick="accToggle(this)">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:1.1rem;">{{ item[0] }}</span>
+                <span style="font-size:0.92rem;font-weight:700;color:var(--ink);">{{ item[1] }}</span>
               </div>
-              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              <svg class="acc-chevron" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" d="M19 9l-7 7-7-7"/></svg>
             </div>
-            <div class="reveal-card-body">
-              <div class="px-6 pb-5 text-sm leading-relaxed" style="color:#425466;">
-                GPT-4's training data ends in early 2024. If you ask about something that happened after that, it simply doesn't know — and might make something up. RAG lets you plug in any data source to keep responses current.
-              </div>
-            </div>
-          </div>
-          <div class="reveal-card">
-            <div class="reveal-card-header" onclick="toggleReveal(this)">
-              <div class="flex items-center gap-3">
-                <span style="font-size:1.2rem;">😵</span>
-                <span class="font-semibold text-sm text-gray-900">Hallucination problem</span>
-              </div>
-              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </div>
-            <div class="reveal-card-body">
-              <div class="px-6 pb-5 text-sm leading-relaxed" style="color:#425466;">
-                LLMs generate plausible-sounding text. Without grounding in real sources, they invent facts, citations, and statistics. RAG forces the LLM to base answers on retrieved documents, dramatically reducing hallucinations.
-              </div>
+            <div class="acc-body">
+              <div style="padding:0 20px 16px;font-size:0.88rem;color:var(--muted);line-height:1.7;">{{ item[2] }}</div>
             </div>
           </div>
-          <div class="reveal-card">
-            <div class="reveal-card-header" onclick="toggleReveal(this)">
-              <div class="flex items-center gap-3">
-                <span style="font-size:1.2rem;">🔐</span>
-                <span class="font-semibold text-sm text-gray-900">Private data problem</span>
-              </div>
-              <svg class="reveal-chevron w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </div>
-            <div class="reveal-card-body">
-              <div class="px-6 pb-5 text-sm leading-relaxed" style="color:#425466;">
-                You can't fine-tune a model on sensitive internal data and ship it publicly. RAG lets you keep your proprietary knowledge separate — retrieved at query time, never baked into model weights.
-              </div>
-            </div>
-          </div>
+          {% endfor %}
         </div>
       </div>
 
-      <!-- Right: animated diagram -->
+      <!-- Right: RAG vs No-RAG comparison -->
       <div data-aos="fade-left">
-        <div style="background:linear-gradient(135deg,#f8f9ff,#f0f4ff); border-radius:24px; padding:32px; border:1px solid rgba(99,91,255,0.12); position:relative; overflow:hidden;">
-          <div style="position:absolute; top:-30px; right:-30px; width:120px; height:120px; border-radius:50%; background:radial-gradient(circle, rgba(99,91,255,0.12) 0%, transparent 70%);"></div>
-          
-          <div class="text-xs font-semibold uppercase tracking-widest mb-4" style="color:#635BFF;">RAG in action</div>
-          
-          <!-- Animated flow -->
-          <div class="space-y-3">
-            <div style="animation: fadeUp 0.5s ease-out 0.1s both;">
-              <div style="background:white; border-radius:12px; padding:12px 16px; border:1px solid rgba(0,0,0,0.06); display:flex; align-items:center; gap:12px;">
-                <div style="width:32px;height:32px;border-radius:8px;background:#EBF4FF;display:flex;align-items:center;justify-content:center;">👤</div>
-                <div>
-                  <div class="text-xs font-semibold text-gray-900">User Query</div>
-                  <div class="text-xs" style="color:#635BFF; font-family:'DM Mono',monospace;">"What's our refund policy?"</div>
-                </div>
-              </div>
-            </div>
-            
-            <div class="flex justify-center">
-              <div style="width:2px;height:20px;background:linear-gradient(to bottom,#635BFF,#00D4FF);"></div>
-            </div>
+        <div style="background:#fff;border-radius:24px;padding:28px;border:1.5px solid var(--border);box-shadow:0 8px 40px rgba(0,0,0,0.06);position:relative;overflow:hidden;">
 
-            <div style="animation: fadeUp 0.5s ease-out 0.3s both;">
-              <div style="background:white; border-radius:12px; padding:12px 16px; border:1px solid rgba(99,91,255,0.2); display:flex; align-items:center; gap:12px;">
-                <div style="width:32px;height:32px;border-radius:8px;background:#FAF5FF;display:flex;align-items:center;justify-content:center;">🔍</div>
-                <div>
-                  <div class="text-xs font-semibold text-gray-900">Vector Search</div>
-                  <div class="text-xs" style="color:#425466;">Top 3 relevant chunks retrieved</div>
-                </div>
-                <div class="ml-auto">
-                  <span class="chip chip-purple" style="font-size:0.6rem;">0.92 sim</span>
-                </div>
-              </div>
-            </div>
+          <!-- Toggle buttons -->
+          <div style="display:flex;gap:8px;margin-bottom:20px;">
+            <button id="btn-norag" onclick="showComparison('norag')" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid #fda4af;background:#fff1f2;color:#e11d48;font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s;">❌ Without RAG</button>
+            <button id="btn-rag" onclick="showComparison('rag')" style="flex:1;padding:8px;border-radius:10px;border:1.5px solid #a7f3d0;background:#ecfdf5;color:#059669;font-weight:700;font-size:0.8rem;cursor:pointer;transition:all 0.2s;">✅ With RAG</button>
+          </div>
 
-            <div class="flex justify-center">
-              <div style="width:2px;height:20px;background:linear-gradient(to bottom,#00D4FF,#38A169);"></div>
-            </div>
-
-            <div style="animation: fadeUp 0.5s ease-out 0.5s both;">
-              <div style="background:white; border-radius:12px; padding:12px 16px; border:1px solid rgba(56,161,105,0.2); display:flex; align-items:center; gap:12px;">
-                <div style="width:32px;height:32px;border-radius:8px;background:#F0FFF4;display:flex;align-items:center;justify-content:center;">✨</div>
-                <div>
-                  <div class="text-xs font-semibold text-gray-900">Grounded Answer</div>
-                  <div class="text-xs" style="color:#276749;">"Our refund policy allows 30 days from purchase..." <span style="color:#38A169;">[from policy.pdf p.3]</span></div>
-                </div>
-              </div>
+          <!-- Shared query -->
+          <div style="background:#f8fafc;border-radius:12px;padding:12px 16px;border:1.5px solid #e2e8f0;margin-bottom:12px;display:flex;align-items:center;gap:10px;">
+            <span style="font-size:1rem;">👤</span>
+            <div>
+              <div style="font-size:0.65rem;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.07em;">User asks</div>
+              <div style="font-size:0.85rem;color:#1e293b;font-style:italic;">"What's our refund policy for digital products?"</div>
             </div>
           </div>
+
+          <!-- No RAG panel -->
+          <div id="panel-norag">
+            <div style="background:#fff1f2;border-radius:12px;padding:14px 16px;border:1.5px solid #fecdd3;margin-bottom:10px;">
+              <div style="font-size:0.65rem;font-weight:700;color:#e11d48;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;">🧠 LLM (no context)</div>
+              <div style="font-size:0.82rem;color:#7f1d1d;line-height:1.6;min-height:60px;" id="norag-text"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:#fef2f2;border-radius:8px;border:1px solid #fecaca;">
+              <span>⚠️</span>
+              <span style="font-size:0.75rem;color:#dc2626;font-weight:600;">Hallucinated — not grounded in your actual policy</span>
+            </div>
+          </div>
+
+          <!-- RAG panel -->
+          <div id="panel-rag" style="display:none;">
+            <div style="background:#f0fdf4;border-radius:12px;padding:10px 14px;border:1.5px solid #bbf7d0;margin-bottom:8px;display:flex;align-items:center;gap:8px;">
+              <span>🔍</span>
+              <div>
+                <div style="font-size:0.65rem;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:0.06em;">Retrieved chunk</div>
+                <div style="font-family:'DM Mono',monospace;font-size:0.7rem;color:#065f46;">refund_policy.pdf p.2 · cosine 0.96</div>
+              </div>
+            </div>
+            <div style="background:#f0fdf4;border-radius:12px;padding:14px 16px;border:1.5px solid #bbf7d0;margin-bottom:10px;">
+              <div style="font-size:0.65rem;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:6px;">✨ LLM (with context)</div>
+              <div style="font-size:0.82rem;color:#14532d;line-height:1.6;min-height:60px;" id="rag-text"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:6px;padding:8px 12px;background:#f0fdf4;border-radius:8px;border:1px solid #bbf7d0;">
+              <span>✅</span>
+              <span style="font-size:0.75rem;color:#059669;font-weight:600;">Grounded · cited · accurate</span>
+            </div>
+          </div>
+
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===========================
-     DEVELOPER CREDIT
-     =========================== -->
-<section class="py-10 bg-white">
-  <div class="max-w-7xl mx-auto px-6">
-    <div data-aos="fade-up" style="background:linear-gradient(135deg,#f8f9ff,#f0f4ff); border-radius:20px; border:1px solid rgba(99,91,255,0.12); padding:28px 36px; display:flex; align-items:center; justify-content:space-between; gap:20px; flex-wrap:wrap;">
-      <div class="flex items-center gap-5">
-        <div style="width:52px; height:52px; border-radius:50%; background:linear-gradient(135deg,#635BFF,#00D4FF); display:flex; align-items:center; justify-content:center; font-size:1.4rem; flex-shrink:0;">👩‍💻</div>
-        <div>
-          <div class="text-xs font-semibold uppercase tracking-widest mb-1" style="color:#635BFF;">App Developer</div>
-          <div class="font-sora font-bold text-gray-900" style="font-size:1.05rem;">Nilofer Mubeen M</div>
-          <div class="text-sm" style="color:#425466;">Associate Data Scientist &mdash; L &amp; D, HCL</div>
-        </div>
-      </div>
-      <div class="flex items-center gap-3">
-        <span class="chip chip-purple">HCL GUVIans</span>
-        <span class="chip" style="background:rgba(0,212,255,0.1); color:#0369a1;">RAG Academy</span>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- ===========================
-     CTA BANNER (Stripe-style dark)
-     =========================== -->
-<section style="background:#0A2540; padding:80px 0; position:relative; overflow:hidden;">
-  <div style="position:absolute; top:-60px; right:-60px; width:300px; height:300px; border-radius:50%; background:radial-gradient(circle, rgba(99,91,255,0.25) 0%, transparent 70%);"></div>
-  <div style="position:absolute; bottom:-80px; left:-40px; width:250px; height:250px; border-radius:50%; background:radial-gradient(circle, rgba(0,212,255,0.15) 0%, transparent 70%);"></div>
-  
-  <div class="max-w-4xl mx-auto px-6 text-center relative z-10" data-aos="fade-up">
-    <div class="section-label mb-4" style="color:#7A73FF;">Ready to dive in?</div>
-    <h2 class="font-sora font-bold text-white mb-5" style="font-size:clamp(2rem,4vw,3rem); letter-spacing:-0.03em; line-height:1.15;">
-      Start with the basics.<br/>Master the pipeline.
-    </h2>
-    <p class="mb-10" style="color:#8898aa; font-size:1.1rem; max-width:480px; margin-left:auto; margin-right:auto; line-height:1.6;">
-      8 interactive modules, hands-on demos, and an AI quiz that adapts to your learning.
-    </p>
-    <div class="flex flex-wrap gap-4 justify-center">
-      <a href="/what-is-rag" class="btn-primary" style="padding:14px 32px; font-size:1rem;">
-        Begin Learning →
-      </a>
-      <a href="/quiz" class="btn-outline" style="color:white; border-color:rgba(255,255,255,0.3); padding:14px 32px; font-size:1rem;">
-        Skip to Quiz
-      </a>
     </div>
   </div>
 </section>
 
 <style>
-  @keyframes floatA {
-    0%, 100% { transform: translateY(0px) rotate(-1deg); }
-    50% { transform: translateY(-12px) rotate(1deg); }
-  }
-  @keyframes floatB {
-    0%, 100% { transform: translateY(0px) rotate(1deg); }
-    50% { transform: translateY(-8px) rotate(-1deg); }
-  }
-  @keyframes floatC {
-    0%, 100% { transform: translateY(0px); }
-    50% { transform: translateY(-10px); }
-  }
+  .btn-active-norag { background:#e11d48 !important; color:#fff !important; border-color:#e11d48 !important; }
+  .btn-active-rag   { background:#059669 !important; color:#fff !important; border-color:#059669 !important; }
 </style>
-
 <script>
-  function toggleReveal(header) {
-    const body = header.nextElementSibling;
-    const isOpen = body.classList.contains('open');
-    // Close all
-    document.querySelectorAll('.reveal-card-body').forEach(b => b.classList.remove('open'));
-    document.querySelectorAll('.reveal-card-header').forEach(h => h.classList.remove('active'));
-    if (!isOpen) {
-      body.classList.add('open');
-      header.classList.add('active');
+  const noragFull = "Digital products typically follow a 30-day refund window under standard consumer protection laws. You may be eligible for a full refund if the product is defective or not as described.";
+  const ragFull   = "According to your policy document: digital products are non-refundable once downloaded, except in cases of technical failure. Requests must be raised within 7 days of purchase via support@company.com.";
+
+  function typeText(el, text, speed) {
+    el.textContent = '';
+    let i = 0;
+    const t = setInterval(() => { el.textContent += text[i++]; if (i >= text.length) clearInterval(t); }, speed);
+  }
+
+  function showComparison(mode) {
+    document.getElementById('btn-norag').classList.remove('btn-active-norag');
+    document.getElementById('btn-rag').classList.remove('btn-active-rag');
+    if (mode === 'norag') {
+      document.getElementById('panel-norag').style.display = 'block';
+      document.getElementById('panel-rag').style.display   = 'none';
+      document.getElementById('btn-norag').classList.add('btn-active-norag');
+      typeText(document.getElementById('norag-text'), noragFull, 22);
+    } else {
+      document.getElementById('panel-norag').style.display = 'none';
+      document.getElementById('panel-rag').style.display   = 'block';
+      document.getElementById('btn-rag').classList.add('btn-active-rag');
+      typeText(document.getElementById('rag-text'), ragFull, 22);
     }
   }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    document.getElementById('btn-norag').classList.add('btn-active-norag');
+    typeText(document.getElementById('norag-text'), noragFull, 22);
+  });
+</script>
+
+<!-- ═══════════════════════════
+     DEVELOPER CREDIT
+════════════════════════════ -->
+<section style="padding:48px 0;background:#fff;">
+  <div class="max-w-7xl mx-auto px-6">
+    <div data-aos="fade-up" style="background:linear-gradient(135deg,#F5F3FF,#EEF2FF);border-radius:20px;border:1.5px solid rgba(79,70,229,0.15);padding:28px 36px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:16px;">
+        <div style="width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#4F46E5,#0EA5E9);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;">👩‍💻</div>
+        <div>
+          <div style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;color:#4F46E5;margin-bottom:3px;">App Developer</div>
+          <div style="font-family:'Sora',sans-serif;font-weight:800;color:var(--ink);font-size:1.05rem;">Nilofer Mubeen M</div>
+          <div style="font-size:0.85rem;color:var(--muted);">Associate Data Scientist — L&amp;D, HCL</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span style="padding:6px 14px;border-radius:100px;background:#FFF0F6;color:#EC4899;font-size:0.78rem;font-weight:700;">HCL GUVIans</span>
+        <span style="padding:6px 14px;border-radius:100px;background:#F0FDF4;color:#10B981;font-size:0.78rem;font-weight:700;">RAG Academy</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════
+     CTA BANNER
+════════════════════════════ -->
+<section style="padding:100px 0;background:linear-gradient(135deg,#EEF2FF 0%,#FFF0F6 35%,#F0F9FF 70%,#ECFDF5 100%);position:relative;overflow:hidden;">
+  <div style="position:absolute;top:-80px;right:-80px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(244,63,94,0.1) 0%,transparent 70%);"></div>
+  <div style="position:absolute;bottom:-80px;left:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,rgba(236,72,153,0.09) 0%,transparent 70%);"></div>
+
+  <div class="max-w-3xl mx-auto px-6 text-center" data-aos="fade-up" style="position:relative;z-index:1;">
+    <div class="s-label mb-4">Ready to dive in?</div>
+    <h2 style="font-family:'Sora',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:800;color:var(--ink);letter-spacing:-0.03em;line-height:1.15;margin-bottom:16px;">
+      Start with the basics.<br/><span class="grad">Master the pipeline.</span>
+    </h2>
+    <p style="font-size:1.05rem;color:var(--muted);line-height:1.7;max-width:460px;margin:0 auto 40px;">
+      8 interactive modules, live demos, and an AI quiz that tests your understanding in real time.
+    </p>
+    <div style="display:flex;flex-wrap:wrap;gap:12px;justify-content:center;">
+      <a href="/what-is-rag"
+        style="display:inline-flex;align-items:center;gap:8px;padding:15px 32px;background:linear-gradient(135deg,#4F46E5,#6366F1);color:white;font-family:'Sora',sans-serif;font-weight:700;font-size:1rem;border-radius:12px;text-decoration:none;box-shadow:0 8px 24px rgba(79,70,229,0.3);transition:all 0.2s;"
+        onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 14px 32px rgba(79,70,229,0.4)'"
+        onmouseout="this.style.transform='';this.style.boxShadow='0 8px 24px rgba(79,70,229,0.3)'">
+        Begin Learning →
+      </a>
+      <a href="/quiz"
+        style="display:inline-flex;align-items:center;gap:8px;padding:15px 32px;background:white;color:#4F46E5;font-family:'Sora',sans-serif;font-weight:700;font-size:1rem;border-radius:12px;text-decoration:none;border:2px solid rgba(79,70,229,0.25);transition:all 0.2s;box-shadow:0 2px 8px rgba(0,0,0,0.06);"
+        onmouseover="this.style.borderColor='#4F46E5';this.style.background='#F5F3FF'"
+        onmouseout="this.style.borderColor='rgba(79,70,229,0.25)';this.style.background='white'">
+        🧠 Take the Quiz
+      </a>
+    </div>
+  </div>
+</section>
+
+<script>
+function accToggle(head) {
+  const body = head.nextElementSibling;
+  const open = body.classList.contains('open');
+  document.querySelectorAll('.acc-body').forEach(b => b.classList.remove('open'));
+  document.querySelectorAll('.acc-head').forEach(h => h.classList.remove('active'));
+  if (!open) { body.classList.add('open'); head.classList.add('active'); }
+}
+
+/* also keep old toggleReveal alias for base.html accordion if any */
+function toggleReveal(h) { accToggle(h); }
 </script>
 
 {% endblock %}

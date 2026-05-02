@@ -62,124 +62,166 @@
         </div>
       </div>
 
-      <!-- Section 2: Cosine Calculator -->
+      <!-- Section 2: Word-Based Cosine Calculator -->
       <div data-aos="fade-up">
         <div class="section-label mb-3">🎮 Interactive Demo 1</div>
-        <h2 class="section-title mb-3">Calculate cosine similarity <span class="gradient-text">live</span></h2>
-        <p class="section-desc mb-6">Adjust the vector values and watch the angle and similarity score update instantly on the canvas.</p>
+        <h2 class="section-title mb-3">Compare real words in <span class="gradient-text">vector space</span></h2>
+        <p class="section-desc mb-6">Pick any two words below. Each word is mapped to a 2D vector based on its semantic meaning. Watch the angle and similarity score compute live — exactly how embedding models work.</p>
 
         <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.06);">
 
-          <!-- Inputs -->
+          <!-- Word selector -->
           <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.06); padding:20px 24px;">
-            <div class="grid md:grid-cols-2 gap-6">
-              <div>
-                <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Vector A (Query)</div>
-                <div class="flex gap-3">
-                  <div class="flex-1">
-                    <label class="text-xs text-gray-500 mb-1 block">x</label>
-                    <input type="number" id="ax" value="3" min="-5" max="5" step="0.5"
-                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
-                      style="border-color:rgba(99,91,255,0.3); color:#635BFF;">
-                  </div>
-                  <div class="flex-1">
-                    <label class="text-xs text-gray-500 mb-1 block">y</label>
-                    <input type="number" id="ay" value="4" min="-5" max="5" step="0.5"
-                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
-                      style="border-color:rgba(99,91,255,0.3); color:#635BFF;">
-                  </div>
+
+            <!-- Selected words display -->
+            <div class="grid md:grid-cols-2 gap-4 mb-5">
+              <div style="background:rgba(99,91,255,0.06); border:2px solid rgba(99,91,255,0.2); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px; min-height:62px;">
+                <div style="width:10px;height:10px;border-radius:50%;background:#635BFF;flex-shrink:0;"></div>
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-widest mb-0.5" style="color:#635BFF;">Word A</div>
+                  <div id="word-a-display" class="font-sora font-bold text-gray-900" style="font-size:1.1rem;">king</div>
                 </div>
+                <div id="word-a-vec" class="font-mono text-xs ml-auto" style="color:#8898aa;"></div>
               </div>
-              <div>
-                <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#38A169;">Vector B (Chunk)</div>
-                <div class="flex gap-3">
-                  <div class="flex-1">
-                    <label class="text-xs text-gray-500 mb-1 block">x</label>
-                    <input type="number" id="bx" value="4" min="-5" max="5" step="0.5"
-                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
-                      style="border-color:rgba(56,161,105,0.3); color:#38A169;">
-                  </div>
-                  <div class="flex-1">
-                    <label class="text-xs text-gray-500 mb-1 block">y</label>
-                    <input type="number" id="by" value="2" min="-5" max="5" step="0.5"
-                      class="w-full px-3 py-2 border rounded-lg text-sm font-mono focus:outline-none"
-                      style="border-color:rgba(56,161,105,0.3); color:#38A169;">
-                  </div>
+              <div style="background:rgba(56,161,105,0.06); border:2px solid rgba(56,161,105,0.2); border-radius:14px; padding:14px 18px; display:flex; align-items:center; gap:12px; min-height:62px;">
+                <div style="width:10px;height:10px;border-radius:50%;background:#38A169;flex-shrink:0;"></div>
+                <div>
+                  <div class="text-xs font-semibold uppercase tracking-widest mb-0.5" style="color:#38A169;">Word B</div>
+                  <div id="word-b-display" class="font-sora font-bold text-gray-900" style="font-size:1.1rem;">queen</div>
                 </div>
+                <div id="word-b-vec" class="font-mono text-xs ml-auto" style="color:#8898aa;"></div>
               </div>
             </div>
+
+            <!-- Word chips by cluster -->
+            <div class="space-y-3">
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-widest" style="color:#805AD5; width:56px; flex-shrink:0;">Royalty</span>
+                <div class="flex gap-2 flex-wrap" id="cluster-royalty"></div>
+              </div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-widest" style="color:#38A169; width:56px; flex-shrink:0;">Fruits</span>
+                <div class="flex gap-2 flex-wrap" id="cluster-fruits"></div>
+              </div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-widest" style="color:#2B6CB0; width:56px; flex-shrink:0;">Tech</span>
+                <div class="flex gap-2 flex-wrap" id="cluster-tech"></div>
+              </div>
+              <div class="flex items-center gap-3 flex-wrap">
+                <span class="text-xs font-semibold uppercase tracking-widest" style="color:#DD6B20; width:56px; flex-shrink:0;">Animals</span>
+                <div class="flex gap-2 flex-wrap" id="cluster-animals"></div>
+              </div>
+            </div>
+            <p class="text-xs mt-3" style="color:#8898aa;">Click a word to set <span style="color:#635BFF;font-weight:600;">Word A</span> · Click another to set <span style="color:#38A169;font-weight:600;">Word B</span></p>
           </div>
 
-          <!-- Canvas + Results side by side -->
+          <!-- Canvas + Math panel -->
           <div class="grid md:grid-cols-2">
             <div style="padding:20px; border-right:1px solid rgba(0,0,0,0.06); display:flex; align-items:center; justify-content:center; background:#fafbff;">
-              <canvas id="cosine-canvas" width="260" height="260"
-                style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); display:block; max-width:100%;">
+              <canvas id="cosine-canvas"
+                style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); display:block; width:100%; max-width:300px;">
               </canvas>
             </div>
             <div style="padding:24px; display:flex; flex-direction:column; justify-content:center; gap:18px;">
               <div>
                 <div class="text-xs font-semibold uppercase tracking-widest mb-2" style="color:#635BFF;">Cosine Similarity</div>
-                <div id="cosine-score" class="font-sora font-bold" style="font-size:3rem; color:#635BFF; letter-spacing:-0.04em; transition:color 0.3s;">0.894</div>
+                <div id="cosine-score" class="font-sora font-bold" style="font-size:3rem; color:#635BFF; letter-spacing:-0.04em; transition:color 0.3s;">0.955</div>
                 <div id="cosine-label" class="text-sm mt-1" style="color:#8898aa;">Very similar</div>
               </div>
-              <div style="background:#f8f9ff; border-radius:12px; padding:16px; font-family:'DM Mono',monospace; font-size:0.8rem; line-height:2; color:#425466;">
-                <div>A = [<span id="disp-ax" style="color:#635BFF;">3</span>, <span id="disp-ay" style="color:#635BFF;">4</span>]</div>
-                <div>B = [<span id="disp-bx" style="color:#38A169;">4</span>, <span id="disp-by" style="color:#38A169;">2</span>]</div>
-                <div>A · B = <span id="disp-dot" style="color:#DD6B20;">20</span></div>
-                <div>|A| = <span id="disp-ma" style="color:#635BFF;">5.00</span> &nbsp; |B| = <span id="disp-mb" style="color:#38A169;">4.47</span></div>
-                <div style="border-top:1px solid rgba(0,0,0,0.08); padding-top:8px; margin-top:4px;">
-                  cos(θ) = <span id="disp-cos" style="color:#805AD5; font-weight:700;">0.894</span>
+              <div style="background:#f8f9ff; border-radius:12px; padding:16px; font-family:'DM Mono',monospace; font-size:0.8rem; line-height:2.1; color:#425466;">
+                <div><span style="color:#635BFF; font-weight:700;" id="math-word-a">king</span> = [<span id="disp-ax" style="color:#635BFF;">3.5</span>, <span id="disp-ay" style="color:#635BFF;">4.0</span>]</div>
+                <div><span style="color:#38A169; font-weight:700;" id="math-word-b">queen</span> = [<span id="disp-bx" style="color:#38A169;">2.0</span>, <span id="disp-by" style="color:#38A169;">4.5</span>]</div>
+                <div>A · B = <span id="disp-dot" style="color:#DD6B20;">25.0</span></div>
+                <div>|A| = <span id="disp-ma" style="color:#635BFF;">5.32</span> &nbsp; |B| = <span id="disp-mb" style="color:#38A169;">4.92</span></div>
+                <div style="border-top:1px solid rgba(0,0,0,0.08); padding-top:6px; margin-top:2px;">
+                  cos(θ) = <span id="disp-cos" style="color:#805AD5; font-weight:700;">0.955</span>
                 </div>
-                <div>θ = <span id="disp-angle" style="color:#805AD5; font-weight:700;">26.6°</span></div>
+                <div>θ = <span id="disp-angle" style="color:#805AD5; font-weight:700;">17.3°</span></div>
               </div>
               <div>
                 <div class="text-xs text-gray-500 mb-2">Similarity meter</div>
                 <div style="height:8px; background:#e2e8f0; border-radius:4px; overflow:hidden;">
-                  <div id="sim-bar" style="height:100%; background:linear-gradient(90deg,#635BFF,#00D4FF); border-radius:4px; transition:width 0.35s ease; width:94%;"></div>
+                  <div id="sim-bar" style="height:100%; background:linear-gradient(90deg,#635BFF,#00D4FF); border-radius:4px; transition:width 0.4s ease; width:97%;"></div>
                 </div>
                 <div class="flex justify-between text-xs mt-1" style="color:#8898aa;">
-                  <span>-1</span><span>0</span><span>+1</span>
+                  <span>-1 (opposite)</span><span>0</span><span>+1 (identical)</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Presets -->
+          <!-- Quick pair suggestions -->
           <div style="padding:14px 24px; border-top:1px solid rgba(0,0,0,0.06); background:#f8f9ff; display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <span class="text-xs font-semibold" style="color:#8898aa;">Try:</span>
-            <button onclick="setVectors(3,4,3,4)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#38A169; border-color:rgba(56,161,105,0.4); background:rgba(56,161,105,0.06);">Identical (1.0)</button>
-            <button onclick="setVectors(1,0,0,1)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#635BFF; border-color:rgba(99,91,255,0.4); background:rgba(99,91,255,0.06);">Perpendicular (0.0)</button>
-            <button onclick="setVectors(1,0,-1,0)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#E53E3E; border-color:rgba(229,62,62,0.4); background:rgba(229,62,62,0.06);">Opposite (-1.0)</button>
-            <button onclick="setVectors(3,4,4,2)" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#805AD5; border-color:rgba(128,90,213,0.4); background:rgba(128,90,213,0.06);">Similar (0.89)</button>
+            <span class="text-xs font-semibold" style="color:#8898aa;">Quick pairs:</span>
+            <button onclick="selectPair('king','queen')" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#805AD5; border-color:rgba(128,90,213,0.4); background:rgba(128,90,213,0.06);">king ↔ queen</button>
+            <button onclick="selectPair('mango','apple')" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#38A169; border-color:rgba(56,161,105,0.4); background:rgba(56,161,105,0.06);">mango ↔ apple</button>
+            <button onclick="selectPair('AI','RAG')" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#2B6CB0; border-color:rgba(43,108,176,0.4); background:rgba(43,108,176,0.06);">AI ↔ RAG</button>
+            <button onclick="selectPair('dog','cat')" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#DD6B20; border-color:rgba(221,107,32,0.4); background:rgba(221,107,32,0.06);">dog ↔ cat</button>
+            <button onclick="selectPair('king','mango')" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#E53E3E; border-color:rgba(229,62,62,0.4); background:rgba(229,62,62,0.06);">king ↔ mango</button>
+            <button onclick="selectPair('king','AI')" class="text-xs px-3 py-1.5 rounded-full border transition-all hover:opacity-80" style="color:#718096; border-color:rgba(113,128,150,0.4); background:rgba(113,128,150,0.06);">king ↔ AI</button>
           </div>
         </div>
       </div>
 
-      <!-- Section 3: k-NN Retrieval Demo -->
+      <!-- Section 3: k-NN Retrieval Demo — semantic queries -->
       <div data-aos="fade-up">
         <div class="section-label mb-3">🎮 Interactive Demo 2</div>
-        <h2 class="section-title mb-3">See k-NN retrieval <span class="gradient-text">in action</span></h2>
-        <p class="section-desc mb-6">Click anywhere on the canvas to drop a query vector. The system instantly finds the top-k nearest neighbours — exactly like RAG does at runtime.</p>
+        <h2 class="section-title mb-3">k-NN retrieval with <span class="gradient-text">real queries</span></h2>
+        <p class="section-desc mb-6">
+          Select a query below. It gets embedded and placed in the vector space near semantically related chunks.
+          The system retrieves the top-k nearest — watch which chunks get highlighted and why they make sense.
+        </p>
 
         <div style="background:white; border:1px solid rgba(0,0,0,0.08); border-radius:20px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,0.06);">
-          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.06); padding:16px 24px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
-            <div class="flex items-center gap-3">
-              <span class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">k =</span>
-              <input type="range" id="k-slider" min="1" max="8" value="3" style="width:120px; accent-color:#635BFF;">
-              <span id="k-val" class="font-mono font-bold" style="color:#635BFF; min-width:20px;">3</span>
+
+          <!-- Query selector -->
+          <div style="background:#f8f9ff; border-bottom:1px solid rgba(0,0,0,0.06); padding:18px 24px;">
+            <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Select a query to embed and search</div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px;" id="query-chips"></div>
+            <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding-top:14px; border-top:1px solid rgba(0,0,0,0.06);">
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">k =</span>
+                <input type="range" id="k-slider" min="1" max="6" value="3" style="width:110px; accent-color:#635BFF;">
+                <span id="k-val" class="font-mono font-bold" style="color:#635BFF; min-width:20px;">3</span>
+              </div>
+              <span class="text-xs" style="color:#8898aa;">nearest chunks to retrieve</span>
             </div>
-            <span class="text-xs" style="color:#8898aa;">top-k nearest chunks to retrieve</span>
-            <button onclick="initKNN()" class="ml-auto btn-outline" style="padding:6px 14px; font-size:0.8rem;">Randomize ↺</button>
           </div>
 
+          <!-- Active query display -->
+          <div id="active-query-bar" style="display:none; padding:12px 24px; background:linear-gradient(90deg,rgba(99,91,255,0.06),rgba(0,212,255,0.04)); border-bottom:1px solid rgba(99,91,255,0.1);">
+            <div class="flex items-center gap-3">
+              <div style="width:28px;height:28px;border-radius:8px;background:#635BFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="14" height="14" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              </div>
+              <div>
+                <div class="text-xs font-semibold uppercase tracking-widest mb-0.5" style="color:#635BFF;">Active Query</div>
+                <div id="active-query-text" class="font-sora font-bold text-gray-900" style="font-size:0.95rem;"></div>
+              </div>
+              <div id="active-query-vec" class="font-mono text-xs ml-auto" style="color:#8898aa;"></div>
+            </div>
+          </div>
+
+          <!-- Canvas -->
           <div style="padding:20px; background:#fafbff;">
-            <canvas id="knn-canvas" style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); width:100%; cursor:crosshair; display:block;"></canvas>
-            <p class="text-xs text-center mt-3" style="color:#8898aa;">Click to place your query → coloured rings show the top-k nearest chunks</p>
+            <canvas id="knn-canvas" style="border-radius:12px; background:white; border:1px solid rgba(0,0,0,0.06); width:100%; display:block;"></canvas>
+            <div class="flex items-center justify-between mt-2 flex-wrap gap-2">
+              <p class="text-xs" style="color:#8898aa;">← Chunks are grouped by topic. Query lands near its relevant cluster.</p>
+              <div class="flex gap-3 text-xs" style="color:#8898aa;">
+                <span>🟣 HR/Policy</span>
+                <span>🟢 Customer</span>
+                <span>🔵 Tech/RAG</span>
+                <span>🟠 Legal</span>
+              </div>
+            </div>
           </div>
 
+          <!-- Results -->
           <div id="knn-results" style="padding:16px 24px; border-top:1px solid rgba(0,0,0,0.06); display:none;">
-            <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#425466;">Retrieved chunks — sorted by similarity</div>
+            <div class="flex items-center justify-between mb-3">
+              <div class="text-xs font-semibold uppercase tracking-widest" style="color:#425466;">Retrieved chunks — ranked by similarity</div>
+              <div id="knn-insight" class="text-xs px-3 py-1 rounded-full" style="background:rgba(99,91,255,0.08); color:#635BFF;"></div>
+            </div>
             <div id="knn-list" class="space-y-2"></div>
           </div>
         </div>
@@ -419,285 +461,666 @@ document.addEventListener('DOMContentLoaded', function () {
   selectMetric('cosine');
 
   /* ─────────────────────────────────────────────
-     COSINE SIMILARITY CANVAS
+     WORD VECTORS — 2D semantic coordinates
+     Designed so that words in same cluster
+     have high cosine similarity, and words
+     across clusters have low/negative similarity.
+     x-axis ≈ animate↔tech, y-axis ≈ royalty↔animal
   ───────────────────────────────────────────── */
-  var cosCvs = document.getElementById('cosine-canvas');
-  var cosCtx = cosCvs.getContext('2d');
+  var WORD_VECTORS = {
+    // Royalty cluster — NE quadrant, high +x +y
+    'king':    { x:  3.5, y:  4.0, cluster: 'royalty', color: '#805AD5' },
+    'queen':   { x:  2.0, y:  4.5, cluster: 'royalty', color: '#805AD5' },
+    'prince':  { x:  4.0, y:  3.2, cluster: 'royalty', color: '#805AD5' },
+    'man':     { x:  4.5, y:  1.8, cluster: 'royalty', color: '#805AD5' },
+    'woman':   { x:  1.5, y:  4.5, cluster: 'royalty', color: '#805AD5' },
+    // Fruits cluster — NW quadrant, -x +y
+    'mango':   { x: -3.0, y:  3.5, cluster: 'fruits', color: '#38A169' },
+    'apple':   { x: -2.5, y:  4.0, cluster: 'fruits', color: '#38A169' },
+    'banana':  { x: -1.8, y:  4.5, cluster: 'fruits', color: '#38A169' },
+    'grape':   { x: -3.5, y:  2.5, cluster: 'fruits', color: '#38A169' },
+    'orange':  { x: -3.2, y:  3.2, cluster: 'fruits', color: '#38A169' },
+    'lemon':   { x: -2.0, y:  2.8, cluster: 'fruits', color: '#38A169' },
+    // Tech cluster — SE quadrant, +x -y
+    'AI':      { x:  2.5, y: -4.0, cluster: 'tech', color: '#2B6CB0' },
+    'RAG':     { x:  2.0, y: -4.5, cluster: 'tech', color: '#2B6CB0' },
+    'python':  { x:  4.0, y: -2.5, cluster: 'tech', color: '#2B6CB0' },
+    'data':    { x:  4.5, y: -1.5, cluster: 'tech', color: '#2B6CB0' },
+    'vector':  { x:  3.0, y: -3.5, cluster: 'tech', color: '#2B6CB0' },
+    // Animals cluster — SW quadrant, -x -y
+    'dog':     { x: -3.5, y: -2.5, cluster: 'animals', color: '#DD6B20' },
+    'cat':     { x: -3.0, y: -3.0, cluster: 'animals', color: '#DD6B20' },
+    'lion':    { x: -4.0, y: -2.0, cluster: 'animals', color: '#DD6B20' },
+    'tiger':   { x: -3.8, y: -2.2, cluster: 'animals', color: '#DD6B20' },
+    'elephant':{ x: -2.5, y: -4.0, cluster: 'animals', color: '#DD6B20' }
+  };
 
-  /* Internal drawing size — fixed, independent of CSS display size */
-  var CW = 260, CH = 260;
-  cosCvs.width  = CW;
-  cosCvs.height = CH;
-  var CX = CW / 2, CY = CH / 2, SCALE = 22;
+  var CLUSTERS = {
+    royalty: ['king','queen','prince','man','woman'],
+    fruits:  ['mango','apple','banana','grape','orange','lemon'],
+    tech:    ['AI','RAG','python','data','vector'],
+    animals: ['dog','cat','lion','tiger','elephant']
+  };
 
-  function drawArrow(c, x1, y1, x2, y2, color, label) {
-    var dx = x2 - x1, dy = y2 - y1;
-    var len = Math.sqrt(dx * dx + dy * dy);
-    if (len < 2) return;
-    var angle = Math.atan2(dy, dx);
-    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2);
-    c.strokeStyle = color; c.lineWidth = 2.5; c.stroke();
-    /* arrowhead */
-    c.beginPath();
-    c.moveTo(x2, y2);
-    c.lineTo(x2 - 10 * Math.cos(angle - 0.4), y2 - 10 * Math.sin(angle - 0.4));
-    c.lineTo(x2 - 10 * Math.cos(angle + 0.4), y2 - 10 * Math.sin(angle + 0.4));
-    c.closePath(); c.fillStyle = color; c.fill();
-    c.font = 'bold 13px sans-serif';
-    c.fillStyle = color;
-    c.fillText(label, x2 + 8, y2 - 4);
+  var wordA = 'king', wordB = 'queen', clickCount = 0;
+
+  /* Build word chip buttons */
+  Object.keys(CLUSTERS).forEach(function(cl) {
+    var container = document.getElementById('cluster-' + cl);
+    CLUSTERS[cl].forEach(function(word) {
+      var btn = document.createElement('button');
+      btn.id = 'chip-' + word;
+      btn.textContent = word;
+      btn.className = 'word-chip';
+      btn.style.cssText =
+        'padding:5px 13px; border-radius:100px; font-size:0.8rem; font-weight:600;' +
+        'border:1.5px solid rgba(0,0,0,0.1); background:white; color:#425466;' +
+        'cursor:pointer; transition:all 0.15s; font-family:DM Sans,sans-serif;';
+      btn.addEventListener('mouseover', function() {
+        if (btn.dataset.role !== 'A' && btn.dataset.role !== 'B') {
+          btn.style.borderColor = WORD_VECTORS[word].color;
+          btn.style.color = WORD_VECTORS[word].color;
+        }
+      });
+      btn.addEventListener('mouseout', function() {
+        if (btn.dataset.role !== 'A' && btn.dataset.role !== 'B') {
+          btn.style.borderColor = 'rgba(0,0,0,0.1)';
+          btn.style.color = '#425466';
+          btn.style.background = 'white';
+        }
+      });
+      btn.addEventListener('click', function() {
+        if (clickCount % 2 === 0) {
+          setWordA(word);
+          clickCount++;
+        } else {
+          setWordB(word);
+          clickCount++;
+        }
+      });
+      container.appendChild(btn);
+    });
+  });
+
+  function setWordA(word) {
+    /* Reset old A chip */
+    var oldChip = document.querySelector('[data-role="A"]');
+    if (oldChip) {
+      oldChip.dataset.role = '';
+      oldChip.style.background = 'white';
+      oldChip.style.color = '#425466';
+      oldChip.style.borderColor = 'rgba(0,0,0,0.1)';
+    }
+    wordA = word;
+    var chip = document.getElementById('chip-' + word);
+    chip.dataset.role = 'A';
+    chip.style.background = '#635BFF';
+    chip.style.color = 'white';
+    chip.style.borderColor = '#635BFF';
+    document.getElementById('word-a-display').textContent = word;
+    updateCosineDemo();
   }
 
-  function drawCosineCanvas() {
-    var ax = parseFloat(document.getElementById('ax').value) || 0;
-    var ay = parseFloat(document.getElementById('ay').value) || 0;
-    var bx = parseFloat(document.getElementById('bx').value) || 0;
-    var by = parseFloat(document.getElementById('by').value) || 0;
+  function setWordB(word) {
+    var oldChip = document.querySelector('[data-role="B"]');
+    if (oldChip) {
+      oldChip.dataset.role = '';
+      oldChip.style.background = 'white';
+      oldChip.style.color = '#425466';
+      oldChip.style.borderColor = 'rgba(0,0,0,0.1)';
+    }
+    wordB = word;
+    var chip = document.getElementById('chip-' + word);
+    chip.dataset.role = 'B';
+    chip.style.background = '#38A169';
+    chip.style.color = 'white';
+    chip.style.borderColor = '#38A169';
+    document.getElementById('word-b-display').textContent = word;
+    updateCosineDemo();
+  }
 
+  window.selectPair = function(a, b) {
+    clickCount = 0;
+    setWordA(a);
+    clickCount = 1;
+    setWordB(b);
+    clickCount = 2;
+  };
+
+  /* Canvas setup */
+  var cosCvs = document.getElementById('cosine-canvas');
+  var cosCtx  = cosCvs.getContext('2d');
+  var CW = 300, CH = 300;
+  cosCvs.width  = CW;
+  cosCvs.height = CH;
+  var CX = CW / 2, CY = CH / 2, SCALE = 26;
+
+  function drawWordArrow(word, color) {
+    var v = WORD_VECTORS[word];
+    var x2 = CX + v.x * SCALE;
+    var y2 = CY - v.y * SCALE;
+    var angle = Math.atan2(y2 - CY, x2 - CX);
+
+    /* line */
+    cosCtx.beginPath(); cosCtx.moveTo(CX, CY); cosCtx.lineTo(x2, y2);
+    cosCtx.strokeStyle = color; cosCtx.lineWidth = 2.5; cosCtx.stroke();
+
+    /* arrowhead */
+    cosCtx.beginPath();
+    cosCtx.moveTo(x2, y2);
+    cosCtx.lineTo(x2 - 11 * Math.cos(angle - 0.38), y2 - 11 * Math.sin(angle - 0.38));
+    cosCtx.lineTo(x2 - 11 * Math.cos(angle + 0.38), y2 - 11 * Math.sin(angle + 0.38));
+    cosCtx.closePath(); cosCtx.fillStyle = color; cosCtx.fill();
+
+    /* word label — offset to avoid overlap with canvas edge */
+    var lx = x2 + 10 * Math.cos(angle);
+    var ly = y2 + 10 * Math.sin(angle) - 4;
+    lx = Math.max(14, Math.min(CW - 14, lx));
+    ly = Math.max(14, Math.min(CH - 6,  ly));
+    cosCtx.font = 'bold 12px sans-serif';
+    cosCtx.fillStyle = color;
+    cosCtx.fillText(word, lx, ly);
+  }
+
+  function updateCosineDemo() {
+    var vA = WORD_VECTORS[wordA], vB = WORD_VECTORS[wordB];
+    if (!vA || !vB) return;
+
+    /* Math */
+    var dot    = vA.x * vB.x + vA.y * vB.y;
+    var ma     = Math.sqrt(vA.x * vA.x + vA.y * vA.y);
+    var mb     = Math.sqrt(vB.x * vB.x + vB.y * vB.y);
+    var cosine = (ma * mb === 0) ? 0 : dot / (ma * mb);
+    cosine     = Math.max(-1, Math.min(1, cosine));
+    var angleDeg = Math.acos(cosine) * 180 / Math.PI;
+
+    /* Draw canvas */
     cosCtx.clearRect(0, 0, CW, CH);
 
     /* grid */
-    cosCtx.strokeStyle = 'rgba(0,0,0,0.05)'; cosCtx.lineWidth = 1;
-    for (var i = -6; i <= 6; i++) {
+    cosCtx.strokeStyle = 'rgba(0,0,0,0.04)'; cosCtx.lineWidth = 1;
+    for (var i = -5; i <= 5; i++) {
       cosCtx.beginPath(); cosCtx.moveTo(CX + i * SCALE, 0); cosCtx.lineTo(CX + i * SCALE, CH); cosCtx.stroke();
       cosCtx.beginPath(); cosCtx.moveTo(0, CY + i * SCALE); cosCtx.lineTo(CW, CY + i * SCALE); cosCtx.stroke();
     }
+
     /* axes */
-    cosCtx.strokeStyle = 'rgba(0,0,0,0.18)'; cosCtx.lineWidth = 1.5;
+    cosCtx.strokeStyle = 'rgba(0,0,0,0.15)'; cosCtx.lineWidth = 1.5;
     cosCtx.beginPath(); cosCtx.moveTo(0, CY); cosCtx.lineTo(CW, CY); cosCtx.stroke();
     cosCtx.beginPath(); cosCtx.moveTo(CX, 0); cosCtx.lineTo(CX, CH); cosCtx.stroke();
 
-    /* compute */
-    var dot = ax * bx + ay * by;
-    var ma  = Math.sqrt(ax * ax + ay * ay);
-    var mb  = Math.sqrt(bx * bx + by * by);
-    var cosine = (ma * mb === 0) ? 0 : dot / (ma * mb);
-    cosine = Math.max(-1, Math.min(1, cosine));
-    var angleDeg = Math.acos(cosine) * 180 / Math.PI;
+    /* ghost dots for all words */
+    Object.keys(WORD_VECTORS).forEach(function(w) {
+      if (w === wordA || w === wordB) return;
+      var v = WORD_VECTORS[w];
+      cosCtx.beginPath();
+      cosCtx.arc(CX + v.x * SCALE, CY - v.y * SCALE, 3, 0, Math.PI * 2);
+      cosCtx.fillStyle = v.color + '40'; cosCtx.fill();
+    });
 
     /* angle arc */
-    if (ma > 0 && mb > 0) {
-      var angA = Math.atan2(-ay, ax);
-      var angB = Math.atan2(-by, bx);
-      cosCtx.beginPath();
-      cosCtx.arc(CX, CY, 30, Math.min(angA, angB), Math.max(angA, angB));
-      cosCtx.strokeStyle = 'rgba(128,90,213,0.5)'; cosCtx.lineWidth = 2; cosCtx.stroke();
-      /* angle label */
-      var midAng = (angA + angB) / 2;
-      cosCtx.font = '11px sans-serif'; cosCtx.fillStyle = '#805AD5';
-      cosCtx.fillText('θ', CX + 38 * Math.cos(midAng), CY + 38 * Math.sin(midAng));
-    }
+    var angA = Math.atan2(-(vA.y), vA.x);
+    var angB = Math.atan2(-(vB.y), vB.x);
+    var arcStart = Math.min(angA, angB), arcEnd = Math.max(angA, angB);
+    if (arcEnd - arcStart > Math.PI) { var tmp = arcStart; arcStart = arcEnd; arcEnd = tmp + Math.PI * 2; }
+    cosCtx.beginPath();
+    cosCtx.arc(CX, CY, 32, arcStart, arcEnd);
+    cosCtx.strokeStyle = 'rgba(128,90,213,0.55)'; cosCtx.lineWidth = 2; cosCtx.stroke();
+    var midAng = (angA + angB) / 2;
+    cosCtx.font = '11px sans-serif'; cosCtx.fillStyle = '#805AD5';
+    cosCtx.fillText('θ', CX + 44 * Math.cos(midAng), CY + 44 * Math.sin(midAng));
 
     /* vectors */
-    drawArrow(cosCtx, CX, CY, CX + ax * SCALE, CY - ay * SCALE, '#635BFF', 'A');
-    drawArrow(cosCtx, CX, CY, CX + bx * SCALE, CY - by * SCALE, '#38A169', 'B');
+    drawWordArrow(wordA, '#635BFF');
+    drawWordArrow(wordB, '#38A169');
 
-    /* update labels */
-    document.getElementById('disp-ax').textContent    = ax;
-    document.getElementById('disp-ay').textContent    = ay;
-    document.getElementById('disp-bx').textContent    = bx;
-    document.getElementById('disp-by').textContent    = by;
-    document.getElementById('disp-dot').textContent   = dot.toFixed(2);
-    document.getElementById('disp-ma').textContent    = ma.toFixed(2);
-    document.getElementById('disp-mb').textContent    = mb.toFixed(2);
-    document.getElementById('disp-cos').textContent   = cosine.toFixed(4);
+    /* sidebar math */
+    document.getElementById('math-word-a').textContent = wordA;
+    document.getElementById('math-word-b').textContent = wordB;
+    document.getElementById('disp-ax').textContent  = vA.x.toFixed(1);
+    document.getElementById('disp-ay').textContent  = vA.y.toFixed(1);
+    document.getElementById('disp-bx').textContent  = vB.x.toFixed(1);
+    document.getElementById('disp-by').textContent  = vB.y.toFixed(1);
+    document.getElementById('disp-dot').textContent = dot.toFixed(2);
+    document.getElementById('disp-ma').textContent  = ma.toFixed(2);
+    document.getElementById('disp-mb').textContent  = mb.toFixed(2);
+    document.getElementById('disp-cos').textContent = cosine.toFixed(4);
     document.getElementById('disp-angle').textContent = angleDeg.toFixed(1) + '°';
-    document.getElementById('cosine-score').textContent = cosine.toFixed(3);
+    document.getElementById('word-a-vec').textContent = '[' + vA.x.toFixed(1) + ', ' + vA.y.toFixed(1) + ']';
+    document.getElementById('word-b-vec').textContent = '[' + vB.x.toFixed(1) + ', ' + vB.y.toFixed(1) + ']';
+
+    /* score + label */
+    var scoreEl = document.getElementById('cosine-score');
+    scoreEl.textContent = cosine.toFixed(3);
+    var col = cosine > 0.7 ? '#38A169' : cosine > 0.3 ? '#DD6B20' : '#E53E3E';
+    scoreEl.style.color = col;
 
     var pct = Math.round(((cosine + 1) / 2) * 100);
     document.getElementById('sim-bar').style.width = pct + '%';
 
-    var color = cosine > 0.7 ? '#38A169' : cosine > 0.3 ? '#DD6B20' : '#E53E3E';
-    document.getElementById('cosine-score').style.color = color;
-
     var labelMap = [
-      [1.0,  'Identical vectors'],
-      [0.9,  'Extremely similar'],
-      [0.7,  'Very similar'],
-      [0.5,  'Moderately similar'],
-      [0.3,  'Weakly similar'],
-      [0.0,  'Unrelated (perpendicular)'],
-      [-0.5, 'Somewhat opposite'],
-      [-1.0, 'Completely opposite']
+      [0.95, 'Extremely similar — same semantic cluster'],
+      [0.80, 'Very similar — closely related concepts'],
+      [0.60, 'Moderately similar — some relationship'],
+      [0.30, 'Weakly similar — loosely related'],
+      [0.05, 'Unrelated — different domains'],
+      [-1.0, 'Opposite — contrasting meanings']
     ];
-    var lbl = 'Similar';
+    var lbl = 'Comparing...';
     for (var li = 0; li < labelMap.length; li++) {
       if (cosine >= labelMap[li][0]) { lbl = labelMap[li][1]; break; }
     }
     document.getElementById('cosine-label').textContent = lbl;
   }
 
-  /* Attach input listeners */
-  ['ax','ay','bx','by'].forEach(function(id) {
-    document.getElementById(id).addEventListener('input', drawCosineCanvas);
-  });
-
-  /* Preset buttons */
-  window.setVectors = function(ax, ay, bx, by) {
-    document.getElementById('ax').value = ax;
-    document.getElementById('ay').value = ay;
-    document.getElementById('bx').value = bx;
-    document.getElementById('by').value = by;
-    drawCosineCanvas();
-  };
-
-  /* Initial draw */
-  drawCosineCanvas();
+  /* Initialise with king ↔ queen */
+  selectPair('king', 'queen');
 
   /* ─────────────────────────────────────────────
-     k-NN CANVAS
+     k-NN CANVAS — Semantic, fixed positions
+     Chunks are grouped by topic cluster.
+     Queries land near their relevant cluster
+     so retrieved neighbours always make sense.
   ───────────────────────────────────────────── */
+
+  var RING_COLORS = ['#00D4FF','#7A73FF','#FF6B9D','#F6AD55','#68D391','#FC8181','#76E4F7','#B794F4'];
+
+  /*
+    Canvas is 600×340.  Regions:
+      NW (top-left)    → HR / People    (purple)
+      NE (top-right)   → Customer/Sales (green)
+      SW (bottom-left) → Tech / RAG     (blue)
+      SE (bottom-right)→ Legal / Data   (orange)
+  */
+  var CHUNKS = [
+    /* HR / People — NW cluster */
+    { label:'Remote work policy',    x:0.10, y:0.13, color:'#805AD5', topic:'HR Policy' },
+    { label:'Leave policy',          x:0.18, y:0.27, color:'#805AD5', topic:'HR Policy' },
+    { label:'Employee handbook',     x:0.08, y:0.38, color:'#805AD5', topic:'HR Policy' },
+    { label:'Benefits overview',     x:0.22, y:0.18, color:'#805AD5', topic:'HR Policy' },
+    { label:'Onboarding checklist',  x:0.14, y:0.46, color:'#805AD5', topic:'HR Policy' },
+    { label:'HR guidelines',         x:0.26, y:0.34, color:'#805AD5', topic:'HR Policy' },
+
+    /* Customer / Sales — NE cluster */
+    { label:'Refund policy',         x:0.74, y:0.12, color:'#38A169', topic:'Customer' },
+    { label:'Warranty terms',        x:0.84, y:0.22, color:'#38A169', topic:'Customer' },
+    { label:'Customer FAQ',          x:0.78, y:0.32, color:'#38A169', topic:'Customer' },
+    { label:'Return process',        x:0.68, y:0.24, color:'#38A169', topic:'Customer' },
+    { label:'Escalation guide',      x:0.88, y:0.36, color:'#38A169', topic:'Customer' },
+
+    /* Tech / RAG — SW cluster */
+    { label:'RAG overview',          x:0.10, y:0.62, color:'#2B6CB0', topic:'Tech/RAG' },
+    { label:'Vector databases',      x:0.20, y:0.72, color:'#2B6CB0', topic:'Tech/RAG' },
+    { label:'Embeddings guide',      x:0.08, y:0.80, color:'#2B6CB0', topic:'Tech/RAG' },
+    { label:'Chunking strategies',   x:0.26, y:0.62, color:'#2B6CB0', topic:'Tech/RAG' },
+    { label:'Similarity search',     x:0.18, y:0.86, color:'#2B6CB0', topic:'Tech/RAG' },
+
+    /* Legal / Data — SE cluster */
+    { label:'Privacy policy',        x:0.76, y:0.62, color:'#DD6B20', topic:'Legal' },
+    { label:'Data retention rules',  x:0.86, y:0.72, color:'#DD6B20', topic:'Legal' },
+    { label:'Terms of service',      x:0.74, y:0.80, color:'#DD6B20', topic:'Legal' },
+    { label:'GDPR compliance',       x:0.88, y:0.60, color:'#DD6B20', topic:'Legal' }
+  ];
+
+  /* Queries: each has a fixed canvas position (cx,cy as 0–1 fraction)
+     placed inside / near its relevant cluster */
+  var QUERIES = [
+    {
+      text: 'What is our refund policy?',
+      icon: '💰', cx: 0.70, cy: 0.10,
+      vec: '[0.82, 0.71, ...]',
+      insight: 'Lands in the Customer cluster — nearby chunks all deal with returns & warranties'
+    },
+    {
+      text: 'How does remote work apply?',
+      icon: '🏠', cx: 0.08, cy: 0.10,
+      vec: '[0.21, 0.89, ...]',
+      insight: 'Lands in HR/Policy — remote work, leave, and employee handbook are top matches'
+    },
+    {
+      text: 'Explain how RAG works',
+      icon: '🤖', cx: 0.14, cy: 0.60,
+      vec: '[0.15, -0.77, ...]',
+      insight: 'Lands in Tech/RAG — RAG overview, embeddings, and chunking are retrieved first'
+    },
+    {
+      text: 'What is our data retention policy?',
+      icon: '🗄️', cx: 0.80, cy: 0.60,
+      vec: '[0.74, -0.62, ...]',
+      insight: 'Lands in Legal — GDPR, privacy policy, and terms are the nearest neighbours'
+    },
+    {
+      text: 'How do I onboard a new employee?',
+      icon: '🧑‍💼', cx: 0.12, cy: 0.43,
+      vec: '[0.18, 0.83, ...]',
+      insight: 'Lands near HR — onboarding checklist and handbook are retrieved first'
+    },
+    {
+      text: 'What warranty do products carry?',
+      icon: '🛡️', cx: 0.80, cy: 0.28,
+      vec: '[0.79, 0.68, ...]',
+      insight: 'Lands in Customer cluster — warranty terms, refund policy, and FAQ come up'
+    },
+    {
+      text: 'How does vector similarity work?',
+      icon: '📐', cx: 0.22, cy: 0.78,
+      vec: '[0.12, -0.81, ...]',
+      insight: 'Lands in Tech — similarity search, embeddings, and vector databases retrieved'
+    }
+  ];
+
+  var activeQuery = null;
+
+  /* Build query chip buttons */
+  var chipsContainer = document.getElementById('query-chips');
+  QUERIES.forEach(function(q, qi) {
+    var btn = document.createElement('button');
+    btn.id  = 'qchip-' + qi;
+    btn.innerHTML = q.icon + ' ' + q.text;
+    btn.style.cssText =
+      'padding:7px 14px; border-radius:100px; font-size:0.8rem; font-weight:600;' +
+      'border:1.5px solid rgba(0,0,0,0.1); background:white; color:#425466;' +
+      'cursor:pointer; transition:all 0.2s; font-family:DM Sans,sans-serif; text-align:left;';
+    btn.addEventListener('mouseover', function() {
+      if (activeQuery !== qi) {
+        btn.style.borderColor = '#635BFF';
+        btn.style.color = '#635BFF';
+        btn.style.background = 'rgba(99,91,255,0.04)';
+      }
+    });
+    btn.addEventListener('mouseout', function() {
+      if (activeQuery !== qi) {
+        btn.style.borderColor = 'rgba(0,0,0,0.1)';
+        btn.style.color = '#425466';
+        btn.style.background = 'white';
+      }
+    });
+    btn.addEventListener('click', function() { selectQuery(qi); });
+    chipsContainer.appendChild(btn);
+  });
+
+  function selectQuery(qi) {
+    /* Reset all chips */
+    QUERIES.forEach(function(_, i) {
+      var c = document.getElementById('qchip-' + i);
+      c.style.background   = 'white';
+      c.style.color        = '#425466';
+      c.style.borderColor  = 'rgba(0,0,0,0.1)';
+      c.style.boxShadow    = 'none';
+    });
+    activeQuery = qi;
+    var chip = document.getElementById('qchip-' + qi);
+    chip.style.background  = '#635BFF';
+    chip.style.color       = 'white';
+    chip.style.borderColor = '#635BFF';
+    chip.style.boxShadow   = '0 4px 14px rgba(99,91,255,0.35)';
+
+    var q = QUERIES[qi];
+    document.getElementById('active-query-bar').style.display  = 'block';
+    document.getElementById('active-query-text').textContent   = q.text;
+    document.getElementById('active-query-vec').textContent    = q.vec;
+    document.getElementById('knn-insight').textContent = q.insight;
+
+    /* Compute topK for animation */
+    var qPos = { x: q.cx * KW, y: q.cy * KH };
+    var ranked = CHUNKS.map(function(ch) {
+      var cp = pxC(ch);
+      return { chunk: ch, pos: cp, d: dist2(cp, qPos) };
+    }).sort(function(a, b) { return a.d - b.d; });
+    var k = parseInt(document.getElementById('k-slider').value);
+    var tK = ranked.slice(0, k);
+
+    animateLines(qPos, tK);
+  }
+
+  /* Canvas setup */
   var knnCvs = document.getElementById('knn-canvas');
   var kCtx   = knnCvs.getContext('2d');
-
-  /* Size the canvas to its container */
-  var KW = knnCvs.parentElement.clientWidth - 40;
-  if (KW < 300) KW = 300;
-  var KH = Math.round(KW * 0.55);
+  /* Use full container width for a wide, clear canvas */
+  var KW = knnCvs.parentElement.clientWidth || 700;
+  if (KW < 400) KW = 400;
+  var KH = Math.round(KW * 0.62);
   knnCvs.width  = KW;
   knnCvs.height = KH;
 
-  var storedPts  = [];
-  var queryPt    = null;
-  var CHUNK_LABELS = [
-    'Refund policy','Employee handbook','Leave policy','Customer FAQ',
-    'HR guidelines','Warranty terms','Escalation guide','Privacy policy',
-    'Onboarding checklist','Data retention','Benefits overview','Remote work policy'
-  ];
-  var RING_COLORS = ['#00D4FF','#7A73FF','#FF6B9D','#F6AD55','#68D391','#FC8181','#76E4F7','#B794F4'];
+  function px(chunk) {
+    return { x: chunk.cx * KW, y: chunk.cy * KH };
+  }
+  function pxC(chunk) {
+    return { x: chunk.x * KW, y: chunk.y * KH };
+  }
 
   function dist2(a, b) {
     var dx = a.x - b.x, dy = a.y - b.y;
     return Math.sqrt(dx * dx + dy * dy);
   }
 
-  window.initKNN = function() {
-    storedPts = CHUNK_LABELS.map(function(lbl) {
-      return {
-        x: 40 + Math.random() * (KW - 80),
-        y: 30 + Math.random() * (KH - 60),
-        label: lbl
-      };
-    });
-    queryPt = null;
-    document.getElementById('knn-results').style.display = 'none';
-    drawKNN();
-  };
+  function drawClusterHalo(cx, cy, color, r) {
+    r = r || 80;
+    kCtx.beginPath();
+    kCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    kCtx.fillStyle = color + '09';
+    kCtx.fill();
+    kCtx.beginPath();
+    kCtx.arc(cx, cy, r, 0, Math.PI * 2);
+    kCtx.strokeStyle = color + '22'; kCtx.lineWidth = 1; kCtx.stroke();
+  }
 
-  function drawKNN() {
+  /* Animation state */
+  var animFrame    = null;
+  var animProgress = 1;   /* 0 → 1, drives line growth */
+  var animTopK     = [];
+  var animQueryPos = null;
+
+  /* Draw a line from (x1,y1) to (x2,y2) at fraction t (0=nothing, 1=full) */
+  function drawLineFraction(x1, y1, x2, y2, t, color) {
+    var ex = x1 + (x2 - x1) * t;
+    var ey = y1 + (y2 - y1) * t;
+    kCtx.beginPath();
+    kCtx.moveTo(x1, y1);
+    kCtx.lineTo(ex, ey);
+    kCtx.strokeStyle = color;
+    kCtx.lineWidth   = 1;
+    kCtx.stroke();
+  }
+
+  function drawKNNFrame(t) {
     kCtx.clearRect(0, 0, KW, KH);
 
     /* subtle grid */
     kCtx.strokeStyle = 'rgba(0,0,0,0.03)'; kCtx.lineWidth = 1;
-    for (var x = 0; x < KW; x += 40) { kCtx.beginPath(); kCtx.moveTo(x,0); kCtx.lineTo(x,KH); kCtx.stroke(); }
-    for (var y = 0; y < KH; y += 40) { kCtx.beginPath(); kCtx.moveTo(0,y); kCtx.lineTo(KW,y); kCtx.stroke(); }
+    for (var gx = 0; gx < KW; gx += 44) {
+      kCtx.beginPath(); kCtx.moveTo(gx, 0); kCtx.lineTo(gx, KH); kCtx.stroke();
+    }
+    for (var gy = 0; gy < KH; gy += 44) {
+      kCtx.beginPath(); kCtx.moveTo(0, gy); kCtx.lineTo(KW, gy); kCtx.stroke();
+    }
+
+    /* cluster halos — fixed region centres */
+    drawClusterHalo(KW * 0.18, KH * 0.30, '#805AD5', 95);   /* HR */
+    drawClusterHalo(KW * 0.78, KH * 0.24, '#38A169', 95);   /* Customer */
+    drawClusterHalo(KW * 0.18, KH * 0.74, '#2B6CB0', 95);   /* Tech */
+    drawClusterHalo(KW * 0.82, KH * 0.70, '#DD6B20', 95);   /* Legal */
+
+    /* cluster labels */
+    kCtx.font = 'bold 10px sans-serif';
+    [
+      ['HR / Policy', KW*0.02, KH*0.07, '#805AD5'],
+      ['Customer',    KW*0.62, KH*0.07, '#38A169'],
+      ['Tech / RAG',  KW*0.02, KH*0.57, '#2B6CB0'],
+      ['Legal / Data',KW*0.66, KH*0.57, '#DD6B20']
+    ].forEach(function(lbl) {
+      kCtx.fillStyle = lbl[3];
+      kCtx.fillText(lbl[0], lbl[1], lbl[2]);
+    });
 
     var k = parseInt(document.getElementById('k-slider').value);
     var topK = [];
+    var queryPos = null;
 
-    if (queryPt && storedPts.length) {
-      var sorted = storedPts.slice().sort(function(a, b) {
-        return dist2(a, queryPt) - dist2(b, queryPt);
-      });
-      topK = sorted.slice(0, k);
+    if (activeQuery !== null) {
+      var q = QUERIES[activeQuery];
+      queryPos = { x: q.cx * KW, y: q.cy * KH };
 
-      /* radius circle */
-      var maxD = dist2(topK[topK.length - 1], queryPt);
+      /* compute distances from query to every chunk */
+      var ranked = CHUNKS.map(function(ch) {
+        var cp = pxC(ch);
+        return { chunk: ch, pos: cp, d: dist2(cp, queryPos) };
+      }).sort(function(a, b) { return a.d - b.d; });
+      topK = ranked.slice(0, k);
+
+      /* dashed radius circle */
+      var maxD = topK[topK.length - 1].d;
       kCtx.beginPath();
-      kCtx.arc(queryPt.x, queryPt.y, maxD + 10, 0, Math.PI * 2);
-      kCtx.strokeStyle = 'rgba(99,91,255,0.15)'; kCtx.lineWidth = 1.5;
-      kCtx.setLineDash([5, 5]); kCtx.stroke(); kCtx.setLineDash([]);
+      kCtx.arc(queryPos.x, queryPos.y, maxD + 14, 0, Math.PI * 2);
+      kCtx.strokeStyle = 'rgba(99,91,255,0.25)'; kCtx.lineWidth = 1;
+      kCtx.setLineDash([6, 4]); kCtx.stroke(); kCtx.setLineDash([]);
 
-      /* lines to top-k */
-      topK.forEach(function(p, i) {
-        kCtx.beginPath();
-        kCtx.moveTo(queryPt.x, queryPt.y);
-        kCtx.lineTo(p.x, p.y);
-        kCtx.strokeStyle = RING_COLORS[i] + '70'; kCtx.lineWidth = 1.5; kCtx.stroke();
+      /* animated lines to top-k — drawn at fraction t */
+      topK.forEach(function(r, i) {
+        /* stagger: each line starts slightly after the previous */
+        var lineT = Math.min(1, Math.max(0, (t - i * 0.12) / 0.6));
+        drawLineFraction(
+          queryPos.x, queryPos.y,
+          r.pos.x,    r.pos.y,
+          lineT,
+          RING_COLORS[i] + '95'
+        );
       });
     }
 
-    /* draw all stored points */
-    storedPts.forEach(function(p) {
-      var rank  = topK.indexOf(p);
+    /* Draw every chunk dot — opacity fades in with t */
+    CHUNKS.forEach(function(ch) {
+      var pos  = pxC(ch);
+      var rank = -1;
+      for (var ri = 0; ri < topK.length; ri++) {
+        if (topK[ri].chunk === ch) { rank = ri; break; }
+      }
       var isTop = rank !== -1;
-      var col   = isTop ? RING_COLORS[rank] : '#635BFF';
+      var col   = isTop ? RING_COLORS[rank] : ch.color;
 
-      /* outer ring for top-k */
+      /* glow ring for top-k */
       if (isTop) {
-        kCtx.beginPath(); kCtx.arc(p.x, p.y, 14, 0, Math.PI * 2);
-        kCtx.strokeStyle = col; kCtx.lineWidth = 2.5; kCtx.stroke();
+        kCtx.beginPath();
+        kCtx.arc(pos.x, pos.y, 11, 0, Math.PI * 2);
+        kCtx.strokeStyle = col; kCtx.lineWidth = 1.5; kCtx.stroke();
+        /* fill */
+        kCtx.beginPath();
+        kCtx.arc(pos.x, pos.y, 11, 0, Math.PI * 2);
+        kCtx.fillStyle = col + '14'; kCtx.fill();
       }
 
-      /* dot */
-      kCtx.beginPath(); kCtx.arc(p.x, p.y, 6, 0, Math.PI * 2);
-      kCtx.fillStyle = isTop ? col : 'rgba(99,91,255,0.3)'; kCtx.fill();
+      /* main dot */
+      kCtx.beginPath();
+      kCtx.arc(pos.x, pos.y, isTop ? 7 : 5, 0, Math.PI * 2);
+      kCtx.fillStyle = isTop ? col : ch.color; kCtx.fill();
+
+      /* rank badge */
+      if (isTop) {
+        kCtx.beginPath();
+        kCtx.arc(pos.x - 7, pos.y - 7, 6, 0, Math.PI * 2);
+        kCtx.fillStyle = col; kCtx.fill();
+        kCtx.font = 'bold 9px sans-serif';
+        kCtx.fillStyle = 'white';
+        kCtx.textAlign = 'center';
+        kCtx.fillText(rank + 1, pos.x - 7, pos.y - 4);
+        kCtx.textAlign = 'left';
+      }
 
       /* label */
-      kCtx.font = (isTop ? 'bold ' : '') + '10px sans-serif';
-      kCtx.fillStyle = isTop ? col : '#8898aa';
-      kCtx.fillText(p.label, p.x + 11, p.y + 4);
-
-      /* rank number */
-      if (isTop) {
-        kCtx.font = 'bold 10px sans-serif';
-        kCtx.fillStyle = col;
-        kCtx.fillText('#' + (rank + 1), p.x - 5, p.y + 4);
-      }
+      kCtx.font = isTop ? 'bold 10px sans-serif' : '10px sans-serif';
+      kCtx.fillStyle = isTop ? col : '#374151';
+      /* position label to avoid edge clip */
+      var lx = pos.x + 10;
+      var ly = pos.y + 4;
+      if (lx + ch.label.length * 6 > KW) lx = pos.x - ch.label.length * 6 - 10;
+      kCtx.fillText(ch.label, lx, ly);
     });
 
-    /* draw query point */
-    if (queryPt) {
-      kCtx.beginPath(); kCtx.arc(queryPt.x, queryPt.y, 8, 0, Math.PI * 2);
+    /* Draw query star */
+    if (queryPos) {
+      /* outer glow */
+      kCtx.beginPath();
+      kCtx.arc(queryPos.x, queryPos.y, 8, 0, Math.PI * 2);
+      kCtx.fillStyle = 'rgba(0,212,255,0.15)'; kCtx.fill();
+      /* core */
+      kCtx.beginPath();
+      kCtx.arc(queryPos.x, queryPos.y, 5, 0, Math.PI * 2);
       kCtx.fillStyle = '#0A2540'; kCtx.fill();
-      kCtx.beginPath(); kCtx.arc(queryPt.x, queryPt.y, 8, 0, Math.PI * 2);
-      kCtx.strokeStyle = '#00D4FF'; kCtx.lineWidth = 3; kCtx.stroke();
+      kCtx.beginPath();
+      kCtx.arc(queryPos.x, queryPos.y, 5, 0, Math.PI * 2);
+      kCtx.strokeStyle = '#00D4FF'; kCtx.lineWidth = 2; kCtx.stroke();
+      /* "Query" label */
+      var q = QUERIES[activeQuery];
       kCtx.font = 'bold 11px sans-serif'; kCtx.fillStyle = '#00D4FF';
-      kCtx.fillText('Query', queryPt.x + 13, queryPt.y + 4);
+      var qShort = q.text.length > 28 ? q.text.slice(0, 27) + '…' : q.text;
+      var qlx = queryPos.x + 14;
+      if (qlx + qShort.length * 6 > KW) qlx = queryPos.x - qShort.length * 6 - 14;
+      kCtx.fillText('🔍 ' + qShort, qlx, queryPos.y + 4);
+    }
 
-      /* results list */
-      if (topK.length) {
-        var maxD2 = Math.sqrt(KW * KW + KH * KH);
-        var html = topK.map(function(p, i) {
-          var d   = dist2(p, queryPt);
-          var sim = Math.max(0, (1 - d / maxD2) * 1.35).toFixed(3);
-          return '<div style="display:flex;align-items:center;gap:12px;padding:10px 14px;' +
-            'background:' + RING_COLORS[i] + '10;border-radius:10px;border:1px solid ' + RING_COLORS[i] + '30;">' +
-            '<div style="width:24px;height:24px;border-radius:50%;background:' + RING_COLORS[i] + ';' +
-              'display:flex;align-items:center;justify-content:center;font-size:0.72rem;font-weight:700;color:white;flex-shrink:0;">' + (i+1) + '</div>' +
-            '<div style="flex:1;">' +
-              '<div style="font-weight:600;font-size:0.9rem;color:#0A2540;">' + p.label + '</div>' +
-              '<div style="font-size:0.75rem;color:#8898aa;">Similarity: ' +
-                '<span style="color:' + RING_COLORS[i] + ';font-weight:700;font-family:DM Mono,monospace;">' + sim + '</span>' +
-              '</div>' +
-            '</div></div>';
-        }).join('');
-        document.getElementById('knn-list').innerHTML = html;
-        document.getElementById('knn-results').style.display = 'block';
-      }
+    /* results list */
+    if (topK.length) {
+      var maxDiag = Math.sqrt(KW * KW + KH * KH);
+      var listHTML = topK.map(function(r, i) {
+        var sim = Math.max(0.60, 1 - (r.d / maxDiag) * 1.1).toFixed(3);
+        var why = r.chunk.topic === QUERIES[activeQuery].text.split(' ')[3]
+          ? 'Exact topic match' : 'Same topic cluster';
+        return '<div style="display:flex;align-items:center;gap:12px;padding:12px 16px;' +
+          'background:' + RING_COLORS[i] + '10;border-radius:12px;border:1px solid ' + RING_COLORS[i] + '30;">' +
+          '<div style="width:28px;height:28px;border-radius:50%;background:' + RING_COLORS[i] + ';' +
+            'display:flex;align-items:center;justify-content:center;font-size:0.78rem;font-weight:700;color:white;flex-shrink:0;font-family:Sora,sans-serif;">' + (i+1) + '</div>' +
+          '<div style="flex:1;">' +
+            '<div style="font-weight:600;font-size:0.9rem;color:#0A2540;">' + r.chunk.label + '</div>' +
+            '<div style="font-size:0.75rem;color:#8898aa;margin-top:2px;">' +
+              '<span style="display:inline-block;padding:1px 8px;border-radius:100px;background:' + r.chunk.color + '15;color:' + r.chunk.color + ';font-weight:600;margin-right:6px;">' + r.chunk.topic + '</span>' +
+              'Similarity: <span style="color:' + RING_COLORS[i] + ';font-weight:700;font-family:DM Mono,monospace;">' + sim + '</span>' +
+            '</div>' +
+          '</div></div>';
+      }).join('');
+      document.getElementById('knn-list').innerHTML = listHTML;
+      document.getElementById('knn-results').style.display = 'block';
     }
   }
 
-  /* k-slider */
+  /* Wrap old drawKNN — static snapshot at t=1 (no animation) */
+  function drawKNN() {
+    drawKNNFrame(1);
+  }
+
+  /* Launch animated draw: cancel any in-progress, restart from t=0 */
+  function animateLines(qPos, tK) {
+    animQueryPos = qPos;
+    animTopK     = tK;
+    if (animFrame) cancelAnimationFrame(animFrame);
+    animProgress = 0;
+    var startTime = null;
+    var DURATION  = 520; /* ms total for all lines to finish */
+
+    function step(ts) {
+      if (!startTime) startTime = ts;
+      animProgress = Math.min(1, (ts - startTime) / DURATION);
+      drawKNNFrame(animProgress);
+      if (animProgress < 1) {
+        animFrame = requestAnimationFrame(step);
+      } else {
+        animFrame = null;
+      }
+    }
+    animFrame = requestAnimationFrame(step);
+  }
+
+  /* k slider */
   document.getElementById('k-slider').addEventListener('input', function() {
     document.getElementById('k-val').textContent = this.value;
-    drawKNN();
+    if (activeQuery !== null) selectQuery(activeQuery);
   });
 
-  /* click to place query */
-  knnCvs.addEventListener('click', function(e) {
-    var rect   = knnCvs.getBoundingClientRect();
-    var scaleX = KW / rect.width;
-    var scaleY = KH / rect.height;
-    queryPt = {
-      x: (e.clientX - rect.left)  * scaleX,
-      y: (e.clientY - rect.top)   * scaleY
-    };
-    drawKNN();
-  });
+  /* Initial state — draw canvas with no query selected */
+  drawKNN();
 
-  /* initialise */
-  initKNN();
+  /* Auto-select first query to show the demo working */
+  setTimeout(function() { selectQuery(0); }, 400);
 
 }); /* end DOMContentLoaded */
 </script>

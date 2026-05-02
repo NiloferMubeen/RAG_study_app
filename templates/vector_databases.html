@@ -73,17 +73,46 @@
         <div class="section-label mb-3">Under the Hood</div>
         <h2 class="section-title mb-5">What actually happens <span class="gradient-text">inside?</span></h2>
 
-        <!-- Animated storage visual -->
-        <div style="background:#0A2540; border-radius:20px; padding:28px; margin-bottom:24px; overflow:hidden; position:relative;">
-          <div style="position:absolute;top:-30px;right:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(99,91,255,0.2) 0%,transparent 70%);"></div>
-          <div class="text-xs font-semibold uppercase tracking-widest mb-5" style="color:#635BFF;">Vector Storage Visualization</div>
-          <div style="display:grid; grid-template-columns: repeat(8,1fr); gap:4px; margin-bottom:16px;" id="vector-grid">
+        <!-- ── Vector DB Search Demo ───────────────────── -->
+        <div style="background:#0A2540; border-radius:20px; padding:24px; margin-bottom:24px; overflow:hidden; position:relative;">
+          <div style="position:absolute;top:-30px;right:-30px;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,rgba(99,91,255,0.2) 0%,transparent 70%);pointer-events:none;"></div>
+
+          <!-- Step 1: pick query -->
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Step 1 — Choose a search query</div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:18px;" id="vdb-query-chips"></div>
+
+          <!-- Active query display -->
+          <div id="vdb-active-query" style="display:none; background:rgba(99,91,255,0.12); border:1px solid rgba(99,91,255,0.3); border-radius:10px; padding:10px 16px; margin-bottom:18px; display:none;">
+            <div class="flex items-center gap-3">
+              <div style="width:24px;height:24px;border-radius:6px;background:#635BFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="12" height="12" fill="none" stroke="white" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path stroke-linecap="round" d="M21 21l-4.35-4.35"/></svg>
+              </div>
+              <div>
+                <div class="text-xs" style="color:#7A73FF; margin-bottom:2px;">Query being embedded → vector → searching 20 stored chunks…</div>
+                <div id="vdb-query-text" class="font-sora font-bold text-white" style="font-size:0.9rem;"></div>
+              </div>
+            </div>
           </div>
-          <div style="display:flex; gap:16px; align-items:center; flex-wrap:wrap;">
-            <div class="flex items-center gap-2"><div style="width:12px;height:12px;border-radius:3px;background:#635BFF;"></div><span class="text-xs" style="color:#8898aa;">Stored vector</span></div>
-            <div class="flex items-center gap-2"><div style="width:12px;height:12px;border-radius:3px;background:#00D4FF;"></div><span class="text-xs" style="color:#8898aa;">Query vector</span></div>
-            <div class="flex items-center gap-2"><div style="width:12px;height:12px;border-radius:3px;background:#FF6B9D;"></div><span class="text-xs" style="color:#8898aa;">Top-k results</span></div>
-            <button onclick="animateSearch()" class="ml-auto btn-primary" style="padding:7px 16px; font-size:0.8rem;">Run Search ▶</button>
+
+          <!-- Step 2: chunk grid -->
+          <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#635BFF;">Step 2 — Chunks stored in vector DB (hover for details)</div>
+          <div id="vdb-chunk-grid" style="display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; margin-bottom:16px;"></div>
+
+          <!-- Legend + action -->
+          <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; padding-top:12px; border-top:1px solid rgba(255,255,255,0.08);">
+            <div class="flex items-center gap-2"><div style="width:11px;height:11px;border-radius:3px;background:#635BFF55;border:1px solid #635BFF;"></div><span class="text-xs" style="color:#8898aa;">Stored chunk</span></div>
+            <div class="flex items-center gap-2"><div style="width:11px;height:11px;border-radius:3px;background:#38A169;"></div><span class="text-xs" style="color:#8898aa;">High match (retrieved)</span></div>
+            <div class="flex items-center gap-2"><div style="width:11px;height:11px;border-radius:3px;background:#DD6B20;"></div><span class="text-xs" style="color:#8898aa;">Partial match</span></div>
+            <div class="flex items-center gap-2"><div style="width:11px;height:11px;border-radius:3px;background:#E53E3E33;border:1px solid #E53E3E55;"></div><span class="text-xs" style="color:#8898aa;">Low similarity</span></div>
+            <div id="vdb-run-btn" style="display:none;" class="ml-auto">
+              <button onclick="runVDBSearch()" class="btn-primary" style="padding:7px 16px; font-size:0.8rem;">🔍 Run Search ▶</button>
+            </div>
+          </div>
+
+          <!-- Results -->
+          <div id="vdb-results" style="display:none; margin-top:16px; padding-top:16px; border-top:1px solid rgba(255,255,255,0.08);">
+            <div class="text-xs font-semibold uppercase tracking-widest mb-3" style="color:#38A169;">Step 3 — Top-k retrieved (returned to LLM as context)</div>
+            <div id="vdb-results-list" style="display:flex; flex-direction:column; gap:8px;"></div>
           </div>
         </div>
 
@@ -344,42 +373,317 @@ results = vectorstore.<span class="func">similarity_search</span>(<span class="s
 <script>
 function toggleReveal(h){const b=h.nextElementSibling,o=b.classList.contains('open');document.querySelectorAll('.reveal-card-body').forEach(x=>x.classList.remove('open'));document.querySelectorAll('.reveal-card-header').forEach(x=>x.classList.remove('active'));if(!o){b.classList.add('open');h.classList.add('active');}}
 
-/* Vector Grid Animation */
-const grid = document.getElementById('vector-grid');
-const COLS = 8, ROWS = 6;
-let cells = [], queryIdx = -1, resultIdxs = [];
+/* ─────────────────────────────────────────────────
+   VECTOR DB SEARCH DEMO
+   20 real document chunks stored in the vector DB.
+   Each query has pre-computed similarity scores.
+   Shows high / partial / low matches per chunk.
+───────────────────────────────────────────────── */
+(function() {
 
-function buildGrid(){
-  grid.innerHTML='';
-  cells=[];
-  for(let i=0;i<COLS*ROWS;i++){
-    const d=document.createElement('div');
-    d.style.cssText='height:28px;border-radius:5px;background:rgba(99,91,255,0.25);transition:all 0.35s;cursor:default;';
-    d.title='Vector '+i;
-    grid.appendChild(d);
-    cells.push(d);
-  }
-}
+  /* 20 document chunks stored in the DB */
+  var CHUNKS = [
+    /* HR / Policy */
+    { id:'c1',  label:'Remote work policy',      topic:'HR',       icon:'🏠' },
+    { id:'c2',  label:'Employee leave rules',     topic:'HR',       icon:'📋' },
+    { id:'c3',  label:'Onboarding checklist',     topic:'HR',       icon:'🧑‍💼' },
+    { id:'c4',  label:'Benefits overview',        topic:'HR',       icon:'🎁' },
+    { id:'c5',  label:'Code of conduct',          topic:'HR',       icon:'📜' },
+    /* Customer / Sales */
+    { id:'c6',  label:'Refund policy',            topic:'Customer', icon:'💰' },
+    { id:'c7',  label:'Warranty terms',           topic:'Customer', icon:'🛡️' },
+    { id:'c8',  label:'Shipping FAQs',            topic:'Customer', icon:'📦' },
+    { id:'c9',  label:'Return process',           topic:'Customer', icon:'🔄' },
+    { id:'c10', label:'Customer escalation SOP',  topic:'Customer', icon:'📞' },
+    /* Tech / Product */
+    { id:'c11', label:'API rate limits',          topic:'Tech',     icon:'⚡' },
+    { id:'c12', label:'Authentication guide',     topic:'Tech',     icon:'🔐' },
+    { id:'c13', label:'Webhook setup docs',       topic:'Tech',     icon:'🔗' },
+    { id:'c14', label:'Database schema ref',      topic:'Tech',     icon:'🗄️' },
+    { id:'c15', label:'Error codes list',         topic:'Tech',     icon:'🚨' },
+    /* Legal / Compliance */
+    { id:'c16', label:'Privacy policy',           topic:'Legal',    icon:'🔒' },
+    { id:'c17', label:'GDPR compliance guide',    topic:'Legal',    icon:'🇪🇺' },
+    { id:'c18', label:'Data retention rules',     topic:'Legal',    icon:'📅' },
+    { id:'c19', label:'Terms of service',         topic:'Legal',    icon:'⚖️' },
+    { id:'c20', label:'Cookie policy',            topic:'Legal',    icon:'🍪' }
+  ];
 
-function animateSearch(){
-  buildGrid();
-  queryIdx=Math.floor(Math.random()*cells.length);
-  cells[queryIdx].style.background='#00D4FF';
-  cells[queryIdx].style.boxShadow='0 0 12px #00D4FF';
-  setTimeout(()=>{
-    resultIdxs=[];
-    const nearby=[queryIdx-1,queryIdx+1,queryIdx-COLS,queryIdx+COLS,queryIdx-2].filter(i=>i>=0&&i<cells.length&&i!==queryIdx);
-    nearby.slice(0,3).forEach((i,j)=>{
-      setTimeout(()=>{
-        cells[i].style.background='#FF6B9D';
-        cells[i].style.boxShadow='0 0 10px #FF6B9D';
-        cells[i].style.transform='scale(1.1)';
-      },j*180);
+  /* Pre-computed similarity scores per query.
+     Values are realistic — high for topic match,
+     low across domains, never zero for adjacent topics. */
+  var QUERIES = [
+    {
+      text: 'What is our work from home policy?',
+      icon: '🏠', color: '#635BFF',
+      scores: {
+        c1:0.96, c2:0.78, c3:0.72, c4:0.61, c5:0.55,   /* HR */
+        c6:0.21, c7:0.18, c8:0.14, c9:0.19, c10:0.22,   /* Customer */
+        c11:0.15, c12:0.12, c13:0.10, c14:0.09, c15:0.11, /* Tech */
+        c16:0.28, c17:0.31, c18:0.25, c19:0.24, c20:0.16  /* Legal */
+      },
+      insight: 'The vector DB instantly finds HR chunks — "Remote work policy" scores 0.96. Unrelated domains like Tech or Customer score below 0.25. Only the top-3 are returned to the LLM.'
+    },
+    {
+      text: 'How do I get a refund on my order?',
+      icon: '💰', color: '#38A169',
+      scores: {
+        c1:0.19, c2:0.15, c3:0.12, c4:0.18, c5:0.11,   /* HR */
+        c6:0.97, c7:0.84, c8:0.79, c9:0.88, c10:0.71,   /* Customer */
+        c11:0.13, c12:0.11, c13:0.09, c14:0.10, c15:0.12, /* Tech */
+        c16:0.31, c17:0.25, c18:0.29, c19:0.38, c20:0.22  /* Legal */
+      },
+      insight: '"Refund policy" scores 0.97 and "Return process" scores 0.88 — both retrieved despite sharing few words with the query. "Terms of service" (Legal) also scores 0.38 because refund terms appear in ToS.'
+    },
+    {
+      text: 'What are the API authentication methods?',
+      icon: '🔐', color: '#DD6B20',
+      scores: {
+        c1:0.11, c2:0.09, c3:0.13, c4:0.08, c5:0.12,   /* HR */
+        c6:0.10, c7:0.11, c8:0.09, c9:0.08, c10:0.13,   /* Customer */
+        c11:0.72, c12:0.95, c13:0.68, c14:0.61, c15:0.57, /* Tech */
+        c16:0.44, c17:0.38, c18:0.29, c19:0.41, c20:0.22  /* Legal */
+      },
+      insight: '"Authentication guide" scores 0.95. Privacy policy (0.44) and Terms of service (0.41) also score moderately — authentication and authorization often appear in legal/privacy contexts too.'
+    },
+    {
+      text: 'How does GDPR affect our data storage?',
+      icon: '🔒', color: '#805AD5',
+      scores: {
+        c1:0.18, c2:0.15, c3:0.14, c4:0.17, c5:0.22,   /* HR */
+        c6:0.21, c7:0.19, c8:0.12, c9:0.14, c10:0.16,   /* Customer */
+        c11:0.24, c12:0.28, c13:0.19, c14:0.35, c15:0.21, /* Tech */
+        c16:0.82, c17:0.97, c18:0.91, c19:0.74, c20:0.68  /* Legal */
+      },
+      insight: '"GDPR compliance guide" scores 0.97, "Data retention rules" scores 0.91. Database schema (Tech, 0.35) also scores moderately — data storage appears across tech and legal contexts.'
+    }
+  ];
+
+  var activeQueryIdx = null;
+  var scanTimer = null;
+
+  /* Build query chips */
+  function buildChips() {
+    var container = document.getElementById('vdb-query-chips');
+    if (!container) return;
+    QUERIES.forEach(function(q, qi) {
+      var btn = document.createElement('button');
+      btn.id = 'vdb-chip-' + qi;
+      btn.textContent = q.icon + ' ' + q.text;
+      btn.setAttribute('style', [
+        'padding:7px 14px', 'border-radius:100px', 'font-size:0.78rem',
+        'font-weight:600', 'border:1.5px solid rgba(255,255,255,0.15)',
+        'background:rgba(255,255,255,0.07)', 'color:#8898aa',
+        'cursor:pointer', 'font-family:DM Sans,sans-serif', 'transition:all 0.2s'
+      ].join(';'));
+      btn.addEventListener('click', function() { selectVDBQuery(qi); });
+      btn.addEventListener('mouseover', function() {
+        if (activeQueryIdx !== qi) {
+          btn.style.borderColor = q.color + '80';
+          btn.style.color = 'white';
+          btn.style.background = q.color + '20';
+        }
+      });
+      btn.addEventListener('mouseout', function() {
+        if (activeQueryIdx !== qi) {
+          btn.style.borderColor = 'rgba(255,255,255,0.15)';
+          btn.style.color = '#8898aa';
+          btn.style.background = 'rgba(255,255,255,0.07)';
+        }
+      });
+      container.appendChild(btn);
     });
-  },600);
-}
+  }
 
-buildGrid();
+  /* Build chunk grid */
+  function buildChunkGrid() {
+    var grid = document.getElementById('vdb-chunk-grid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    CHUNKS.forEach(function(ch) {
+      var el = document.createElement('div');
+      el.id = 'vdb-chunk-' + ch.id;
+      el.setAttribute('style', [
+        'border:1px solid rgba(99,91,255,0.3)',
+        'border-radius:10px',
+        'padding:8px 10px',
+        'background:rgba(99,91,255,0.08)',
+        'cursor:default',
+        'transition:all 0.3s',
+        'position:relative',
+        'overflow:hidden'
+      ].join(';'));
+      el.title = ch.label + ' [' + ch.topic + ']';
+      el.innerHTML =
+        '<div style="display:flex;align-items:center;gap:6px;">' +
+          '<span style="font-size:0.85rem;">' + ch.icon + '</span>' +
+          '<span style="font-size:0.65rem;color:#8898aa;font-weight:600;line-height:1.3;font-family:DM Sans,sans-serif;">' + ch.label + '</span>' +
+        '</div>' +
+        '<div id="score-badge-' + ch.id + '" style="display:none;position:absolute;top:4px;right:4px;font-size:0.58rem;font-weight:700;padding:1px 5px;border-radius:4px;font-family:DM Mono,monospace;"></div>';
+      grid.appendChild(el);
+    });
+  }
+
+  /* Select a query and run search */
+  window.selectVDBQuery = function(qi) {
+    activeQueryIdx = qi;
+    var q = QUERIES[qi];
+
+    /* Chip styles */
+    QUERIES.forEach(function(_, i) {
+      var c = document.getElementById('vdb-chip-' + i);
+      if (!c) return;
+      c.style.background   = 'rgba(255,255,255,0.07)';
+      c.style.color        = '#8898aa';
+      c.style.borderColor  = 'rgba(255,255,255,0.15)';
+      c.style.boxShadow    = 'none';
+    });
+    var chip = document.getElementById('vdb-chip-' + qi);
+    if (chip) {
+      chip.style.background  = q.color;
+      chip.style.color       = 'white';
+      chip.style.borderColor = q.color;
+      chip.style.boxShadow   = '0 3px 12px ' + q.color + '55';
+    }
+
+    /* Show active query bar */
+    var bar = document.getElementById('vdb-active-query');
+    var txt = document.getElementById('vdb-query-text');
+    if (bar) { bar.style.display = 'flex'; }
+    if (txt) txt.textContent = q.text;
+
+    /* Show run btn */
+    var runBtn = document.getElementById('vdb-run-btn');
+    if (runBtn) runBtn.style.display = 'block';
+
+    /* Reset chunk grid */
+    CHUNKS.forEach(function(ch) {
+      var el = document.getElementById('vdb-chunk-' + ch.id);
+      if (!el) return;
+      el.style.background   = 'rgba(99,91,255,0.08)';
+      el.style.borderColor  = 'rgba(99,91,255,0.3)';
+      el.style.transform    = 'scale(1)';
+      el.style.boxShadow    = 'none';
+      var badge = document.getElementById('score-badge-' + ch.id);
+      if (badge) badge.style.display = 'none';
+    });
+
+    /* Hide results */
+    var res = document.getElementById('vdb-results');
+    if (res) res.style.display = 'none';
+
+    /* Search only runs when user clicks Run Search button */
+  };
+
+  /* Run the search animation */
+  window.runVDBSearch = function() {
+    if (activeQueryIdx === null) return;
+    var q = QUERIES[activeQueryIdx];
+
+    /* Sort chunks by score desc */
+    var ranked = CHUNKS.slice().sort(function(a, b) {
+      return q.scores[b.id] - q.scores[a.id];
+    });
+
+    /* "Scanning" phase: briefly pulse each chunk */
+    var scanDelay = 0;
+    CHUNKS.forEach(function(ch, i) {
+      setTimeout(function() {
+        var el = document.getElementById('vdb-chunk-' + ch.id);
+        if (!el) return;
+        el.style.borderColor = 'rgba(99,91,255,0.7)';
+        el.style.background  = 'rgba(99,91,255,0.18)';
+        setTimeout(function() {
+          applyScore(ch, q.scores[ch.id], q.color);
+        }, 80);
+      }, i * 45);  /* stagger each by 45ms */
+    });
+
+    /* Show results after all scanned */
+    var totalDelay = CHUNKS.length * 45 + 300;
+    setTimeout(function() { showResults(ranked, q); }, totalDelay);
+  };
+
+  function applyScore(ch, score, queryColor) {
+    var el = document.getElementById('vdb-chunk-' + ch.id);
+    var badge = document.getElementById('score-badge-' + ch.id);
+    if (!el) return;
+
+    var bg, border, badgeBg, badgeColor;
+    if (score >= 0.70) {
+      bg = 'rgba(56,161,105,0.18)';  border = '#38A169';
+      badgeBg = '#38A169'; badgeColor = 'white';
+    } else if (score >= 0.35) {
+      bg = 'rgba(221,107,32,0.15)';  border = '#DD6B2080';
+      badgeBg = '#DD6B20'; badgeColor = 'white';
+    } else {
+      bg = 'rgba(229,62,62,0.07)';   border = 'rgba(229,62,62,0.25)';
+      badgeBg = 'rgba(229,62,62,0.25)'; badgeColor = '#FC8181';
+    }
+
+    el.style.background  = bg;
+    el.style.borderColor = border;
+    if (score >= 0.70) el.style.transform = 'scale(1.03)';
+
+    if (badge) {
+      badge.style.display     = 'block';
+      badge.style.background  = badgeBg;
+      badge.style.color       = badgeColor;
+      badge.textContent       = score.toFixed(2);
+    }
+  }
+
+  function showResults(ranked, q) {
+    var resEl = document.getElementById('vdb-results');
+    var list  = document.getElementById('vdb-results-list');
+    if (!resEl || !list) return;
+
+    var topK = ranked.slice(0, 3);
+
+    list.innerHTML = topK.map(function(ch, i) {
+      var score = q.scores[ch.id];
+      var rankColors = ['#00D4FF','#7A73FF','#FF6B9D'];
+      var rc = rankColors[i];
+      return '<div style="' +
+        'display:flex;align-items:center;gap:12px;' +
+        'padding:11px 14px;background:' + rc + '12;' +
+        'border-radius:10px;border:1px solid ' + rc + '35;' +
+        '">' +
+        '<div style="width:26px;height:26px;border-radius:50%;background:' + rc + ';' +
+          'display:flex;align-items:center;justify-content:center;font-size:0.75rem;' +
+          'font-weight:700;color:white;flex-shrink:0;font-family:Sora,sans-serif;">' + (i+1) + '</div>' +
+        '<div style="flex:1;">' +
+          '<div style="font-weight:600;font-size:0.88rem;color:white;">' + ch.icon + ' ' + ch.label + '</div>' +
+          '<div style="font-size:0.7rem;color:#8898aa;margin-top:2px;">' +
+            '<span style="background:rgba(255,255,255,0.08);padding:1px 7px;border-radius:4px;margin-right:6px;">' + ch.topic + '</span>' +
+            'similarity: <span style="color:' + rc + ';font-weight:700;font-family:DM Mono,monospace;">' + score.toFixed(3) + '</span>' +
+          '</div>' +
+        '</div>' +
+        '<div style="font-size:0.7rem;color:#68D391;font-family:DM Mono,monospace;flex-shrink:0;">→ sent to LLM</div>' +
+      '</div>';
+    }).join('');
+
+    /* Insight below */
+    list.innerHTML += '<div style="margin-top:10px;padding:12px 14px;background:rgba(99,91,255,0.12);border-radius:10px;border:1px solid rgba(99,91,255,0.25);">' +
+      '<div style="font-size:0.7rem;color:#7A73FF;font-weight:600;margin-bottom:4px;">💡 Why these chunks?</div>' +
+      '<div style="font-size:0.78rem;color:#8898aa;line-height:1.6;">' + q.insight + '</div>' +
+    '</div>';
+
+    resEl.style.display = 'block';
+  }
+
+  /* Init on DOM ready */
+  function init() {
+    buildChips();
+    buildChunkGrid();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+}());
 
 /* DB Detail */
 const dbDetails={

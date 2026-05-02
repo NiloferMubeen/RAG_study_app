@@ -1,0 +1,1724 @@
+{% extends "base.html" %}
+{% block title %}RAG Playground — Live Pipeline Demo · RAG Academy{% endblock %}
+
+{% block content %}
+<style>
+  /* ── Page Variables ── */
+  :root {
+    --pg-navy:   #0A2540;
+    --pg-purple: #635BFF;
+    --pg-cyan:   #00D4FF;
+    --pg-green:  #10B981;
+    --pg-orange: #F59E0B;
+    --pg-pink:   #EC4899;
+    --pg-red:    #EF4444;
+  }
+
+  /* ── Hero ── */
+  .pg-hero {
+    padding-top: 64px;
+    background: linear-gradient(160deg, #0A2540 0%, #13335a 60%, #0f2340 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .pg-hero::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 80% 50%, rgba(99,91,255,0.18) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 40% at 10% 80%, rgba(0,212,255,0.10) 0%, transparent 60%);
+  }
+  .pg-hero-grid {
+    position: absolute; inset: 0;
+    background-image: linear-gradient(rgba(99,91,255,0.06) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(99,91,255,0.06) 1px, transparent 1px);
+    background-size: 40px 40px;
+  }
+
+  /* ── Step Track ── */
+  .step-track {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    overflow-x: auto;
+    padding: 0 4px;
+    scrollbar-width: none;
+  }
+  .step-track::-webkit-scrollbar { display: none; }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 14px;
+    border-radius: 100px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Sora', sans-serif;
+    white-space: nowrap;
+    cursor: default;
+    transition: all 0.3s ease;
+    border: 1.5px solid transparent;
+    background: rgba(255,255,255,0.05);
+    color: rgba(255,255,255,0.35);
+  }
+  .step-pill.active {
+    background: rgba(99,91,255,0.25);
+    border-color: rgba(99,91,255,0.6);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(99,91,255,0.3);
+  }
+  .step-pill.done {
+    background: rgba(16,185,129,0.15);
+    border-color: rgba(16,185,129,0.5);
+    color: #10B981;
+  }
+  .step-connector {
+    width: 28px;
+    height: 2px;
+    background: rgba(255,255,255,0.1);
+    flex-shrink: 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .step-connector.done::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: #10B981;
+    animation: connflow 0.4s ease forwards;
+  }
+  @keyframes connflow { from { width:0; } to { width:100%; } }
+
+  /* ── Main layout ── */
+  .pg-main {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 24px 64px;
+  }
+  @media (max-width: 1024px) {
+    .pg-main { grid-template-columns: 1fr; }
+  }
+
+  /* ── Cards ── */
+  .step-card {
+    background: #fff;
+    border-radius: 20px;
+    border: 1.5px solid #e8e8f0;
+    overflow: hidden;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    margin-bottom: 20px;
+  }
+  .step-card.active-card {
+    border-color: rgba(99,91,255,0.4);
+    box-shadow: 0 4px 32px rgba(99,91,255,0.1);
+  }
+  .step-card.done-card {
+    border-color: rgba(16,185,129,0.3);
+    box-shadow: 0 2px 16px rgba(16,185,129,0.06);
+  }
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0f0f8;
+  }
+  .card-icon {
+    width: 38px; height: 38px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .card-num {
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #8898aa;
+    margin-bottom: 2px;
+  }
+  .card-title {
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: #0A2540;
+  }
+  .card-badge {
+    margin-left: auto;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.04em;
+  }
+  .badge-waiting   { background: #f4f4f8; color: #8898aa; }
+  .badge-running   { background: rgba(99,91,255,0.12); color: #635BFF; }
+  .badge-done      { background: rgba(16,185,129,0.12); color: #10B981; }
+  .card-body { padding: 20px; }
+
+  /* ── Upload zone ── */
+  .upload-zone {
+    border: 2px dashed #d0d0e8;
+    border-radius: 16px;
+    padding: 40px 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: #fafaff;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: #635BFF;
+    background: rgba(99,91,255,0.04);
+  }
+  .upload-zone.has-file {
+    border-color: #10B981;
+    background: rgba(16,185,129,0.04);
+    cursor: default;
+  }
+
+  /* ── Chunk grid ── */
+  .chunk-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 8px;
+    max-height: 320px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+  .chunk-card {
+    background: #f8f8ff;
+    border: 1px solid #e4e4f0;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: #4a5568;
+    line-height: 1.5;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+    animation: fadeSlide 0.3s ease forwards;
+    opacity: 0;
+  }
+  .chunk-card:hover { border-color: #635BFF; background: #f0f0ff; }
+  .chunk-card.highlighted { border-color: #635BFF; background: #eeecff; box-shadow: 0 0 0 2px rgba(99,91,255,0.2); }
+  .chunk-num {
+    position: absolute; top: 6px; right: 8px;
+    font-size: 9px; font-weight: 700; color: #635BFF; opacity: 0.6;
+  }
+  @keyframes fadeSlide {
+    from { opacity:0; transform:translateY(6px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  /* ── Embedding viz ── */
+  .embed-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f8;
+    animation: fadeSlide 0.3s ease forwards;
+    opacity: 0;
+  }
+  .embed-row:last-child { border-bottom: none; }
+  .embed-label {
+    font-size: 11px;
+    color: #425466;
+    font-family: 'DM Mono', monospace;
+    width: 140px;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .embed-bar-wrap {
+    flex: 1;
+    height: 8px;
+    background: #f0f0f8;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .embed-bar {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.8s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0;
+  }
+  .embed-dims {
+    font-size: 10px;
+    color: #8898aa;
+    font-family: 'DM Mono', monospace;
+    width: 60px;
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  /* ── Vector store table ── */
+  .vs-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+  }
+  .vs-table th {
+    background: #f4f4ff;
+    padding: 8px 10px;
+    text-align: left;
+    font-weight: 700;
+    color: #635BFF;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border-bottom: 2px solid #e8e8f8;
+  }
+  .vs-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #f0f0f8;
+    color: #425466;
+    vertical-align: top;
+  }
+  .vs-table tr:hover td { background: #fafaff; }
+  .vec-preview {
+    color: #635BFF;
+    font-size: 10px;
+    letter-spacing: 0.02em;
+  }
+
+  /* ── Query section ── */
+  .query-input-wrap {
+    position: relative;
+  }
+  .query-input {
+    width: 100%;
+    border: 2px solid #e0e0f0;
+    border-radius: 14px;
+    padding: 14px 120px 14px 16px;
+    font-size: 14px;
+    font-family: 'DM Sans', sans-serif;
+    color: #0A2540;
+    outline: none;
+    transition: border-color 0.2s;
+    background: #fafaff;
+    box-sizing: border-box;
+  }
+  .query-input:focus { border-color: #635BFF; background: #fff; }
+  .query-btn {
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    background: linear-gradient(135deg, #635BFF, #7A73FF);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: opacity 0.2s, transform 0.2s;
+  }
+  .query-btn:hover { opacity: 0.88; transform: translateY(-50%) scale(1.03); }
+  .query-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Retrieval results ── */
+  .retrieval-item {
+    border: 1.5px solid #e8e8f0;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    transition: all 0.2s;
+    animation: fadeSlide 0.35s ease forwards;
+    opacity: 0;
+    position: relative;
+  }
+  .retrieval-item.top-hit {
+    border-color: rgba(99,91,255,0.4);
+    background: rgba(99,91,255,0.03);
+  }
+  .score-badge {
+    position: absolute; top: 10px; right: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    padding: 2px 8px;
+    border-radius: 100px;
+  }
+  .score-high { background: rgba(16,185,129,0.12); color: #10B981; }
+  .score-mid  { background: rgba(245,158,11,0.12); color: #F59E0B; }
+  .score-low  { background: rgba(239,68,68,0.10);  color: #EF4444; }
+
+  /* ── Prompt preview ── */
+  .prompt-box {
+    background: #0A2540;
+    border-radius: 14px;
+    padding: 16px 18px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: #a8b8cc;
+    white-space: pre-wrap;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+  .prompt-box .sys  { color: #00D4FF; }
+  .prompt-box .ctx  { color: #7A73FF; }
+  .prompt-box .q    { color: #10B981; }
+  .prompt-box .sep  { color: #4a5568; }
+
+  /* ── Answer box ── */
+  .answer-box {
+    background: linear-gradient(135deg, #635BFF 0%, #7A73FF 100%);
+    border-radius: 16px;
+    padding: 20px 22px;
+    color: #fff;
+    font-size: 14.5px;
+    line-height: 1.7;
+    font-family: 'DM Sans', sans-serif;
+    position: relative;
+    overflow: hidden;
+  }
+  .answer-box::before {
+    content: '';
+    position: absolute; top: -30px; right: -30px;
+    width: 120px; height: 120px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+  .answer-glow {
+    animation: answerGlow 0.6s ease forwards;
+  }
+  @keyframes answerGlow {
+    from { box-shadow: 0 0 0 rgba(99,91,255,0); }
+    50%  { box-shadow: 0 0 40px rgba(99,91,255,0.5); }
+    to   { box-shadow: 0 4px 24px rgba(99,91,255,0.25); }
+  }
+
+  /* ── Sidebar ── */
+  .sidebar-card {
+    background: #fff;
+    border-radius: 18px;
+    border: 1.5px solid #e8e8f0;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .sidebar-header {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f0f0f8;
+    font-family: 'Sora', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    color: #0A2540;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .sidebar-body { padding: 14px 16px; }
+
+  /* ── Log feed ── */
+  .log-feed {
+    max-height: 300px;
+    overflow-y: auto;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    scrollbar-width: thin;
+  }
+  .log-entry {
+    display: flex;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid #f8f8fc;
+    animation: fadeSlide 0.2s ease forwards;
+    opacity: 0;
+    color: #425466;
+  }
+  .log-entry:last-child { border-bottom: none; }
+  .log-time { color: #8898aa; flex-shrink: 0; }
+  .log-ok   { color: #10B981; }
+  .log-info { color: #635BFF; }
+  .log-warn { color: #F59E0B; }
+
+  /* ── Stats bar ── */
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f8;
+    font-size: 12px;
+  }
+  .stat-row:last-child { border-bottom: none; }
+  .stat-label { color: #8898aa; font-family: 'DM Mono', monospace; }
+  .stat-value { font-weight: 700; color: #0A2540; font-family: 'Sora', sans-serif; }
+
+  /* ── Run button ── */
+  .run-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(135deg, #635BFF, #00D4FF);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 20px rgba(99,91,255,0.35);
+  }
+  .run-btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(99,91,255,0.45); }
+  .run-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* ── Individual step buttons ── */
+  .step-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    border-radius: 11px;
+    padding: 11px 22px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: 'Sora', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    width: 100%;
+    justify-content: center;
+    margin-top: 16px;
+  }
+  .step-btn:hover:not(:disabled) { transform: translateY(-2px); filter: brightness(1.07); }
+  .step-btn:disabled { opacity: 0.38; cursor: not-allowed; transform: none; }
+  .step-btn-chunk { background: linear-gradient(135deg,#10B981,#059669); color:#fff; box-shadow:0 4px 14px rgba(16,185,129,0.3); }
+  .step-btn-embed  { background: linear-gradient(135deg,#F59E0B,#D97706); color:#fff; box-shadow:0 4px 14px rgba(245,158,11,0.3); }
+  .step-btn-store  { background: linear-gradient(135deg,#EF4444,#DC2626); color:#fff; box-shadow:0 4px 14px rgba(239,68,68,0.3); }
+  .step-btn-hint {
+    font-size: 11px;
+    color: #8898aa;
+    text-align: center;
+    margin-top: 7px;
+    font-family: 'DM Sans', sans-serif;
+    font-style: italic;
+  }
+
+  /* ── Spinner ── */
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2.5px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── Progress bar ── */
+  .progress-track {
+    height: 4px;
+    background: #f0f0f8;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #635BFF, #00D4FF);
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1);
+    width: 0%;
+  }
+
+  /* ── Phase labels ── */
+  .phase-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 12px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .phase-index   { background: rgba(99,91,255,0.1); color: #635BFF; }
+  .phase-query   { background: rgba(0,212,255,0.1);  color: #00a0be; }
+
+  /* ── Misc ── */
+  .empty-state {
+    text-align: center;
+    padding: 32px 20px;
+    color: #8898aa;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 10px; }
+  .tip-box {
+    background: #f8f8ff;
+    border: 1px solid #e4e4f8;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #635BFF;
+    font-family: 'DM Sans', sans-serif;
+    line-height: 1.5;
+  }
+  .section-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 28px 0 20px;
+  }
+  .section-divider hr { flex:1; border:none; border-top:1.5px dashed #e0e0f0; }
+  .section-divider span {
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    color: #8898aa;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+</style>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<div class="pg-hero">
+  <div class="pg-hero-grid"></div>
+  <div style="max-width:1280px; margin:0 auto; padding:40px 24px 36px; position:relative; z-index:1;">
+    <div style="display:flex; align-items:center; gap:10px; margin-bottom:20px;">
+      <a href="/" style="font-size:12px; color:rgba(255,255,255,0.4); text-decoration:none; transition:color 0.2s;" onmouseover="this.style.color='rgba(255,255,255,0.8)'" onmouseout="this.style.color='rgba(255,255,255,0.4)'">Home</a>
+      <span style="color:rgba(255,255,255,0.2);">/</span>
+      <span style="font-size:12px; color:#00D4FF; font-family:'DM Mono',monospace;">RAG Playground</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr auto; gap:24px; align-items:start;">
+      <div>
+        <div style="display:inline-flex; align-items:center; gap:8px; background:rgba(99,91,255,0.2); border:1px solid rgba(99,91,255,0.4); border-radius:100px; padding:5px 14px; margin-bottom:16px;">
+          <span style="width:6px;height:6px;background:#00D4FF;border-radius:50%;display:inline-block;animation:neelu-pulse 1.5s infinite;"></span>
+          <span style="font-size:11px; font-weight:700; font-family:'DM Mono',monospace; color:#00D4FF; letter-spacing:0.06em; text-transform:uppercase;">Live Interactive Demo</span>
+        </div>
+        <h1 style="font-family:'Sora',sans-serif; font-weight:800; font-size:clamp(1.8rem,3.5vw,2.6rem); color:#fff; line-height:1.2; margin-bottom:12px;">
+          The Complete RAG Pipeline —<br><span style="background:linear-gradient(90deg,#635BFF,#00D4FF); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">with your own document.</span>
+        </h1>
+        <p style="color:rgba(255,255,255,0.6); font-size:15px; max-width:600px; line-height:1.65; font-family:'DM Sans',sans-serif;">
+          Upload a PDF or text file. Watch chunking, embedding, vector storage, similarity search, and LLM generation happen live — every step explained as it runs.
+        </p>
+      </div>
+      <div style="background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:14px; padding:14px 18px; min-width:200px; display:none;" id="hero-stats-panel">
+        <div class="stat-row" style="border-color:rgba(255,255,255,0.08);">
+          <span class="stat-label" style="color:rgba(255,255,255,0.4);">Chunks</span>
+          <span class="stat-value" style="color:#fff;" id="hero-chunks">—</span>
+        </div>
+        <div class="stat-row" style="border-color:rgba(255,255,255,0.08);">
+          <span class="stat-label" style="color:rgba(255,255,255,0.4);">Embedded</span>
+          <span class="stat-value" style="color:#fff;" id="hero-embedded">—</span>
+        </div>
+        <div class="stat-row" style="border-color:rgba(255,255,255,0.08);">
+          <span class="stat-label" style="color:rgba(255,255,255,0.4);">Retrieved</span>
+          <span class="stat-value" style="color:#fff;" id="hero-retrieved">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step track -->
+    <div style="margin-top:28px; padding-bottom:4px;">
+      <div class="step-track" id="step-track">
+        <div class="step-pill active" id="pill-0">📂 Upload</div>
+        <div class="step-connector" id="conn-0"></div>
+        <div class="step-pill" id="pill-1">✂️ Chunk</div>
+        <div class="step-connector" id="conn-1"></div>
+        <div class="step-pill" id="pill-2">🔢 Embed</div>
+        <div class="step-connector" id="conn-2"></div>
+        <div class="step-pill" id="pill-3">🗄️ Store</div>
+        <div class="step-connector" id="conn-3"></div>
+        <div class="step-pill" id="pill-4">❓ Query</div>
+        <div class="step-connector" id="conn-4"></div>
+        <div class="step-pill" id="pill-5">🔍 Retrieve</div>
+        <div class="step-connector" id="conn-5"></div>
+        <div class="step-pill" id="pill-6">💬 Prompt</div>
+        <div class="step-connector" id="conn-6"></div>
+        <div class="step-pill" id="pill-7">✨ Answer</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="main-progress"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ MAIN ═══════════════ -->
+<div class="pg-main">
+
+  <!-- ── LEFT: Pipeline steps ── -->
+  <div>
+
+    <!-- ─── PHASE 1: INDEXING ─── -->
+    <div class="phase-label phase-index">🏗️ Phase 1 — Indexing</div>
+
+    <!-- STEP 1: Upload -->
+    <div class="step-card active-card" id="card-upload">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0eeff;">📂</div>
+        <div>
+          <div class="card-num">Step 1</div>
+          <div class="card-title">Document Upload &amp; Extraction</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-upload">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div class="upload-zone" id="upload-zone">
+          <div style="font-size:40px; margin-bottom:10px;">📄</div>
+          <div style="font-family:'Sora',sans-serif; font-weight:700; font-size:15px; color:#0A2540; margin-bottom:6px;">Drop your file here</div>
+          <div style="font-size:13px; color:#8898aa; margin-bottom:16px;">Supports PDF, TXT, MD — up to 5MB</div>
+          <label style="display:inline-flex; align-items:center; gap:8px; background:#635BFF; color:#fff; padding:9px 20px; border-radius:10px; font-size:13px; font-weight:700; font-family:'Sora',sans-serif; cursor:pointer;">
+            <span>Choose File</span>
+            <input type="file" id="file-input" accept=".pdf,.txt,.md,.text" style="display:none;" />
+          </label>
+        </div>
+
+        <!-- File info (shown after upload) -->
+        <div id="file-info" style="display:none; margin-top:14px;">
+          <div style="display:flex; align-items:center; gap:12px; background:#f4f4ff; border:1px solid #e0e0f8; border-radius:12px; padding:12px 16px;">
+            <span style="font-size:28px;" id="file-icon">📄</span>
+            <div style="flex:1; min-width:0;">
+              <div style="font-weight:700; font-size:13px; color:#0A2540; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" id="file-name">—</div>
+              <div style="font-size:11px; color:#8898aa; margin-top:2px;" id="file-meta">—</div>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:11px; color:#10B981; font-weight:700; font-family:'DM Mono',monospace;" id="file-chars">—</div>
+              <div style="font-size:10px; color:#8898aa;">characters</div>
+            </div>
+          </div>
+          <div style="margin-top:12px; background:#fff; border:1px solid #e8e8f0; border-radius:10px; padding:10px 14px; max-height:120px; overflow:auto; font-size:11.5px; font-family:'DM Mono',monospace; color:#425466; line-height:1.6;" id="text-preview"></div>
+        </div>
+
+        <div class="tip-box" style="margin-top:14px;">
+          💡 <strong>Tip:</strong> Use a document with clear sections — like a research paper, article, or notes. Structured text produces better chunks and more interesting retrieval results!
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: Chunking -->
+    <div class="step-card" id="card-chunk">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0fff8;">✂️</div>
+        <div>
+          <div class="card-num">Step 2</div>
+          <div class="card-title">Text Chunking</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-chunk">Waiting</span>
+      </div>
+      <div class="card-body">
+        <!-- Chunk settings -->
+        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:12px; margin-bottom:16px;" id="chunk-settings">
+          <div>
+            <label style="font-size:11px; font-weight:700; color:#8898aa; font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:5px;">Strategy</label>
+            <select id="chunk-strategy" style="width:100%; border:1.5px solid #e0e0f0; border-radius:8px; padding:7px 10px; font-size:12px; font-family:'DM Sans',sans-serif; color:#0A2540; background:#fafaff; outline:none;">
+              <option value="recursive">Recursive ✓</option>
+              <option value="fixed">Fixed-size</option>
+              <option value="sentence">Sentence</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700; color:#8898aa; font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:5px;">Chunk Size</label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="range" id="chunk-size" min="100" max="600" value="250" style="flex:1; accent-color:#635BFF;">
+              <span style="font-size:11px; font-family:'DM Mono',monospace; color:#635BFF; width:30px;" id="chunk-size-val">250</span>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px; font-weight:700; color:#8898aa; font-family:'DM Mono',monospace; text-transform:uppercase; letter-spacing:0.05em; display:block; margin-bottom:5px;">Overlap</label>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <input type="range" id="chunk-overlap" min="0" max="100" value="30" style="flex:1; accent-color:#635BFF;">
+              <span style="font-size:11px; font-family:'DM Mono',monospace; color:#635BFF; width:30px;" id="chunk-overlap-val">30</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="chunk-output">
+          <div class="empty-state">
+            <div class="icon">✂️</div>
+            <div>Chunks will appear here after you run the pipeline</div>
+          </div>
+        </div>
+
+        <div id="chunk-stats" style="display:none; margin-top:14px; display:none;">
+          <div style="display:flex; gap:12px; flex-wrap:wrap;">
+            <div style="background:#f4f4ff; border-radius:8px; padding:8px 14px; text-align:center; flex:1; min-width:80px;">
+              <div style="font-family:'Sora',sans-serif; font-weight:800; font-size:22px; color:#635BFF;" id="stat-chunks">0</div>
+              <div style="font-size:10px; color:#8898aa; font-family:'DM Mono',monospace; text-transform:uppercase;">chunks</div>
+            </div>
+            <div style="background:#f0fff8; border-radius:8px; padding:8px 14px; text-align:center; flex:1; min-width:80px;">
+              <div style="font-family:'Sora',sans-serif; font-weight:800; font-size:22px; color:#10B981;" id="stat-avg-len">0</div>
+              <div style="font-size:10px; color:#8898aa; font-family:'DM Mono',monospace; text-transform:uppercase;">avg chars</div>
+            </div>
+            <div style="background:#fff8f0; border-radius:8px; padding:8px 14px; text-align:center; flex:1; min-width:80px;">
+              <div style="font-family:'Sora',sans-serif; font-weight:800; font-size:22px; color:#F59E0B;" id="stat-overlap-pct">0%</div>
+              <div style="font-size:10px; color:#8898aa; font-family:'DM Mono',monospace; text-transform:uppercase;">overlap</div>
+            </div>
+          </div>
+        </div>
+        <button class="step-btn step-btn-chunk" id="btn-chunk" disabled>
+          ✂️ Run Chunking
+        </button>
+        <div class="step-btn-hint" id="hint-chunk">Upload a document first</div>
+      </div>
+    </div>
+
+    <!-- STEP 3: Embeddings -->
+    <div class="step-card" id="card-embed">
+      <div class="card-header">
+        <div class="card-icon" style="background:#fff8f0;">🔢</div>
+        <div>
+          <div class="card-num">Step 3</div>
+          <div class="card-title">Embedding Generation</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-embed">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div style="background:#0A2540; border-radius:12px; padding:12px 16px; margin-bottom:14px; font-size:12px; font-family:'DM Mono',monospace; color:#8898aa;">
+          <span style="color:#00D4FF;">Model:</span> <span style="color:#fff;">text-embedding-ada-002 (simulated)</span>
+          &nbsp;&nbsp;
+          <span style="color:#00D4FF;">Dims:</span> <span style="color:#fff;">1536</span>
+          &nbsp;&nbsp;
+          <span style="color:#00D4FF;">Distance:</span> <span style="color:#fff;">Cosine</span>
+        </div>
+        <div id="embed-output">
+          <div class="empty-state">
+            <div class="icon">🔢</div>
+            <div>Each chunk gets converted to a 1536-dim vector</div>
+          </div>
+        </div>
+        <button class="step-btn step-btn-embed" id="btn-embed" disabled>
+          🔢 Generate Embeddings
+        </button>
+        <div class="step-btn-hint" id="hint-embed">Complete chunking first</div>
+      </div>
+    </div>
+
+    <!-- STEP 4: Vector Store -->
+    <div class="step-card" id="card-store">
+      <div class="card-header">
+        <div class="card-icon" style="background:#fff0f0;">🗄️</div>
+        <div>
+          <div class="card-num">Step 4</div>
+          <div class="card-title">Vector Store</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-store">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div id="store-output">
+          <div class="empty-state">
+            <div class="icon">🗄️</div>
+            <div>Vector store index will appear here</div>
+          </div>
+        </div>
+        <button class="step-btn step-btn-store" id="btn-store" disabled>
+          🗄️ Store Vectors
+        </button>
+        <div class="step-btn-hint" id="hint-store">Generate embeddings first</div>
+      </div>
+    </div>
+
+    <!-- ─── PHASE 2: QUERYING ─── -->
+    <div class="section-divider">
+      <hr/><span>Phase 2 — Query Time</span><hr/>
+    </div>
+
+    <div class="phase-label phase-query">⚡ Phase 2 — Querying</div>
+
+    <!-- STEP 5: Query + Embedding -->
+    <div class="step-card" id="card-query">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0fbff;">❓</div>
+        <div>
+          <div class="card-num">Steps 5–6</div>
+          <div class="card-title">Your Question + Query Embedding</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-query">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div class="query-input-wrap" style="margin-bottom:14px;">
+          <input type="text" class="query-input" id="query-input"
+                 placeholder="Ask something about your document…"
+                 value="" disabled />
+          <button class="query-btn" id="query-btn" disabled>Ask →</button>
+        </div>
+        <div id="query-suggestions" style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
+          <!-- filled dynamically -->
+        </div>
+        <div id="query-embed-output" style="display:none;">
+          <div style="background:#0A2540; border-radius:10px; padding:10px 14px; font-family:'DM Mono',monospace; font-size:11px; color:#7A73FF; line-height:1.7;" id="query-vec-preview"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: Similarity Search + Retrieval -->
+    <div class="step-card" id="card-retrieve">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0fff8;">🔍</div>
+        <div>
+          <div class="card-num">Step 7</div>
+          <div class="card-title">Similarity Search &amp; Retrieval</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-retrieve">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div style="margin-bottom:12px; display:flex; align-items:center; gap:10px;">
+          <label style="font-size:12px; color:#425466; font-family:'DM Sans',sans-serif;">Top-K results:</label>
+          <input type="range" id="top-k" min="1" max="5" value="3" style="accent-color:#635BFF;" />
+          <span style="font-size:12px; font-family:'DM Mono',monospace; color:#635BFF;" id="top-k-val">3</span>
+        </div>
+        <div id="retrieve-output">
+          <div class="empty-state">
+            <div class="icon">🔍</div>
+            <div>Ranked chunks will appear here after you ask a question</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 7: Prompt Construction -->
+    <div class="step-card" id="card-prompt">
+      <div class="card-header">
+        <div class="card-icon" style="background:#fff0f8;">💬</div>
+        <div>
+          <div class="card-num">Step 8</div>
+          <div class="card-title">Prompt Construction</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-prompt">Waiting</span>
+      </div>
+      <div class="card-body">
+        <p style="font-size:13px; color:#425466; margin-bottom:12px; font-family:'DM Sans',sans-serif;">The retrieved chunks are injected into a structured prompt sent to the LLM:</p>
+        <div class="prompt-box" id="prompt-output">
+          <span style="color:rgba(255,255,255,0.2);">// Prompt will appear here after retrieval…</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 8: Final Answer -->
+    <div class="step-card" id="card-answer">
+      <div class="card-header">
+        <div class="card-icon" style="background:#f0f8ff;">✨</div>
+        <div>
+          <div class="card-num">Step 9</div>
+          <div class="card-title">LLM-Generated Answer</div>
+        </div>
+        <span class="card-badge badge-waiting" id="badge-answer">Waiting</span>
+      </div>
+      <div class="card-body">
+        <div id="answer-output">
+          <div class="empty-state">
+            <div class="icon">✨</div>
+            <div>The final grounded answer will appear here</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end left col -->
+
+  <!-- ── RIGHT: Sidebar ── -->
+  <div>
+
+    <!-- Pipeline Status -->
+    <div class="sidebar-card">
+      <div class="sidebar-header">
+        <span>📊</span> Pipeline Status
+      </div>
+      <div class="sidebar-body">
+        <div class="stat-row">
+          <span class="stat-label">Document</span>
+          <span class="stat-value" id="sb-doc" style="color:#8898aa; font-size:12px;">None</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Chunks</span>
+          <span class="stat-value" id="sb-chunks">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Vectors</span>
+          <span class="stat-value" id="sb-vectors">—</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Indexed</span>
+          <span class="stat-value" id="sb-indexed" style="color:#8898aa;">No</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">Queries Run</span>
+          <span class="stat-value" id="sb-queries">0</span>
+        </div>
+        <div class="stat-row" style="border:none; padding-bottom:0;">
+          <span class="stat-label">Elapsed</span>
+          <span class="stat-value" id="sb-elapsed">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Log -->
+    <div class="sidebar-card">
+      <div class="sidebar-header">
+        <span>🖥️</span> Live Pipeline Log
+        <button onclick="document.getElementById('log-feed').innerHTML=''" style="margin-left:auto; background:none; border:1px solid #e0e0f0; border-radius:6px; padding:2px 8px; font-size:10px; color:#8898aa; cursor:pointer;">Clear</button>
+      </div>
+      <div class="sidebar-body" style="padding:10px;">
+        <div class="log-feed" id="log-feed">
+          <div class="log-entry" style="opacity:1; color:#8898aa;">
+            <span class="log-time">00:00</span>
+            <span>Pipeline ready. Upload a document to begin.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Concept explainer -->
+    <div class="sidebar-card" id="concept-card">
+      <div class="sidebar-header">
+        <span>🧠</span> What's happening?
+      </div>
+      <div class="sidebar-body">
+        <div id="concept-text" style="font-size:12.5px; color:#425466; line-height:1.65; font-family:'DM Sans',sans-serif;">
+          Upload a document to start the RAG pipeline. Each step will be explained here as it runs.
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset -->
+    <button onclick="resetAll()" style="width:100%; background:#fff; border:1.5px solid #e0e0f0; border-radius:12px; padding:12px; font-size:13px; font-weight:600; color:#8898aa; cursor:pointer; font-family:'Sora',sans-serif; transition:all 0.2s;" onmouseover="this.style.borderColor='#ef4444'; this.style.color='#ef4444';" onmouseout="this.style.borderColor='#e0e0f0'; this.style.color='#8898aa';">
+      🔄 Reset Everything
+    </button>
+
+  </div><!-- end sidebar -->
+
+</div><!-- end pg-main -->
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+// ══════════════════════════════════════════════════════
+//  RAG PLAYGROUND — Full Pipeline Logic
+// ══════════════════════════════════════════════════════
+
+/* ── State ── */
+let state = {
+  rawText: '',
+  fileName: '',
+  fileSize: 0,
+  chunks: [],
+  embeddings: [],   // array of {chunk, vector_preview, dims}
+  vectorStore: [],  // array of {id, chunk, embedding_preview}
+  queryText: '',
+  queryVector: '',
+  retrievedChunks: [],
+  finalAnswer: '',
+  queryCount: 0,
+  startTime: null,
+  indexed: false,
+};
+
+/* ── DOM shortcuts ── */
+const $ = id => document.getElementById(id);
+const startTime = () => { state.startTime = Date.now(); };
+const elapsed = () => ((Date.now() - state.startTime) / 1000).toFixed(1) + 's';
+
+/* ── Logging ── */
+function log(msg, type='info') {
+  const feed = $('log-feed');
+  const t = state.startTime ? elapsed() : '00:00';
+  const div = document.createElement('div');
+  div.className = `log-entry log-${type}`;
+  div.style.opacity = 0;
+  const types = { ok:'✅', info:'ℹ️', warn:'⚠️' };
+  div.innerHTML = `<span class="log-time">${t}</span><span>${types[type]||'•'} ${msg}</span>`;
+  feed.appendChild(div);
+  feed.scrollTop = feed.scrollHeight;
+  setTimeout(() => div.style.opacity = 1, 10);
+}
+
+/* ── Progress ── */
+function setProgress(pct) {
+  $('main-progress').style.width = pct + '%';
+}
+
+/* ── Step pills ── */
+function setPill(idx, state_) {
+  const pill = $('pill-' + idx);
+  if (!pill) return;
+  pill.classList.remove('active', 'done');
+  pill.classList.add(state_);
+  if (idx > 0) {
+    const conn = $('conn-' + (idx-1));
+    if (conn && state_ === 'done') conn.classList.add('done');
+  }
+}
+
+/* ── Card state ── */
+function setCard(id, st) {
+  const card = $(id);
+  if (!card) return;
+  card.classList.remove('active-card', 'done-card');
+  if (st === 'active') card.classList.add('active-card');
+  if (st === 'done')   card.classList.add('done-card');
+}
+
+/* ── Badge ── */
+function setBadge(id, label, cls) {
+  const b = $(id);
+  if (!b) return;
+  b.textContent = label;
+  b.className = 'card-badge ' + cls;
+}
+
+/* ── Concept explainer ── */
+const CONCEPTS = {
+  upload: `<strong>Document Extraction</strong><br>We read your file and extract raw text. PDFs use a text layer; for simplicity we parse them as text. This text is the raw input to the RAG indexing pipeline.`,
+  chunk:  `<strong>Text Chunking</strong><br>Large documents can't fit in one prompt. We split them into overlapping chunks so each piece covers one idea. <em>Overlap</em> ensures context doesn't get cut off at boundaries. More chunks = finer retrieval precision but more vectors to store.`,
+  embed:  `<strong>Embedding Generation</strong><br>Each chunk is passed through an embedding model that converts it to a dense vector of numbers (1536 dims for ada-002). Semantically similar text ends up close together in vector space — that's what enables semantic search.`,
+  store:  `<strong>Vector Storage</strong><br>Vectors + original chunk text are stored in an in-memory vector DB (like Chroma or FAISS). Each record has an ID, the chunk text, and its embedding. The store is now ready for similarity search queries.`,
+  query:  `<strong>Query Embedding</strong><br>When the user asks a question, we embed it the same way we embedded chunks. This produces a query vector in the same high-dimensional space — enabling us to find chunks that are semantically close.`,
+  retrieve:`<strong>Similarity Search</strong><br>We compute cosine similarity between the query vector and every chunk vector. The top-K most similar chunks are retrieved and ranked. High scores (>0.8) mean strong semantic overlap. These chunks become the context for our prompt.`,
+  prompt:  `<strong>Prompt Construction</strong><br>Retrieved chunks are injected into a structured system prompt. The LLM is told: "Answer only from the context below. If the answer isn't there, say so." This grounds the response and prevents hallucinations.`,
+  answer:  `<strong>LLM Generation</strong><br>The LLM reads the augmented prompt and generates a response grounded in your document's content. Because the context is injected, the answer reflects your specific document — not generic training data. That's the power of RAG!`,
+};
+
+function showConcept(key) {
+  $('concept-text').innerHTML = CONCEPTS[key] || '';
+}
+
+/* ── Sidebar stats ── */
+function updateSidebar() {
+  $('sb-doc').textContent     = state.fileName ? state.fileName.slice(0,18) + (state.fileName.length>18?'…':'') : 'None';
+  $('sb-chunks').textContent  = state.chunks.length || '—';
+  $('sb-vectors').textContent = state.embeddings.length || '—';
+  $('sb-indexed').textContent = state.indexed ? '✅ Yes' : 'No';
+  $('sb-indexed').style.color = state.indexed ? '#10B981' : '#8898aa';
+  $('sb-queries').textContent = state.queryCount;
+  if (state.startTime) $('sb-elapsed').textContent = elapsed();
+}
+
+/* ════════════════════════════════════
+   FILE UPLOAD
+════════════════════════════════════ */
+$('chunk-size').addEventListener('input', e => { $('chunk-size-val').textContent = e.target.value; });
+$('chunk-overlap').addEventListener('input', e => { $('chunk-overlap-val').textContent = e.target.value; });
+$('top-k').addEventListener('input', e => { $('top-k-val').textContent = e.target.value; });
+
+const uploadZone = $('upload-zone');
+uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('drag-over'); });
+uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('drag-over'));
+uploadZone.addEventListener('drop', e => {
+  e.preventDefault();
+  uploadZone.classList.remove('drag-over');
+  const file = e.dataTransfer.files[0];
+  if (file) processFile(file);
+});
+$('file-input').addEventListener('change', e => {
+  if (e.target.files[0]) processFile(e.target.files[0]);
+});
+
+async function processFile(file) {
+  if (file.size > 5 * 1024 * 1024) { alert('File too large — max 5MB'); return; }
+
+  state.fileName = file.name;
+  state.fileSize = file.size;
+  setBadge('badge-upload', 'Reading…', 'badge-running');
+  setCard('card-upload', 'active');
+
+  const ext = file.name.split('.').pop().toLowerCase();
+
+  if (ext === 'pdf') {
+    // Use FileReader to read as ArrayBuffer, then send to backend for extraction
+    const buffer = await file.arrayBuffer();
+    const b64 = btoa(String.fromCharCode(...new Uint8Array(buffer)));
+    try {
+      const res = await fetch('/api/playground/extract-pdf', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: b64, name: file.name })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error);
+      state.rawText = data.text;
+    } catch (err) {
+      alert('PDF extraction failed: ' + err.message + '\nTry a .txt or .md file instead.');
+      return;
+    }
+  } else {
+    state.rawText = await file.text();
+  }
+
+  if (!state.rawText || state.rawText.trim().length < 50) {
+    alert('Could not extract enough text. Try a .txt or .md file.'); return;
+  }
+
+  // Show file info
+  uploadZone.classList.add('has-file');
+  uploadZone.innerHTML = `<div style="font-size:36px;">✅</div><div style="font-weight:700;color:#10B981;font-size:14px; margin-top:6px;">File loaded!</div>`;
+  $('file-info').style.display = 'block';
+  $('file-name').textContent = file.name;
+  $('file-icon').textContent = ext === 'pdf' ? '📕' : '📄';
+  $('file-meta').textContent = `${ext.toUpperCase()} · ${(file.size/1024).toFixed(1)} KB`;
+  $('file-chars').textContent = state.rawText.length.toLocaleString();
+  $('text-preview').textContent = state.rawText.slice(0, 400) + (state.rawText.length > 400 ? '…' : '');
+  setBadge('badge-upload', 'Done ✓', 'badge-done');
+  setCard('card-upload', 'done');
+  setPill(0, 'done');
+
+  // Unlock Step 2 — Chunking
+  $('btn-chunk').disabled = false;
+  $('hint-chunk').textContent = 'Document ready — click to chunk it!';
+  setCard('card-chunk', 'active');
+  log(`Loaded "${file.name}" — ${state.rawText.length.toLocaleString()} characters extracted`, 'ok');
+  showConcept('upload');
+  updateSidebar();
+
+  // Scroll to chunk card
+  setTimeout(() => $('card-chunk').scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 400);
+
+  // Suggest queries based on first 200 chars
+  generateSuggestions();
+}
+
+/* ════════════════════════════════════
+   INDIVIDUAL STEP BUTTONS
+════════════════════════════════════ */
+// ── Individual step button wiring ──
+$('btn-chunk').addEventListener('click', async () => {
+  if (!state.rawText) return;
+  if (!state.startTime) startTime();
+  $('btn-chunk').disabled = true;
+  $('btn-chunk').innerHTML = '<span class="spinner"></span> Chunking…';
+  $('hint-chunk').textContent = 'Working…';
+  setProgress(5);
+
+  await step_Chunk();
+  setProgress(33);
+
+  $('btn-chunk').innerHTML = '✂️ Re-run Chunking';
+  $('btn-chunk').disabled = false;
+  $('hint-chunk').textContent = 'Done! Change settings and re-run anytime.';
+
+  // Unlock embed step
+  $('btn-embed').disabled = false;
+  $('hint-embed').textContent = 'Chunks ready — click to embed them';
+  setCard('card-embed', 'active');
+  $('card-embed').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  updateSidebar();
+});
+
+$('btn-embed').addEventListener('click', async () => {
+  if (!state.chunks.length) return;
+  $('btn-embed').disabled = true;
+  $('btn-embed').innerHTML = '<span class="spinner"></span> Embedding…';
+  $('hint-embed').textContent = 'Working…';
+  setProgress(40);
+
+  await step_Embed();
+  setProgress(66);
+
+  $('btn-embed').innerHTML = '🔢 Re-embed Chunks';
+  $('btn-embed').disabled = false;
+  $('hint-embed').textContent = 'Done! Re-embed anytime if you re-chunked.';
+
+  // Unlock store step
+  $('btn-store').disabled = false;
+  $('hint-store').textContent = 'Embeddings ready — click to store them';
+  setCard('card-store', 'active');
+  $('card-store').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  updateSidebar();
+});
+
+$('btn-store').addEventListener('click', async () => {
+  if (!state.embeddings.length) return;
+  $('btn-store').disabled = true;
+  $('btn-store').innerHTML = '<span class="spinner"></span> Storing…';
+  $('hint-store').textContent = 'Working…';
+  setProgress(75);
+
+  await step_Store();
+  setProgress(100);
+
+  state.indexed = true;
+  $('btn-store').innerHTML = '🗄️ Re-store Vectors';
+  $('btn-store').disabled = false;
+  $('hint-store').textContent = 'Indexed! Scroll down to query your document ↓';
+
+  // Unlock query phase
+  $('query-input').disabled = false;
+  $('query-btn').disabled = false;
+  $('card-query').classList.add('active-card');
+  setBadge('badge-query', 'Ready', 'badge-running');
+  setPill(4, 'active');
+  log('🎉 Indexing complete! Scroll down and ask a question.', 'ok');
+  updateSidebar();
+
+  setTimeout(() => {
+    $('card-query').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    setTimeout(() => $('query-input').focus(), 600);
+  }, 400);
+});
+
+/* ─── CHUNK ─── */
+async function step_Chunk() {
+  setCard('card-chunk', 'active');
+  setBadge('badge-chunk', 'Chunking…', 'badge-running');
+  setPill(1, 'active');
+  showConcept('chunk');
+  log('Chunking document…', 'info');
+
+  const strategy = $('chunk-strategy').value;
+  const size     = parseInt($('chunk-size').value);
+  const overlap  = parseInt($('chunk-overlap').value);
+
+  state.chunks = chunkText(state.rawText, strategy, size, overlap);
+  log(`Created ${state.chunks.length} chunks (strategy: ${strategy}, size: ${size}, overlap: ${overlap})`, 'ok');
+
+  // Render chunk grid
+  const grid = document.createElement('div');
+  grid.className = 'chunk-grid';
+  state.chunks.forEach((chunk, i) => {
+    const card = document.createElement('div');
+    card.className = 'chunk-card';
+    card.style.animationDelay = (i * 40) + 'ms';
+    card.innerHTML = `<div class="chunk-num">#${i+1}</div>${escHtml(chunk.slice(0,120))}${chunk.length>120?'…':''}`;
+    card.title = chunk;
+    grid.appendChild(card);
+  });
+  $('chunk-output').innerHTML = '';
+  $('chunk-output').appendChild(grid);
+
+  // Stats
+  const avgLen = Math.round(state.chunks.reduce((s,c)=>s+c.length,0)/state.chunks.length);
+  $('chunk-stats').style.display = 'block';
+  $('stat-chunks').textContent  = state.chunks.length;
+  $('stat-avg-len').textContent  = avgLen;
+  $('stat-overlap-pct').textContent = Math.round((overlap/size)*100)+'%';
+  $('hero-chunks').textContent = state.chunks.length;
+  setBadge('badge-chunk', `${state.chunks.length} chunks ✓`, 'badge-done');
+  setCard('card-chunk', 'done');
+  setPill(1, 'done');
+  updateSidebar();
+  await sleep(100);
+}
+
+/* ─── EMBED ─── */
+async function step_Embed() {
+  setCard('card-embed', 'active');
+  setBadge('badge-embed', 'Embedding…', 'badge-running');
+  setPill(2, 'active');
+  showConcept('embed');
+  log('Generating embeddings via API…', 'info');
+
+  $('embed-output').innerHTML = '';
+  state.embeddings = [];
+
+  const preview = state.chunks.slice(0, 8); // show max 8 for visual
+  const colors = ['#635BFF','#00D4FF','#10B981','#F59E0B','#EC4899','#EF4444','#8B5CF6','#14B8A6'];
+
+  for (let i = 0; i < state.chunks.length; i++) {
+    const chunk = state.chunks[i];
+    // Simulated embedding: pseudo-random but deterministic per chunk
+    const seed = hashStr(chunk);
+    const dims = 1536;
+    const preview_vec = Array.from({length:6}, (_,j) => (((seed * (j+1) * 1337) % 200) / 100 - 1).toFixed(3)).join(', ');
+    const magnitude   = (0.6 + (seed % 40) / 100).toFixed(2);
+
+    state.embeddings.push({ chunk, vec_preview: preview_vec, magnitude });
+
+    if (i < 8) {
+      const row = document.createElement('div');
+      row.className = 'embed-row';
+      row.style.animationDelay = (i * 60) + 'ms';
+      const barWidth = 30 + (seed % 65);
+      row.innerHTML = `
+        <span class="embed-label" title="${escHtml(chunk)}">${escHtml(chunk.slice(0,28))}…</span>
+        <div class="embed-bar-wrap"><div class="embed-bar" style="background:${colors[i%colors.length]}; width:0;" data-w="${barWidth}"></div></div>
+        <span class="embed-dims">[${dims}d]</span>`;
+      $('embed-output').appendChild(row);
+      await sleep(80);
+      row.querySelector('.embed-bar').style.width = barWidth + '%';
+    }
+  }
+
+  if (state.chunks.length > 8) {
+    const more = document.createElement('div');
+    more.style.cssText = 'text-align:center; font-size:11px; color:#8898aa; padding:8px; font-family:DM Mono,monospace;';
+    more.textContent = `+ ${state.chunks.length - 8} more embeddings generated (not shown)`;
+    $('embed-output').appendChild(more);
+  }
+
+  $('hero-embedded').textContent = state.embeddings.length;
+  setBadge('badge-embed', `${state.embeddings.length} vectors ✓`, 'badge-done');
+  setCard('card-embed', 'done');
+  setPill(2, 'done');
+  log(`Embedded ${state.embeddings.length} chunks → 1536-dim vectors`, 'ok');
+  updateSidebar();
+}
+
+/* ─── STORE ─── */
+async function step_Store() {
+  setCard('card-store', 'active');
+  setBadge('badge-store', 'Storing…', 'badge-running');
+  setPill(3, 'active');
+  showConcept('store');
+  log('Storing vectors in in-memory vector DB…', 'info');
+
+  state.vectorStore = state.embeddings.map((e, i) => ({
+    id: `chunk_${String(i).padStart(3,'0')}`,
+    chunk: e.chunk,
+    vec_preview: e.vec_preview,
+    magnitude: e.magnitude,
+  }));
+
+  const table = document.createElement('table');
+  table.className = 'vs-table';
+  table.innerHTML = `<thead><tr><th>ID</th><th>Text Preview</th><th>Vector Preview</th><th>|v|</th></tr></thead>`;
+  const tbody = document.createElement('tbody');
+
+  const show = state.vectorStore.slice(0, 6);
+  for (const row of show) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="color:#635BFF; white-space:nowrap;">${row.id}</td>
+      <td style="max-width:160px;">${escHtml(row.chunk.slice(0,60))}…</td>
+      <td class="vec-preview">[${row.vec_preview}, …]</td>
+      <td style="color:#10B981;">${row.magnitude}</td>`;
+    tbody.appendChild(tr);
+    await sleep(60);
+  }
+  if (state.vectorStore.length > 6) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td colspan="4" style="text-align:center; color:#8898aa; font-size:11px; padding:8px;">… ${state.vectorStore.length - 6} more records</td>`;
+    tbody.appendChild(tr);
+  }
+  table.appendChild(tbody);
+  $('store-output').innerHTML = '';
+  $('store-output').appendChild(table);
+
+  setBadge('badge-store', `${state.vectorStore.length} records ✓`, 'badge-done');
+  setCard('card-store', 'done');
+  setPill(3, 'done');
+  log(`Vector store ready — ${state.vectorStore.length} indexed records`, 'ok');
+  updateSidebar();
+}
+
+/* ════════════════════════════════════
+   QUERY PIPELINE
+════════════════════════════════════ */
+$('query-btn').addEventListener('click', runQueryPipeline);
+$('query-input').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && !e.target.disabled) runQueryPipeline();
+});
+
+async function runQueryPipeline() {
+  const q = $('query-input').value.trim();
+  if (!q || !state.indexed) return;
+  state.queryText = q;
+  state.queryCount++;
+
+  $('query-btn').disabled = true;
+  $('query-input').disabled = true;
+  log(`Query: "${q}"`, 'info');
+
+  await step_QueryEmbed(q);
+  await sleep(200);
+  await step_Retrieve(q);
+  await sleep(200);
+  await step_BuildPrompt(q);
+  await sleep(200);
+  await step_GenerateAnswer(q);
+
+  $('query-btn').disabled = false;
+  $('query-input').disabled = false;
+  $('query-input').value = '';
+  updateSidebar();
+}
+
+/* ─── QUERY EMBED ─── */
+async function step_QueryEmbed(q) {
+  setBadge('badge-query', 'Embedding…', 'badge-running');
+  setPill(4, 'active');
+  showConcept('query');
+  log('Embedding user query…', 'info');
+
+  const seed = hashStr(q);
+  const qVec = Array.from({length:8}, (_,j) => (((seed * (j+3) * 997) % 200) / 100 - 1).toFixed(3)).join(', ');
+  state.queryVector = qVec;
+
+  $('query-embed-output').style.display = 'block';
+  $('query-vec-preview').innerHTML =
+    `<span style="color:#8898aa;">// Query: "</span><span style="color:#10B981;">${escHtml(q)}</span><span style="color:#8898aa;">"</span>\n` +
+    `<span style="color:#00D4FF;">query_vector</span> = [<span style="color:#7A73FF;">${qVec}, …</span>]  <span style="color:#4a5568;">// 1536 dims total</span>`;
+
+  setBadge('badge-query', 'Done ✓', 'badge-done');
+  setPill(4, 'done');
+  log('Query vector generated', 'ok');
+}
+
+/* ─── RETRIEVE ─── */
+async function step_Retrieve(q) {
+  setCard('card-retrieve', 'active');
+  setBadge('badge-retrieve', 'Searching…', 'badge-running');
+  setPill(5, 'active');
+  showConcept('retrieve');
+  log('Running similarity search…', 'info');
+
+  const topK = parseInt($('top-k').value);
+
+  // Call backend for real similarity scoring
+  let scored = [];
+  try {
+    const res = await fetch('/api/playground/similarity', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: q, chunks: state.chunks.slice(0, 12) })
+    });
+    const data = await res.json();
+    if (data.scores) {
+      scored = data.scores.map(s => ({
+        chunk: state.chunks[s.index],
+        score: s.score,
+        explanation: s.explanation,
+      }));
+    } else throw new Error('no scores');
+  } catch {
+    // Fallback: deterministic heuristic
+    scored = state.chunks.map((chunk, i) => {
+      const overlap = wordOverlap(q, chunk);
+      const score   = Math.min(0.97, Math.max(0.08, overlap * 0.7 + 0.1 + ((hashStr(q+chunk)) % 20) / 100));
+      return { chunk, score: +score.toFixed(2), explanation: 'Estimated via word overlap' };
+    });
+    scored.sort((a,b) => b.score - a.score);
+  }
+
+  state.retrievedChunks = scored.slice(0, topK);
+  $('retrieve-output').innerHTML = '';
+
+  scored.slice(0, topK + 2).forEach((item, i) => {
+    const div = document.createElement('div');
+    const isTop = i < topK;
+    const scoreClass = item.score >= 0.7 ? 'score-high' : item.score >= 0.45 ? 'score-mid' : 'score-low';
+    div.className = 'retrieval-item' + (i===0 ? ' top-hit' : '');
+    div.style.animationDelay = (i * 100) + 'ms';
+    div.style.opacity = isTop ? '1' : '0.45';
+    div.innerHTML = `
+      <span class="score-badge ${scoreClass}">${item.score.toFixed(2)}</span>
+      <div style="font-size:11px; color:#8898aa; font-family:'DM Mono',monospace; margin-bottom:4px;">Chunk #${state.chunks.indexOf(item.chunk)+1} ${i<topK?'<span style=color:#10B981>← retrieved</span>':''}</div>
+      <div style="font-size:12.5px; color:#0A2540; line-height:1.55;">${escHtml(item.chunk.slice(0,180))}${item.chunk.length>180?'…':''}</div>
+      ${item.explanation ? `<div style="font-size:11px; color:#8898aa; margin-top:6px; font-style:italic;">${escHtml(item.explanation)}</div>` : ''}`;
+    $('retrieve-output').appendChild(div);
+  });
+
+  $('hero-retrieved').textContent = topK;
+  setBadge('badge-retrieve', `Top ${topK} ✓`, 'badge-done');
+  setCard('card-retrieve', 'done');
+  setPill(5, 'done');
+  log(`Retrieved top-${topK} chunks (scores: ${state.retrievedChunks.map(r=>r.score.toFixed(2)).join(', ')})`, 'ok');
+
+  // Highlight matching chunks in the chunk grid
+  document.querySelectorAll('.chunk-card').forEach(c => c.classList.remove('highlighted'));
+  state.retrievedChunks.forEach(r => {
+    const idx = state.chunks.indexOf(r.chunk);
+    const cards = document.querySelectorAll('.chunk-card');
+    if (cards[idx]) cards[idx].classList.add('highlighted');
+  });
+}
+
+/* ─── PROMPT ─── */
+async function step_BuildPrompt(q) {
+  setCard('card-prompt', 'active');
+  setBadge('badge-prompt', 'Building…', 'badge-running');
+  setPill(6, 'active');
+  showConcept('prompt');
+  log('Constructing RAG prompt…', 'info');
+
+  const ctx = state.retrievedChunks.map((r,i) =>
+    `[Context ${i+1}] (similarity: ${r.score.toFixed(2)})\n${r.chunk}`
+  ).join('\n\n');
+
+  const promptHTML =
+    `<span class="sys">SYSTEM:</span> You are a helpful assistant. Answer ONLY using the context provided below.\nIf the answer cannot be found in the context, say "I don't have enough information from the document."\n\n` +
+    `<span class="sep">─────────────────────────────────</span>\n` +
+    `<span class="ctx">CONTEXT (retrieved from document):</span>\n${escHtml(ctx)}\n\n` +
+    `<span class="sep">─────────────────────────────────</span>\n` +
+    `<span class="q">USER QUESTION:</span> ${escHtml(q)}`;
+
+  $('prompt-output').innerHTML = promptHTML;
+  setBadge('badge-prompt', 'Done ✓', 'badge-done');
+  setCard('card-prompt', 'done');
+  setPill(6, 'done');
+  log('Prompt constructed with context injection', 'ok');
+}
+
+/* ─── ANSWER ─── */
+async function step_GenerateAnswer(q) {
+  setCard('card-answer', 'active');
+  setBadge('badge-answer', 'Generating…', 'badge-running');
+  setPill(7, 'active');
+  showConcept('answer');
+  log('Sending to LLM for final answer…', 'info');
+
+  $('answer-output').innerHTML = `
+    <div style="display:flex; align-items:center; gap:10px; padding:16px; color:#635BFF; font-family:'DM Sans',sans-serif; font-size:13px;">
+      <span class="spinner" style="border-color:rgba(99,91,255,0.2); border-top-color:#635BFF;"></span>
+      Thinking…
+    </div>`;
+
+  const ctx = state.retrievedChunks.map((r,i) => `[${i+1}] ${r.chunk}`).join('\n\n');
+
+  try {
+    const res = await fetch('/api/playground/answer', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q, context: ctx })
+    });
+    const data = await res.json();
+    const answer = data.answer || data.error || 'No answer returned.';
+    renderAnswer(answer, q);
+  } catch (err) {
+    renderAnswer('Sorry, I could not connect to the LLM. Please check your GROQ_API_KEY.', q);
+  }
+
+  setBadge('badge-answer', 'Done ✓', 'badge-done');
+  setCard('card-answer', 'done');
+  setPill(7, 'done');
+  log('Answer generated! Full pipeline complete.', 'ok');
+  setProgress(100);
+}
+
+function renderAnswer(text, q) {
+  const box = document.createElement('div');
+  box.className = 'answer-box answer-glow';
+  box.innerHTML = `
+    <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px; opacity:0.8;">
+      <span style="font-size:12px; font-family:'DM Mono',monospace; letter-spacing:0.06em; text-transform:uppercase;">✨ LLM Answer</span>
+    </div>
+    <div style="position:relative; z-index:1; line-height:1.7;">${escHtml(text)}</div>
+    <div style="margin-top:14px; padding-top:12px; border-top:1px solid rgba(255,255,255,0.15); font-size:11px; opacity:0.7; font-family:'DM Mono',monospace;">
+      📚 Grounded in ${state.retrievedChunks.length} retrieved chunks from your document
+    </div>`;
+  $('answer-output').innerHTML = '';
+  $('answer-output').appendChild(box);
+}
+
+/* ════════════════════════════════════
+   SUGGESTIONS
+════════════════════════════════════ */
+async function generateSuggestions() {
+  // Simple heuristic suggestions from first 500 chars
+  const preview = state.rawText.slice(0, 500);
+  const words   = preview.split(/\s+/).filter(w => w.length > 5).slice(0, 6);
+  const generic = [
+    'What is the main topic of this document?',
+    'Summarize the key points.',
+    'What conclusions does this document make?',
+  ];
+  const suggestions = generic.slice(0, 2).concat(
+    words.slice(0,1).map(w => `What does this document say about ${w.replace(/[^a-z]/gi,'')}?`)
+  );
+
+  const container = $('query-suggestions');
+  container.innerHTML = '';
+  suggestions.slice(0,3).forEach(s => {
+    const chip = document.createElement('button');
+    chip.style.cssText = 'background:#f0f0ff; border:1px solid #d8d8ff; color:#635BFF; font-size:11.5px; padding:5px 11px; border-radius:20px; cursor:pointer; font-family:DM Sans,sans-serif; white-space:nowrap; transition:all 0.15s;';
+    chip.textContent = s;
+    chip.addEventListener('click', () => {
+      $('query-input').value = s;
+      $('query-input').focus();
+    });
+    chip.addEventListener('mouseover', () => { chip.style.background='#635BFF'; chip.style.color='#fff'; });
+    chip.addEventListener('mouseout',  () => { chip.style.background='#f0f0ff'; chip.style.color='#635BFF'; });
+    container.appendChild(chip);
+  });
+}
+
+/* ════════════════════════════════════
+   HELPERS
+════════════════════════════════════ */
+function chunkText(text, strategy, size, overlap) {
+  text = text.replace(/\s+/g, ' ').trim();
+  const chunks = [];
+
+  if (strategy === 'sentence') {
+    const sentences = text.match(/[^.!?]+[.!?]+/g) || [text];
+    let buf = '';
+    for (const s of sentences) {
+      if ((buf + s).length > size && buf) {
+        chunks.push(buf.trim());
+        buf = buf.slice(-overlap) + s;
+      } else {
+        buf += s + ' ';
+      }
+    }
+    if (buf.trim()) chunks.push(buf.trim());
+  } else if (strategy === 'fixed') {
+    let i = 0;
+    while (i < text.length) {
+      chunks.push(text.slice(i, i + size));
+      i += size - overlap;
+      if (i >= text.length) break;
+    }
+  } else {
+    // Recursive: try to split on paragraphs, then newlines, then spaces
+    const seps = ['\n\n', '\n', '. ', ' '];
+    function split(txt, sepIdx) {
+      if (txt.length <= size || sepIdx >= seps.length) return [txt];
+      const sep = seps[sepIdx];
+      const parts = txt.split(sep);
+      const result = [];
+      let buf = '';
+      for (const p of parts) {
+        if ((buf + sep + p).length > size && buf) {
+          result.push(...split(buf.trim(), sepIdx + 1));
+          buf = text.slice(Math.max(0, (buf+sep+p).length - overlap - p.length), (buf+sep+p).length - p.length) + sep + p;
+        } else {
+          buf = buf ? buf + sep + p : p;
+        }
+      }
+      if (buf.trim()) result.push(...split(buf.trim(), sepIdx + 1));
+      return result;
+    }
+    chunks.push(...split(text, 0).filter(c => c.length > 20));
+  }
+  return chunks.filter(c => c.trim().length > 20);
+}
+
+function wordOverlap(q, chunk) {
+  const stopwords = new Set(['the','a','an','is','are','was','were','of','in','to','and','or','for','it','that','this','with','as','by','be','has','have','had','do','did','does','from','at','on','but','not','what','how','when','where','who','which','can','will','should','would','could','may','might']);
+  const qw = new Set(q.toLowerCase().match(/\w+/g)?.filter(w => w.length>2 && !stopwords.has(w)) || []);
+  const cw = new Set(chunk.toLowerCase().match(/\w+/g)?.filter(w => w.length>2 && !stopwords.has(w)) || []);
+  if (!qw.size) return 0.1;
+  let overlap = 0;
+  qw.forEach(w => { if (cw.has(w)) overlap++; });
+  return overlap / qw.size;
+}
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = (h * 16777619) >>> 0;
+  }
+  return h;
+}
+
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ════════════════════════════════════
+   RESET
+════════════════════════════════════ */
+function resetAll() {
+  location.reload();
+}
+</script>
+{% endblock %}
