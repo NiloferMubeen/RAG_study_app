@@ -413,12 +413,6 @@ App name: RAG Academy
 Tagline: "Learn Retrieval Augmented Generation from the ground up with interactive visuals."
 Built for: HCL GUVIans (learners at HCL's GUVI learning program)
 
-Creator:
-  - Name: Nilofer Mubeen M
-  - Designation: Associate Data Scientist, L&D (Learning & Development)
-  - She designed, built, and deployed this entire app.
-  - If anyone asks who made this app, who is Nilofer, or what her role is — answer proudly and warmly.
-
 The app has 8 learning modules (pages), in this order:
   1. What is RAG?         → /what-is-rag
      Learn what RAG is, why LLMs hallucinate, what knowledge cutoffs are, and how RAG solves both.
@@ -566,8 +560,8 @@ Page-specific guidance:
     if not GROQ_API_KEY:
         lower = user_message.lower()
         # App knowledge fallbacks
-        if any(w in lower for w in ["who made", "who created", "who built", "who developed", "nilofer", "creator", "author"]):
-            return jsonify({"reply": "This app was built by **Nilofer Mubeen M**, Associate Data Scientist in L&D at HCL! 🎉 She designed and developed the entire RAG Academy platform — all 8 modules, the interactive demos, the quiz, and me (Neelu)! Quite impressive, right GUVIan?"})
+        if any(w in lower for w in ["who made", "who created", "who built", "who developed", "creator", "author"]):
+            return jsonify({"reply": "RAG Academy was built by the **HCL GUVI L&D team** as a learning resource for GUVIans! 🎉 The platform covers all 8 RAG modules, interactive demos, the quiz, and me (Neelu). Happy learning, GUVIan! 🚀"})
         if any(w in lower for w in ["how many module", "list module", "what module", "modules"]):
             return jsonify({"reply": "RAG Academy has **8 modules**, GUVIan! 📚 Here they are in order: 1️⃣ What is RAG? → 2️⃣ Data Ingestion → 3️⃣ Text Chunking → 4️⃣ Embeddings → 5️⃣ Vector Databases → 6️⃣ Similarity Search → 7️⃣ Full RAG Pipeline → 8️⃣ Prompting. Plus a bonus **Quiz** and **RAG Playground**! Start from Module 1 and work your way through!"})
         if any(w in lower for w in ["how to use", "guide me", "how does this work", "how do i", "help me", "playground", "demo"]):
