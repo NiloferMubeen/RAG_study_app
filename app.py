@@ -10,6 +10,7 @@ app = Flask(__name__)
 
 GROQ_API_KEY = os.environ.get("GROQ_API_KEY", "")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+GROQ_MODEL = "openai/gpt-oss-120b"
 
 @app.route("/ping")
 def ping():
@@ -106,13 +107,14 @@ Respond ONLY in this exact JSON (no markdown, no preamble):
 
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ],
         "temperature": 0.3,
-        "max_tokens": 800
+        "max_tokens": 1500,
+        "reasoning_effort": "low"
     }
     try:
         resp = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=20)
@@ -157,13 +159,14 @@ Write a personalized 3-4 sentence message telling them what to focus on and one 
 
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ],
         "temperature": 0.8,
-        "max_tokens": 200
+        "max_tokens": 600,
+        "reasoning_effort": "low"
     }
     try:
         resp = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=20)
@@ -240,13 +243,14 @@ correct is the 0-based index of the correct option."""
         "Content-Type": "application/json"
     }
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt}
         ],
         "temperature": 0.7,
-        "max_tokens": 2000
+        "max_tokens": 3500,
+        "reasoning_effort": "low"
     }
 
     try:
@@ -332,13 +336,14 @@ Respond ONLY with this exact JSON (no markdown, no preamble):
 
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user",   "content": user_prompt},
         ],
         "temperature": 0.2,
-        "max_tokens": 800,
+        "max_tokens": 1500,
+        "reasoning_effort": "low",
     }
     try:
         resp = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=25)
@@ -379,13 +384,14 @@ Answer based only on the context above:"""
 
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user",   "content": user_prompt},
         ],
         "temperature": 0.3,
-        "max_tokens": 500,
+        "max_tokens": 1000,
+        "reasoning_effort": "low",
     }
     try:
         resp = requests.post(GROQ_API_URL, headers=headers, json=payload, timeout=30)
@@ -580,10 +586,11 @@ Page-specific guidance:
 
     headers = {"Authorization": f"Bearer {GROQ_API_KEY}", "Content-Type": "application/json"}
     payload = {
-        "model": "llama-3.3-70b-versatile",
+        "model": GROQ_MODEL,
         "messages": messages,
         "temperature": 0.65,
-        "max_tokens": 500,
+        "max_tokens": 1000,
+        "reasoning_effort": "low",
     }
 
     try:
